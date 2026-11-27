@@ -38,6 +38,14 @@ public sealed class BitmapData
     public PixelFormat PixelFormat { get; set; }
     /// <summary>Pointer to the first byte of the locked rectangle. Stays valid (pinned) until UnlockBits.</summary>
     public IntPtr Scan0 { get; set; }
+
+    // internal lock bookkeeping (Bitmap.LockBits / UnlockBits)
+    internal Bitmap Owner;
+    internal System.Drawing.Rectangle Rect;
+    internal ImageLockMode Mode;
+    internal bool Direct;
+    internal byte[] Temp;
+    internal System.Runtime.InteropServices.GCHandle Handle;
 }
 
 /// <summary>Palette of an indexed bitmap. Like GDI+, Bitmap.Palette returns a COPY; modify
