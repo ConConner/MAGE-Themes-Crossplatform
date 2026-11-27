@@ -9,7 +9,7 @@ using System.Text.Json;
 
 namespace mage.Theming
 {
-    class ColorJsonConverter : JsonConverter<Color>
+    public class ColorJsonConverter : JsonConverter<Color>
     {
         private static ColorConverter converter = new();
 

@@ -1,0 +1,115 @@
+using mage.Properties;
+using System;
+using System.Collections.Specialized;
+using System.IO;
+using Xunit;
+
+namespace mage.Core.Tests;
+
+public class SettingsTests : IDisposable
+{
+    private readonly TempDir dir = new();
+    private readonly string oldEnv = Environment.GetEnvironmentVariable("MAGE_CONFIG_DIR");
+
+    public SettingsTests()
+    {
+        Environment.SetEnvironmentVariable("MAGE_CONFIG_DIR", dir.Path);
+        Settings.Default.Reload();
+    }
+
+    public void Dispose()
+    {
+        Environment.SetEnvironmentVariable("MAGE_CONFIG_DIR", oldEnv);
+        Settings.Default.Reload();
+        dir.Dispose();
+    }
+
+    [Fact]
+    public void DefaultsMatchOriginalSettingsFile()
+    {
+        Settings s = Settings.Default;
+        Assert.True(s.viewBG0 && s.viewBG1 && s.viewBG2 && s.viewBG3);
+        Assert.True(s.viewSprites && s.viewSpriteOutlines && s.viewDoors);
+        Assert.False(s.viewScrolls);
+        Assert.False(s.viewScreenOutlines);
+        Assert.True(s.hexadecimal);
+        Assert.False(s.tooltips);
+        Assert.Equal(0, s.zoom);
+        Assert.Equal("default", s.soundPackName);
+        Assert.Equal((ushort)0, s.bg3color);
+        Assert.False(s.experimentalFeatures);
+        Assert.False(s.legacyEditors);
+        Assert.False(s.vibecodedFeatures);
+        Assert.True(s.UpgradeRequired);
+        Assert.Equal("", s.emulatorPath);
+        Assert.Equal("", s.config);
+        Assert.Null(s.recentFiles);
+        Assert.Null(s.updateCheckIgnoreVersions);
+    }
+
+    [Fact]
+    public void JsonRoundTrip()
+    {
+        Settings s = Settings.Default;
+        s.viewBG2 = false;
+        s.zoom = 3;
+        s.emulatorPath = Path.Combine("some", "emu", "mgba");
+        s.bg3color = 0x7C1F;
+        s.themes = "{\"a\":1}";
+        s.recentFiles = new StringCollection { "a.gba", "b.gba" };
+        s.updateCheckIgnoreVersions = new StringCollection { "1.2.3" };
+        s.UpgradeRequired = false;
+        s.Save();
+
+        Assert.True(File.Exists(Path.Combine(dir.Path, "settings.json")));
+
+        // change in memory, then reload from disk
+        s.zoom = 0;
+        s.viewBG2 = true;
+        s.recentFiles = null;
+        s.Reload();
+
+        Assert.False(s.viewBG2);
+        Assert.Equal(3, s.zoom);
+        Assert.Equal(Path.Combine("some", "emu", "mgba"), s.emulatorPath);
+        Assert.Equal((ushort)0x7C1F, s.bg3color);
+        Assert.Equal("{\"a\":1}", s.themes);
+        Assert.Equal(new[] { "a.gba", "b.gba" }, ToArray(s.recentFiles));
+        Assert.Equal(new[] { "1.2.3" }, ToArray(s.updateCheckIgnoreVersions));
+        Assert.False(s.UpgradeRequired);
+    }
+
+    [Fact]
+    public void CorruptFileYieldsDefaults()
+    {
+        File.WriteAllText(Path.Combine(dir.Path, "settings.json"), "{ this is not json");
+        Settings s = Settings.Default;
+        s.zoom = 2;
+        s.Reload();
+        Assert.Equal(0, s.zoom);
+        Assert.True(s.hexadecimal);
+    }
+
+    [Fact]
+    public void MissingFileYieldsDefaults()
+    {
+        Settings s = Settings.Default;
+        s.zoom = 2;
+        s.Reload();
+        Assert.Equal(0, s.zoom);
+    }
+
+    [Fact]
+    public void UpgradeIsNoOp()
+    {
+        Settings.Default.Upgrade();
+        Assert.True(Settings.Default.UpgradeRequired);
+    }
+
+    private static string[] ToArray(StringCollection c)
+    {
+        string[] a = new string[c.Count];
+        c.CopyTo(a, 0);
+        return a;
+    }
+}

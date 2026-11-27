@@ -5,7 +5,7 @@ using System.Text;
 
 namespace mage.Actions.GraphicsEditor;
 
-internal class FillAreaAction : GenericEditorAction
+public class FillAreaAction : GenericEditorAction
 {
     private GFX _gfx;
     private Dictionary<Point, int> _pixels;
