@@ -125,7 +125,7 @@ public class BitmapConversionTests
         Assert.Contains(data.Where((_, i) => i % 4 == 3), a => a == 255);   // has opaque pixels
     }
 
-    [AvaloniaFact(Skip = HeadlessTestHelper.NeedsDrawing)]
+    [AvaloniaFact]
     public void RoundTripThroughAvalonia()
     {
         var src = new DrawingBitmap(3, 2);
@@ -138,7 +138,7 @@ public class BitmapConversionTests
         Assert.Equal(src.GetPixel(2, 1), back.GetPixel(2, 1));
     }
 
-    [AvaloniaFact(Skip = HeadlessTestHelper.NeedsDrawing)]
+    [AvaloniaFact]
     public void UpdateReusesTargetWhenSizesMatch()
     {
         var a = new DrawingBitmap(4, 4);
@@ -360,7 +360,7 @@ public class ClipboardTests
         w.Close();
     }
 
-    [AvaloniaFact(Skip = HeadlessTestHelper.NeedsDrawing)]
+    [AvaloniaFact]
     public void ImageRoundTrip()
     {
         var w = new Window { Width = 100, Height = 100 };

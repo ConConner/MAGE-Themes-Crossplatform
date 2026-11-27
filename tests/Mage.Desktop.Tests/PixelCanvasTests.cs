@@ -246,7 +246,7 @@ public class PixelCanvasTests
 
     // ---- tests needing the real Mage.Drawing implementation -----------------------------------------------
 
-    [AvaloniaFact(Skip = HeadlessTestHelper.NeedsDrawing)]
+    [AvaloniaFact]
     public void HugeImageMeasuresToImageSizeTimesZoom()
     {
         var c = new PixelCanvas { Image = new DrawingBitmap(4096, 4096), Zoom = 4 };
@@ -254,7 +254,7 @@ public class PixelCanvasTests
         Assert.Equal(new Size(16384, 16384), c.DesiredSize);
     }
 
-    [AvaloniaFact(Skip = HeadlessTestHelper.NeedsDrawing)]
+    [AvaloniaFact]
     public void RefreshUploadsChangedImageContents()
     {
         var bmp = new DrawingBitmap(8, 8);
@@ -272,7 +272,7 @@ public class PixelCanvasTests
         w.Close();
     }
 
-    [AvaloniaFact(Skip = HeadlessTestHelper.NeedsDrawing)]
+    [AvaloniaFact]
     public void ImageSizeChangeRemeasures()
     {
         var c = new PixelCanvas { Image = new DrawingBitmap(8, 8), Zoom = 2 };
