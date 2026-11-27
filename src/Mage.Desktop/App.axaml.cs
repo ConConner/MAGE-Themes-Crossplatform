@@ -7,6 +7,7 @@ using mage.Platform;
 using mage.Theming;
 using mage.UI;
 using System;
+using System.IO;
 
 namespace mage;
 
@@ -29,8 +30,22 @@ public partial class App : Application
             // Global exception handlers show a message box; only for the real application (not in headless tests).
             Dispatcher.UIThread.UnhandledException += OnUnhandledUiException;
             AppDomain.CurrentDomain.UnhandledException += OnUnhandledDomainException;
-            // TODO-PORT: WP-Main replaces the placeholder FormMain and handles command line arguments (open ROM).
-            desktop.MainWindow = new FormMain();
+
+            // application wide settings (themes, Config, Hex defaults, ...) and the Core UI hooks
+            AppStartup.Initialize();
+
+            var form = new FormMain();
+            desktop.MainWindow = form;
+
+            // check for opening rom directly (first command line argument), like the original Program.Main
+            string[] args = Program.CommandLineArgs;
+            if (args.Length > 0 && File.Exists(args[0]))
+            {
+                string path = args[0];
+                Dispatcher.UIThread.Post(() => form.OpenROM(path));
+            }
+
+            Sound.PlaySound("mage.wav");
         }
 
         base.OnFrameworkInitializationCompleted();

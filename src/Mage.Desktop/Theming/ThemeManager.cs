@@ -67,6 +67,9 @@ public static class ThemeManager
         ThemeChanged?.Invoke(null, EventArgs.Empty);
     }
 
+    /// <summary>Applies a Core <see cref="ColorTheme"/> (maps its five colours onto <see cref="ThemeColors"/>).</summary>
+    public static void Apply(ColorTheme theme) => Apply(ThemeColors.FromTheme(theme));
+
     /// <summary>
     /// Define the colours used for one variant without selecting it (used by the control gallery to show light and dark
     /// side by side).

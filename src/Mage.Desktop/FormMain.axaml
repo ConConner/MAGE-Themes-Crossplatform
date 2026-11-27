@@ -4,7 +4,8 @@
         Title="MAGE"
         Width="900" Height="600"
         Icon="avares://MAGE/Assets/mage.ico">
-  <!-- PLACEHOLDER: replaced by WP-Main. Only exists so the UI foundation can be started and tested. -->
+  <!-- STUB (WP-Integration): replaced by WP-Main. A real window with a small menu so the application starts; see FormMain.cs for the
+       members the other windows use. -->
   <DockPanel>
     <Menu DockPanel.Dock="Top" Name="menuStrip_main">
       <MenuItem Header="_File">
@@ -15,6 +16,7 @@
       <MenuItem Header="_Debug">
         <MenuItem Header="_Control gallery" Name="menuItem_controlGallery" Click="menuItem_controlGallery_Click" />
         <MenuItem Header="Message box test" Name="menuItem_messageBox" Click="menuItem_messageBox_Click" />
+        <MenuItem Header="_Stub windows" Name="menuItem_stubs" />
       </MenuItem>
       <MenuItem Header="_Help">
         <MenuItem Header="_About" Name="menuItem_about" Click="menuItem_about_Click" />
@@ -24,6 +26,6 @@
       <TextBlock Name="label_status" Text="Ready" />
     </Border>
     <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="22" Opacity="0.6"
-               Text="MAGE - main window placeholder (WP-Main)" />
+               Text="MAGE - main window stub (WP-Main)" />
   </DockPanel>
 </Window>

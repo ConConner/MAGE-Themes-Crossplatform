@@ -12,4 +12,16 @@
   <Style Selector="Window">
     <Setter Property="FontSize" Value="13" />
   </Style>
+  <!-- Dense editor UI: DataGrid cells default to the larger Fluent text size -->
+  <Style Selector="DataGrid">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="RowHeight" Value="22" />
+  </Style>
+  <Style Selector="DataGridCell">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="MinHeight" Value="22" />
+  </Style>
+  <Style Selector="DataGridColumnHeader">
+    <Setter Property="FontSize" Value="12" />
+  </Style>
 </Styles>

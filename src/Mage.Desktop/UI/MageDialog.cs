@@ -63,6 +63,19 @@ public class MageDialog : Window
 
     protected override Type StyleKeyOverride => typeof(Window);
 
+    /// <summary>
+    /// True once the dialog was closed (WinForms <c>Form.IsDisposed</c>). Ported constructors that used to call <c>Close()</c> on
+    /// themselves ("nothing to edit" ...) call <see cref="Abort"/>; the caller checks <c>if (!dlg.IsDisposed) dlg.ShowDialogSync(...)</c>.
+    /// </summary>
+    public bool IsDisposed { get; private set; }
+
+    /// <summary>Marks the dialog as disposed (call from the constructor instead of <c>Close()</c> when the dialog must not be shown).</summary>
+    protected void Abort()
+    {
+        IsDisposed = true;
+        if (IsVisible) Close();
+    }
+
     /// <summary>Result of the dialog. Setting a value other than <c>None</c> closes the window (like WinForms).</summary>
     public DialogResult DialogResult
     {
@@ -95,6 +108,12 @@ public class MageDialog : Window
 
     /// <summary>Stores the result without closing (for use inside <c>OnClosing</c>).</summary>
     protected void SetResultWithoutClosing(DialogResult value) => dialogResult = value;
+
+    protected override void OnClosed(EventArgs e)
+    {
+        IsDisposed = true;
+        base.OnClosed(e);
+    }
 
     protected override void OnClosing(WindowClosingEventArgs e)
     {
