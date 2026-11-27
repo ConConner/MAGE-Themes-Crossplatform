@@ -104,7 +104,14 @@ public static class AppState
     /// <summary>UI hook: the desktop refreshes the vibecoded-feature menu items (FormMain.UpdateVibecodedFeatures). Argument = new value.</summary>
     public static event Action<bool> VibecodedFeaturesChanged;
 
-    public static Config Config { get; set; }
+    private static Config config;
+    /// <summary>The application wide <see cref="Options.Config"/>. The desktop replaces it with the deserialized
+    /// Settings.config at start-up; until then (CLI / tests) a default instance is created on first use.</summary>
+    public static Config Config
+    {
+        get => config ??= new Config();
+        set => config = value;
+    }
 
     /// <summary>The rule validator of the currently loaded room (FormMain.roomRuleValidator in the original).
     /// UI hook: the main window must assign it whenever it creates / clears its own validator.</summary>
