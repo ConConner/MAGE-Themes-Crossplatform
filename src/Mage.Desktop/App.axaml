@@ -2,8 +2,12 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="mage.App"
              RequestedThemeVariant="Light">
+  <Application.Resources>
+    <!-- Dense editor UI like the original WinForms windows: Fluent's 14px control text -> 13px (together with DensityStyle="Compact"). -->
+    <x:Double x:Key="ControlContentThemeFontSize">13</x:Double>
+  </Application.Resources>
   <Application.Styles>
-    <FluentTheme>
+    <FluentTheme DensityStyle="Compact">
       <!-- Palettes are filled by mage.Theming.ThemeManager at run time. -->
       <FluentTheme.Palettes>
         <ColorPaletteResources x:Key="Light" />

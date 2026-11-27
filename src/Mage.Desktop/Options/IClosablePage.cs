@@ -1,0 +1,17 @@
+// STUB (WP-Integration): replaced by WP-Options – keep the public members listed below, they are used by: Options/FormOption.cs, Options/PagesApplication/PageMusiclists.cs
+using System;
+using System.Collections.Generic;
+using Avalonia.Controls;
+using mage.UI;
+
+namespace mage.Options;
+
+/// <summary>
+/// STUB (interface) for <c>mage/Options/IClosablePage.cs</c>, owned by <b>WP-Options</b>. Only the members used from outside the class exist; bodies do nothing.
+/// See docs/UI-API.md.
+/// </summary>
+[Stub("WP-Options")]
+public interface IClosablePage
+{
+    void ClosedPage();
+}

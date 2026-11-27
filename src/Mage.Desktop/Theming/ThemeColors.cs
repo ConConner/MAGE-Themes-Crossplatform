@@ -30,6 +30,13 @@ public sealed record ThemeColors(
         ColorTranslator.FromHtml("#5F5F5F"), ColorTranslator.FromHtml("#3D3D3D"),
         ColorTranslator.FromHtml("#7160E8"));
 
+    /// <summary>Maps a Core <see cref="ColorTheme"/> onto the UI colours.</summary>
+    public static ThemeColors FromTheme(ColorTheme t)
+    {
+        if (t == null) throw new ArgumentNullException(nameof(t));
+        return new ThemeColors(t.BackgroundColor, t.TextColor, t.PrimaryOutline, t.SecondaryOutline, t.AccentColor);
+    }
+
     public Color TextColorDisabled => Color.FromArgb(DisabledAlpha, TextColor);
     public Color PrimaryOutlineDisabled => Color.FromArgb(DisabledAlpha, PrimaryOutline);
 

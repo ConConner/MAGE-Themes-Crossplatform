@@ -340,6 +340,58 @@ Image.Version refresh, 4096² measure and clipboard-image round-trip tests).
 * Replace placeholder `FormMain` (WP-Main).
 * Verify `NativeMenuHelper` on macOS; verify the "ghost owner" start-up dialog on a real display (Windows/Linux/macOS).
 
+## WP-Integration
+
+**Status: done.** Branch `t3/wp-integration-window-stubs`. Makes the parallel window ports possible: every unported WinForms window exists as a
+compile-safe stub, plus the application glue. Solution builds with 0 warnings / 0 errors, `dotnet test` passes for all projects
+(Desktop: 144 tests; ROM tests run when `MAGE_TEST_ROM_ZM` is set, otherwise they do nothing).
+
+### Window stubs (Part B) – contract in [docs/UI-API.md](UI-API.md)
+* 81 stubs in `src/Mage.Desktop/<original path>.cs` (same namespace / class name, `[mage.UI.Stub("<owner WP>")]`, header comment
+  `// STUB (WP-Integration): replaced by <WP> – keep the public members listed below, they are used by: <files>`). Window → `Window`,
+  `ShowDialog()` windows → `mage.UI.MageDialog`, controls → `UserControl`. Constructors never throw (they only call `StubInfo.Apply`, which sets
+  a title / "STUB – replaced by WP-x" content).
+* The members of every stub were derived with a **Roslyn cross reference of the whole original `mage/` source** (all symbols of the stubbed types that are
+  referenced from other classes, callers in already ported Core files and legacy editors excluded) – not by hand-grepping. `docs/UI-API.md`
+  lists every stub with owner, kind, translated signature and original callers. The stub `FormMain` (`FormMain.cs` + `FormMain.axaml(.cs)`) is a real window
+  (File → Open ROM / Debug → Control gallery / **Debug → Stub windows** (opens every stub) / Help) and implements `Editor`, `IRoomTestHost`
+  (→ `IRoomViewOptions`); `OpenROM(path)` really loads the ROM through the Core APIs, `UpdateEditors()` / `FindOpenForm()` work on `WindowManager`.
+* Not stubbed (as instructed): legacy `FormGraphics/FormPalette/FormTileTable/FormMinimap`, `GfxView`, `TileView`, `Controls/TileDisplay|Records`, `Theming/CustomControls/*`
+  and the WinForms theme renderers. Callers of the legacy editors were dropped from the stub API (only the *New* editors exist).
+* Classes the brief did not assign (assigned here): `Controls/TileTableTooltip` → WP-Editors-Tiles; `PictureBoxInterpolation` (inside `Tools/FormTestRoom.cs`) → WP-Tools;
+  `Tweaks/ParameterControls/*` + `ITweakParameterControl` → WP-Options; `Options/{PageLists,OptionsPage,IClosablePage,IReloadablePage}` and the 12 option pages → WP-Options;
+  `Tools/RoomViewSettings`, `Tools/FormRoomOptions` → WP-Main; **new** `Bookmarks/RecentOffsetsMenu` (UI half of `RecentOffsets`) → WP-Options.
+* Type translations (also in each stub's comments): WinForms `Form` → `Window`/`MageDialog`; `System.Drawing.Bitmap/Image` → `mage.Drawing.*`; `ListBox`/`TreeNode`/`ToolStripMenuItem`/`StatusStrip` →
+  Avalonia `ListBox`/`TreeViewItem`/`MenuItem`/`Control`; `PrivateFontCollection pfc` + `Font MonoFont(size)` → `FontFamily`; `RoomView.Scrolled` → `PointerWheelEventArgs`.
+  `Form.IsDisposed` → `MageDialog.IsDisposed` (+ `Abort()` for constructors that closed themselves).
+
+### Glue (Part A)
+| Item | Where |
+|---|---|
+| `ThemeManager.Apply(ColorTheme)` (+ `ThemeColors.FromTheme`) | `Theming/ThemeManager.cs`, `Theming/ThemeColors.cs` |
+| `mage.Theming.ThemeSwitcher` facade: `Themes`, built-in themes, `ProjectThemeName/ProjectTheme`, `ThemeChanged`, JSON helpers, `LoadFromSettings/SaveToSettings`; WinForms `ChangeTheme/InjectPaintOverrides` are **no-ops** | `Theming/ThemeSwitcher.cs` |
+| `mage.UI.StatusAdapter.Create(TextBlock, params Control[])` | `UI/StatusAdapter.cs` |
+| `mage.Program` facade (`Version`, `ShortVersion`, `Config`, `ExperimentalFeaturesEnabled`, `LegacyEditors`, `VibecodedFeatures`, `Services`, `CommandLineArgs`) + `Main` | `Program.cs` |
+| `mage.UI.AppStartup` (version, settings migration, DI, `CoreHooks.Install`, `Hex.ToHex`, **`HexNumericUpDown/HexTextBox.DefaultHexadecimal`**, feature flags, `Config`, themes, sound + music list paths). `App` calls it on start-up (real desktop lifetime only), then opens `args[0]` if it is an existing file (like the original `Main`) and plays `mage.wav` | `UI/AppStartup.cs`, `App.axaml.cs` |
+| `mage.UI.CoreHooks.Install()` – `BackupService.BackupRequested` → `FormMain.CreateBackup()` (UI thread), `UpdateChecker.UpdateAvailable` → `FormUpdateAvailable`, `Test.ShowEmulatorPreferences` → `FormOption(.., "Tools")`, `ScriptOutputHook` → `FormScriptOutput`, `AppState.VibecodedFeaturesChanged` → `FormMain.UpdateVibecodedFeatures()`, `AppState.ExperimentalFeaturesChanged` → "restart required" message box, `BookmarkManager.BookmarksChanged` → `FormBookmarks.UpdateBookmarkEditor()` | `UI/CoreHooks.cs` |
+| FluentTheme `DensityStyle="Compact"`, `ControlContentThemeFontSize` 13, `Window` font 13, DataGrid 13 / row 22 – verified with the control gallery screenshot (`/tmp/mage-screens/control-gallery.png`) | `App.axaml`, `Theming/MageStyles.axaml` |
+| `HeadlessTestHelper.WithRom(Action)` / `WithRom(Action<string>)` (copy of `MAGE_TEST_ROM_ZM` in a temp dir, `ROM.CheckROM/Initialize`, `Version.LoadProject`, `ROM.ResetEditedLists`; returns false when no ROM) and `TestEnvironment` (redirects `MAGE_CONFIG_DIR` to a temp dir so tests never touch the user's settings) | `tests/Mage.Desktop.Tests` |
+| `StubAttribute`, `StubInfo` (marker, placeholder content, `AllStubTypes()`, `Instantiate(Type)`) | `UI/Stubs.cs` |
+
+**What stays in WP-Main's `FormMain.InitializeSettings`**: only the window-bound settings (view-option menu check states, zoom, `Bg3Color`, test-room SRAM
+`testRoomSRAM/testRoomSramMF`, `ZM/MFglobalBookmarks`, recent files). Everything application-wide is done by `AppStartup` (and `SaveSettings` still has to write
+`Config`, `ThemeSwitcher.SaveToSettings()`, `Hex.ToHex`, the feature flags, sound / music list paths).
+Remaining `TODO-PORT` of UIFoundation that is now done: `StatusAdapter`, `ThemeManager.Apply(ColorTheme)` + ThemeSwitcher facade, `DefaultHexadecimal` wiring, `Program` facade, `WithRom`.
+
+### Tests (`tests/Mage.Desktop.Tests`)
+`StubTests` (every stub is documented in UI-API.md, has the header comment and a known owner; **every stub – all constructor overloads – can be constructed and shown with and without a ROM
+loaded**; dialogs derive from `MageDialog`, editors implement `Editor`), `IntegrationTests` (ThemeManager/ThemeSwitcher/StatusAdapter/Program facade/AppStartup/hex defaults, every Core hook
+reaches its window, `WithRom`, stub `FormMain` incl. `OpenROM` with the real ROM, `UpdateEditors`/`FindOpenForm`).
+
+### Notes for the other work packages
+* Replacing a stub: delete `<Name>.cs`, add `<Name>.axaml(.cs)`; keep the members of `docs/UI-API.md`. `StubTests.EveryStubIsDocumentedAndHasTheHeaderComment` only checks the stubs that still exist.
+* No Core / Drawing API was changed.
+
 ## WP-Main
 
 ## WP-Editors-Graphics
