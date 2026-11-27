@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Mage.Drawing: a small, fully managed, cross-platform replacement for the parts of
+    System.Drawing.Common (Bitmap, Graphics, Pen, Brush, LockBits, ...) that MAGE uses.
+    Color, Point, Rectangle, Size etc. still come from System.Drawing.Primitives, which
+    is part of the cross-platform .NET runtime.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RootNamespace>mage.Drawing</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="StbImageSharp" Version="2.30.15" />
+    <PackageReference Include="StbImageWriteSharp" Version="1.16.7" />
+  </ItemGroup>
+</Project>
