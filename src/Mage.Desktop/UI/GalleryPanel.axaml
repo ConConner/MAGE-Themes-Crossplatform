@@ -1,0 +1,76 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:mage.UI"
+             xmlns:ctl="using:mage.Controls"
+             x:Class="mage.UI.GalleryPanel">
+  <StackPanel Margin="14" Spacing="12">
+    <TextBlock Name="label_title" FontSize="18" FontWeight="SemiBold" />
+
+    <!-- PixelCanvas -->
+    <TextBlock Text="PixelCanvas (zoom 6, grid 16, cursor, selection)" FontWeight="SemiBold" />
+    <Border BorderThickness="1" BorderBrush="{DynamicResource MagePrimaryOutlineBrush}" HorizontalAlignment="Left"
+            Background="{DynamicResource MageCanvasBackgroundBrush}">
+      <ctl:PixelCanvas Name="pixelCanvas" Zoom="6" />
+    </Border>
+    <TextBlock Name="label_pixel" Text="pixel: -" />
+
+    <!-- numeric -->
+    <TextBlock Text="HexNumericUpDown / HexTextBox" FontWeight="SemiBold" />
+    <StackPanel Orientation="Horizontal" Spacing="10">
+      <ctl:HexNumericUpDown Name="hexUpDown" Minimum="0" Maximum="65535" Value="43981" Width="130" Hexadecimal="True" />
+      <ctl:HexNumericUpDown Name="decUpDown" Minimum="0" Maximum="65535" Value="43981" Width="130" Hexadecimal="False" />
+      <ctl:HexTextBox Name="hexTextBox" Text="08000000" Width="110" />
+      <ctl:HexTextBox Name="hexTextBoxInvalid" Text="XYZ" Width="80" />
+    </StackPanel>
+
+    <!-- colour controls -->
+    <TextBlock Text="ColorSwatch / DualColorSwatch / DualColorBox" FontWeight="SemiBold" />
+    <StackPanel Orientation="Horizontal" Spacing="10">
+      <ctl:ColorSwatch Name="swatch1" />
+      <ctl:ColorSwatch Name="swatch2" IsSelected="True" />
+      <ctl:DualColorSwatch Name="dualSwatch" />
+      <ctl:DualColorBox Name="dualBox" />
+      <ctl:Seperator Orientation="Vertical" Height="40" />
+      <TextBlock Name="label_colors" VerticalAlignment="Center" Text="" />
+    </StackPanel>
+    <TextBlock Text="ColorBar (R, G, B) / HsvColorPicker / RecentColorDisplay" FontWeight="SemiBold" />
+    <ctl:ColorBar Name="barRed" Channel="Red" HorizontalAlignment="Left" Width="260" Height="18" />
+    <ctl:ColorBar Name="barGreen" Channel="Green" HorizontalAlignment="Left" Width="260" Height="18" />
+    <ctl:ColorBar Name="barBlue" Channel="Blue" HorizontalAlignment="Left" Width="260" Height="18" />
+    <ctl:HsvColorPicker Name="hsv" HorizontalAlignment="Left" Width="260" Height="130" />
+    <ctl:RecentColorDisplay Name="recent" HorizontalAlignment="Left" Width="300" Height="56" />
+    <ctl:Seperator Orientation="Horizontal" HorizontalAlignment="Stretch" />
+
+    <!-- standard controls -->
+    <TextBlock Text="Standard controls (themed)" FontWeight="SemiBold" />
+    <StackPanel Orientation="Horizontal" Spacing="8">
+      <Button Content="Button" />
+      <Button Content="Accent" Classes="accent" />
+      <Button Content="Disabled" IsEnabled="False" />
+      <CheckBox Content="Check" IsChecked="True" />
+      <ComboBox SelectedIndex="0" Width="120"><ComboBoxItem>Item 1</ComboBoxItem><ComboBoxItem>Item 2</ComboBoxItem></ComboBox>
+      <TextBox Text="TextBox" Width="100" />
+    </StackPanel>
+    <StackPanel Orientation="Horizontal" Spacing="8">
+      <Image Source="{ui:Icon toolbar_save}" Width="16" Height="16" />
+      <Image Source="{ui:Icon toolbar_open.png}" Width="16" Height="16" />
+      <Image Source="{ui:Icon toolbar_graphics}" Width="16" Height="16" />
+      <Image Source="{ui:Icon toolbar_palette}" Width="16" Height="16" />
+      <Image Source="{ui:Icon shortcut_missile}" Width="16" Height="16" />
+      <Slider Minimum="0" Maximum="10" Value="4" Width="120" />
+      <ProgressBar Value="40" Width="100" />
+    </StackPanel>
+    <TabControl Height="120">
+      <TabItem Header="Tab one"><TextBlock Text="Tab content" Margin="8" /></TabItem>
+      <TabItem Header="Tab two"><ListBox SelectedIndex="1"><ListBoxItem>Entry A</ListBoxItem><ListBoxItem>Entry B</ListBoxItem><ListBoxItem>Entry C</ListBoxItem></ListBox></TabItem>
+    </TabControl>
+    <DataGrid Name="grid" Height="110" AutoGenerateColumns="True" IsReadOnly="True" />
+    <StackPanel Orientation="Horizontal" Spacing="8">
+      <Button Name="button_info" Content="Info box" />
+      <Button Name="button_question" Content="Question box" />
+      <Button Name="button_warning" Content="Warning box" />
+      <Button Name="button_error" Content="Error box" />
+    </StackPanel>
+    <ColorPicker Name="avaloniaColorPicker" Color="#7160E8" HorizontalAlignment="Left" />
+  </StackPanel>
+</UserControl>
