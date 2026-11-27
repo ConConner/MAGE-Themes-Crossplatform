@@ -150,6 +150,15 @@ public class RomTests
     }
 
     [RomFact]
+    public void SavingWithoutEditsKeepsRomIdentical()
+    {
+        using var rom = new RomFixture();
+        string output = rom.Dir.File("same.gba");
+        ROM.SaveROM(output, false);
+        Assert.Equal(File.ReadAllBytes(rom.RomFile), File.ReadAllBytes(output));
+    }
+
+    [RomFact]
     public void ProjectFileRoundTrip()
     {
         using var rom = new RomFixture();
@@ -211,7 +220,7 @@ public class RomTests
     {
         using var rom = new RomFixture();
         Room room = new Room(0, 0);
-        room.backgrounds.View = new[] { true, true, true, true };
+        room.backgrounds.View = room.backgrounds.GetExists();
 
         var image = new mage.Drawing.Bitmap(room.Width * 16, room.Height * 16, mage.Drawing.PixelFormat.Format16bppRgb555);
         Draw.DrawRoom(room, image, new AllOff());

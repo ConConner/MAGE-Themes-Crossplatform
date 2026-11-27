@@ -108,6 +108,21 @@ public class ResourcesTests
     }
 
     [Fact]
+    public void LoadAssemblyResourceAsStringWorks()
+    {
+        Assert.Contains("<html", Resources.LoadHelpDocument("doc.html"), StringComparison.OrdinalIgnoreCase);
+        Assert.Throws<FileNotFoundException>(() => Resources.LoadAssemblyResourceAsString("mage.nothing"));
+    }
+
+    [RomFact]
+    public void LoadInternalBookmarksUsesThreeZmCollections()
+    {
+        using var rom = new RomFixture();
+        BookmarkManager.LoadInternalBookmarks();
+        Assert.Equal(3, BookmarkManager.InternalCollections.Count);
+    }
+
+    [Fact]
     public void InternalBookmarksDeserialize()
     {
         Assembly core = typeof(Resources).Assembly;

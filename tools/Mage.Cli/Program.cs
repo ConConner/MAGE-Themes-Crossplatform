@@ -84,6 +84,7 @@ internal static class Program
         if (!ROM.CheckROM(file, out string result)) throw new InvalidDataException(result);
         ROM.Initialize(file);
         Version.LoadProject(path);
+        ROM.ResetEditedLists(); // FormMain.InitializePart1 does this after opening
     }
 
     private static int Info(string[] args)

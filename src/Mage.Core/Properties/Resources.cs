@@ -265,6 +265,20 @@ public static class Resources
         return ms.ToArray();
     }
 
+    /// <summary>Reads an embedded resource of the Core assembly as UTF-8 text by its manifest name, e.g.
+    /// "mage.Resources.Bookmarks.ZM.ZM_U_GFX_Bookmarks.mbc" or "mage.Docs.doc.html" (FormMain.LoadAssemblyResourceAsString
+    /// in the original). Throws FileNotFoundException when the resource does not exist.</summary>
+    public static string LoadAssemblyResourceAsString(string resourceName)
+    {
+        using Stream stream = assembly.GetManifestResourceStream(resourceName);
+        if (stream == null) throw new FileNotFoundException($"Resource {resourceName} not found");
+        using StreamReader reader = new StreamReader(stream, Encoding.UTF8);
+        return reader.ReadToEnd();
+    }
+
+    /// <summary>Loads one of the embedded help documents ("doc.html", "technical.html", "legacy.html").</summary>
+    public static string LoadHelpDocument(string file) => LoadAssemblyResourceAsString($"mage.Docs.{file}");
+
     /// <summary>Returns the resource with the given resx name (Bitmap / byte[] / string) or null.</summary>
     public static object GetByName(string name)
     {

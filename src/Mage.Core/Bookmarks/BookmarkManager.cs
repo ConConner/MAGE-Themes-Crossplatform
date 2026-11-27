@@ -27,6 +27,29 @@ public static class BookmarkManager
     /// <summary>Raises <see cref="BookmarksChanged"/>.</summary>
     public static void RaiseBookmarksChanged() => BookmarksChanged?.Invoke();
 
+    /// <summary>
+    /// Loads the bookmark collections that ship with MAGE into <see cref="InternalCollections"/>
+    /// (FormMain.LoadInternalBookmarks in the original). Fusion has none.
+    /// </summary>
+    public static void LoadInternalBookmarks()
+    {
+        if (Version.IsMF)
+        {
+            InternalCollections = new();
+            return;
+        }
+
+        string gfx = Properties.Resources.LoadAssemblyResourceAsString("mage.Resources.Bookmarks.ZM.ZM_U_GFX_Bookmarks.mbc");
+        string pal = Properties.Resources.LoadAssemblyResourceAsString("mage.Resources.Bookmarks.ZM.ZM_U_PAL_Bookmarks.mbc");
+        string oam = Properties.Resources.LoadAssemblyResourceAsString("mage.Resources.Bookmarks.ZM.ZM_U_OAM_Bookmarks.mbc");
+        InternalCollections = new()
+        {
+            Deserialize(gfx),
+            Deserialize(pal),
+            Deserialize(oam)
+        };
+    }
+
     // Collection Methods
     public static int FindCollectionInList(List<BookmarkFolder> collections, string name)
     {
