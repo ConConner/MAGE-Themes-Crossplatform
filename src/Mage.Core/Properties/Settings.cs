@@ -1,0 +1,145 @@
+using System;
+using System.Collections.Specialized;
+using System.IO;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace mage.Properties;
+
+/// <summary>
+/// Cross-platform replacement of the generated WinForms user settings class (mage/Properties/Settings.settings).
+/// Same property names / types / default values. Stored as JSON in
+/// <c>%APPDATA%/MAGE-Themes/settings.json</c> (<see cref="Environment.SpecialFolder.ApplicationData"/>); the folder can be
+/// redirected with the environment variable <c>MAGE_CONFIG_DIR</c> (used by tests). A missing or corrupt file yields the defaults.
+/// </summary>
+/// <remarks>
+/// The StringCollection settings (recentFiles, updateCheckIgnoreVersions) default to null like in WinForms; String settings default to "".
+/// </remarks>
+public sealed class Settings
+{
+    private static Settings defaultInstance = Load();
+
+    public static Settings Default => defaultInstance;
+
+    /// <summary>Folder that contains settings.json.</summary>
+    public static string ConfigDirectory
+    {
+        get
+        {
+            string overrideDir = Environment.GetEnvironmentVariable("MAGE_CONFIG_DIR");
+            if (!string.IsNullOrEmpty(overrideDir)) return overrideDir;
+            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MAGE-Themes");
+        }
+    }
+
+    public static string SettingsFilePath => Path.Combine(ConfigDirectory, "settings.json");
+
+    private static readonly JsonSerializerOptions jsonOptions = new()
+    {
+        WriteIndented = true,
+        IncludeFields = false,
+        Converters = { new StringCollectionConverter() },
+    };
+
+    public StringCollection recentFiles { get; set; }
+    public bool viewBG0 { get; set; } = true;
+    public bool viewBG1 { get; set; } = true;
+    public bool viewBG2 { get; set; } = true;
+    public bool viewBG3 { get; set; } = true;
+    public bool viewSprites { get; set; } = true;
+    public bool viewSpriteOutlines { get; set; } = true;
+    public bool viewDoors { get; set; } = true;
+    public bool viewScrolls { get; set; } = false;
+    public bool viewScreenOutlines { get; set; } = false;
+    public bool hexadecimal { get; set; } = true;
+    public bool tooltips { get; set; } = false;
+    public int zoom { get; set; } = 0;
+    public bool viewClipCollision { get; set; } = false;
+    public bool viewClipBreakable { get; set; } = false;
+    public bool viewClipValues { get; set; } = false;
+    public string emulatorPath { get; set; } = "";
+    public string themes { get; set; } = "";
+    public string selectedTheme { get; set; } = "";
+    public string testRoomSRAM { get; set; } = "";
+    public string soundPackPath { get; set; } = "";
+    public string soundPackName { get; set; } = "default";
+    public ushort bg3color { get; set; } = 0;
+    public bool experimentalFeatures { get; set; } = false;
+    public string config { get; set; } = "";
+    public bool legacyEditors { get; set; } = false;
+    public bool vibecodedFeatures { get; set; } = false;
+    public string ZMglobalBookmarks { get; set; } = "";
+    public bool UpgradeRequired { get; set; } = true;
+    public StringCollection updateCheckIgnoreVersions { get; set; }
+    public string MFglobalBookmarks { get; set; } = "";
+    public string musiclistsPath { get; set; } = "";
+    public string musiclistName { get; set; } = "";
+    public string testRoomSramMF { get; set; } = "";
+
+    /// <summary>Writes the settings to disk. Errors (read-only profile ...) are swallowed like ApplicationSettingsBase does not throw for user scope.</summary>
+    public void Save()
+    {
+        try
+        {
+            Directory.CreateDirectory(ConfigDirectory);
+            string tmp = SettingsFilePath + ".tmp";
+            File.WriteAllText(tmp, JsonSerializer.Serialize(this, jsonOptions));
+            File.Move(tmp, SettingsFilePath, true);
+        }
+        catch (Exception e)
+        {
+            Console.Error.WriteLine("Could not save settings: " + e.Message);
+        }
+    }
+
+    /// <summary>Re-reads the settings from disk (missing/corrupt file -> defaults).</summary>
+    public void Reload()
+    {
+        Settings fresh = Load();
+        foreach (var prop in typeof(Settings).GetProperties())
+        {
+            if (prop.CanRead && prop.CanWrite && prop.GetCustomAttributes(typeof(JsonIgnoreAttribute), false).Length == 0)
+                prop.SetValue(this, prop.GetValue(fresh));
+        }
+    }
+
+    /// <summary>No-op: there are no previous application versions whose settings need to be migrated.</summary>
+    public void Upgrade() { }
+
+    private static Settings Load()
+    {
+        try
+        {
+            string path = SettingsFilePath;
+            if (File.Exists(path))
+            {
+                Settings s = JsonSerializer.Deserialize<Settings>(File.ReadAllText(path), jsonOptions);
+                if (s != null) return s;
+            }
+        }
+        catch (Exception)
+        {
+            // corrupt file -> defaults
+        }
+        return new Settings();
+    }
+
+    private sealed class StringCollectionConverter : JsonConverter<StringCollection>
+    {
+        public override StringCollection Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        {
+            if (reader.TokenType == JsonTokenType.Null) return null;
+            string[] items = JsonSerializer.Deserialize<string[]>(ref reader, options);
+            StringCollection result = new();
+            if (items != null) result.AddRange(items);
+            return result;
+        }
+
+        public override void Write(Utf8JsonWriter writer, StringCollection value, JsonSerializerOptions options)
+        {
+            writer.WriteStartArray();
+            foreach (string item in value) writer.WriteStringValue(item);
+            writer.WriteEndArray();
+        }
+    }
+}
