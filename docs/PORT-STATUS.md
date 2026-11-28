@@ -496,7 +496,7 @@ tooltip, tileset editor, tile builder, import dialog, tileset chooser).
 **Status: done.** Branch `t3/samus-animation-weapon-editors-2` (continues the interrupted `t3/samus-animation-weapon-editors`, merged in first). `FormSamus`, `FormAnimation`
 and `FormWeapon` are real `.axaml` + code-behind ports (stubs removed); the public members of `docs/UI-API.md` are kept (`FormSamus(FormMain)`, `FormWeapon(FormMain)`,
 `FormAnimation(FormMain, int window = 0, int number = 0)` + `Editor.UpdateEditor()`). Each window also has a parameterless constructor (runtime XAML loader, no AVLN3001).
-`dotnet build MAGE.Crossplatform.sln`: 0 errors; `dotnet test tests/Mage.Desktop.Tests`: 200 passed (+1 edit-button test = 24 in `WP-Editors-Samus/`). No Core / Drawing change.
+`dotnet build MAGE.Crossplatform.sln`: 0 errors; `dotnet test tests/Mage.Desktop.Tests`: 201 passed (24 of them in `WP-Editors-Samus/`). No Core / Drawing change.
 
 | Window | Notes |
 |---|---|
