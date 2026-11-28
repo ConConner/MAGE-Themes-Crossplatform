@@ -118,8 +118,8 @@ public class EditorsSpritesTests
     private static int NonBlankPixels(mage.Drawing.Bitmap bmp)
     {
         var colors = new HashSet<int>();
-        for (int y = 0; y < bmp.Height; y += 2)
-            for (int x = 0; x < bmp.Width; x += 2)
+        for (int y = 0; y < bmp.Height; y++)
+            for (int x = 0; x < bmp.Width; x++)
             {
                 var c = bmp.GetPixel(x, y);
                 if (c.A != 0) colors.Add(c.ToArgb());
@@ -276,7 +276,7 @@ public class EditorsSpritesTests
     {
         HeadlessTestHelper.WithRom(() =>
         {
-            byte id = FindSprite(1);
+            byte id = FindSprite(1, 4);
             var w = new FormSprite(new FormMain(), id) { Width = 640, Height = 460 };
             w.Show();
             HeadlessTestHelper.Pump();
@@ -292,7 +292,7 @@ public class EditorsSpritesTests
             Assert.Equal(Hex.ToString(ROM.Stream.ReadPtr(Version.SpriteAI1Offset + id * 4)), Get<TextBox>(w, "textBox_AIoffset").Text);
             var preview = Get<PixelCanvas>(w, "pictureBox_preview");
             Assert.NotNull(preview.Image);
-            Assert.True(NonBlankPixels(preview.Image) > 3, "sprite preview looks empty");
+            Assert.True(NonBlankPixels(preview.Image) > 3, $"sprite preview looks empty id={id:X} {preview.Image.Width}x{preview.Image.Height} colors={NonBlankPixels(preview.Image)}");
             Assert.Equal(Hex.ToString(ROM.Stream.ReadPtr(Version.SpriteGfxOffset + (id - 0x10) * 4)), Get<TextBox>(w, "textBox_gfxOffsetVal").Text);
             Assert.False(Get<NumericUpDown>(w, "numericUpDown_gfxRows").IsEnabled);   // ZM
 
@@ -466,7 +466,7 @@ public class EditorsSpritesTests
                 HeadlessTestHelper.Pump();
                 // edit the part through its property controls
                 OAM.Part before = Field<OAM>(w, "oam").Frames[0].parts[1];
-                Get<TextBox>(w, "textBox_x").Text = "0F0";            // -16
+                Get<TextBox>(w, "textBox_x").Text = "1F0";            // 9-bit raw -> -16
                 Assert.True(save.IsEnabled);
                 Get<TextBox>(w, "textBox_y").Text = "0A";             // 10
                 Get<TextBox>(w, "textBox_tile").Text = "205";
@@ -527,6 +527,8 @@ public class EditorsSpritesTests
                 p.xPos = -16; p.yPos = 10; p.tileNum = 0x205; p.palRow = 9; p.shape = 1; p.size = 1; p.flip |= 2;
                 new mage.Actions.OamEditor.ModifyOamPartAction(o, 0, 1, p).Do();
                 OAM.Frame f1 = o.Frames[1]; f1.duration = 0x21; o.Frames[1] = f1;
+                // frame bounds are derived data that Frame's constructor (re)computes when the ROM data is loaded again
+                for (int i = 0; i < o.Frames.Count; i++) o.Frames[i] = new OAM.Frame(o.Frames[i].duration, o.Frames[i].parts, o.Frames[i].numParts);
                 coreJson = OamSerializer.Serialize(o);
             });
             Assert.Equal(coreJson, uiJson);
@@ -688,7 +690,9 @@ public class EditorsSpritesTests
                 Invoke(w, "Undo");
                 Assert.Equal(count, oam.Frames[0].parts.Count);
 
-                // delete selected through the button
+                // delete selected through the button (undo leaves nothing selected, like the original)
+                partCombo.SelectedIndex = 0;
+                HeadlessTestHelper.Pump();
                 Press(Get<Button>(w, "button_removePart"));
                 Assert.True(oam.Frames[0].parts.Count < count);
 
