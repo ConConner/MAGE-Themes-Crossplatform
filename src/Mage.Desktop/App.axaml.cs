@@ -50,6 +50,10 @@ public partial class App : Application
 
             // a failing settings save used to be silent (all changes lost at the next start): tell the user once per session
             Console.WriteLine("MAGE settings: " + mage.Properties.Settings.SettingsFilePath);
+            string loadError = mage.Properties.Settings.LoadError;   // (the line above loaded the settings)
+            if (loadError != null)
+                Dispatcher.UIThread.Post(() => MessageBox.Show("The settings could not be read, MAGE starts with the default settings.\n\n" + loadError,
+                    "Settings", MessageBoxButtons.OK, MessageBoxIcon.Warning));
             bool saveErrorShown = false;
             mage.Properties.Settings.SaveFailed += error =>
             {

@@ -80,6 +80,45 @@ public class SettingsTests : IDisposable
     }
 
     [Fact]
+    public void FirstLoadOfTheProcessReadsRecentFiles()
+    {
+        // Regression: Settings.Default is created by a static initialiser that ran before the JSON options existed, so the first load of
+        // a process could not read a non-empty recentFiles (StringCollection) - after opening a ROM every setting was lost at the next start.
+        // A fresh AssemblyLoadContext gives Mage.Core a fresh static state, i.e. a real "first load".
+        var s = Settings.Default;
+        s.recentFiles = new StringCollection { "/roms/zm.gba", "/roms/mf.gba" };
+        s.selectedTheme = "Mage Dark";
+        s.zoom = 2;
+        Assert.True(s.Save());
+
+        var alc = new System.Runtime.Loader.AssemblyLoadContext("fresh-settings", isCollectible: true);
+        try
+        {
+            var asm = alc.LoadFromAssemblyPath(typeof(Settings).Assembly.Location);
+            var type = asm.GetType("mage.Properties.Settings")!;
+            Assert.NotSame(typeof(Settings), type);
+            object fresh = type.GetProperty("Default")!.GetValue(null)!;
+            Assert.Null(type.GetProperty("LoadError")!.GetValue(null));
+            var recent = (StringCollection)type.GetProperty("recentFiles")!.GetValue(fresh)!;
+            Assert.Equal(new[] { "/roms/zm.gba", "/roms/mf.gba" }, System.Linq.Enumerable.Cast<string>(recent));
+            Assert.Equal("Mage Dark", type.GetProperty("selectedTheme")!.GetValue(fresh));
+            Assert.Equal(2, type.GetProperty("zoom")!.GetValue(fresh));
+        }
+        finally { alc.Unload(); }
+    }
+
+    [Fact]
+    public void UnreadableFileIsKeptAndReported()
+    {
+        string file = Path.Combine(dir.Path, "settings.json");
+        File.WriteAllText(file, "{ \"zoom\": \"not a number\" }");
+        Settings.Default.Reload();
+        Assert.NotNull(Settings.LoadError);
+        Assert.Equal(0, Settings.Default.zoom);
+        Assert.Equal("{ \"zoom\": \"not a number\" }", File.ReadAllText(Path.Combine(dir.Path, "settings.unreadable.json")));
+    }
+
+    [Fact]
     public void FailingSaveIsReported()
     {
         // the settings folder is a file -> the save must fail visibly (it used to be silent)

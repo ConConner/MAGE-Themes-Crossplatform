@@ -17,6 +17,16 @@ namespace mage.Properties;
 /// </remarks>
 public sealed class Settings
 {
+    // NOTE: must be declared before defaultInstance - static fields are initialised in textual order, and Load() ran with
+    // jsonOptions == null (no StringCollectionConverter): as soon as recentFiles had an entry (after opening a ROM) the file could not
+    // be read at the next start, MAGE silently used the defaults and overwrote the file with them.
+    private static readonly JsonSerializerOptions jsonOptions = new()
+    {
+        WriteIndented = true,
+        IncludeFields = false,
+        Converters = { new StringCollectionConverter() },
+    };
+
     private static Settings defaultInstance = Load();
 
     public static Settings Default => defaultInstance;
@@ -39,6 +49,9 @@ public sealed class Settings
     private static string LegacyMacSettingsFile
         => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MAGE-Themes", "settings.json");
 
+    /// <summary>Why the settings file could not be read at the last load (null if it was read or did not exist).</summary>
+    public static string LoadError { get; private set; }
+
     /// <summary>The error of the last failed <see cref="Save"/> (null after a successful one).</summary>
     [JsonIgnore]
     public string LastSaveError { get; private set; }
@@ -50,13 +63,6 @@ public sealed class Settings
     public static event Action<string> SaveFailed;
 
     public static string SettingsFilePath => Path.Combine(ConfigDirectory, "settings.json");
-
-    private static readonly JsonSerializerOptions jsonOptions = new()
-    {
-        WriteIndented = true,
-        IncludeFields = false,
-        Converters = { new StringCollectionConverter() },
-    };
 
     public StringCollection recentFiles { get; set; }
     public bool viewBG0 { get; set; } = true;
@@ -130,6 +136,7 @@ public sealed class Settings
 
     private static Settings Load()
     {
+        LoadError = null;
         try
         {
             string path = SettingsFilePath;
@@ -142,9 +149,18 @@ public sealed class Settings
                 if (s != null) return s;
             }
         }
-        catch (Exception)
+        catch (Exception e)
         {
-            // corrupt file -> defaults
+            // unreadable file -> defaults, but keep a copy: the next Save() would otherwise destroy it
+            LoadError = $"{SettingsFilePath}: {e.Message}";
+            try
+            {
+                string backup = Path.Combine(ConfigDirectory, "settings.unreadable.json");
+                File.Copy(SettingsFilePath, backup, true);
+                LoadError += $"\n\nA copy of the file was saved as {backup}.";
+            }
+            catch { /* best effort */ }
+            Console.Error.WriteLine("Could not read settings: " + e);
         }
         return new Settings();
     }
