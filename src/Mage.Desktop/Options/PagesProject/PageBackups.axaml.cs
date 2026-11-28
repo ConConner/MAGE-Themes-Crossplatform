@@ -3,6 +3,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using mage.Theming;
 using mage.UI;
+using mage.Utility;
 using System;
 using System.IO;
 
