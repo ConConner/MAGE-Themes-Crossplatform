@@ -1,17 +1,7 @@
-// STUB (WP-Integration): replaced by WP-Options – keep the public members listed below, they are used by: nothing in the original except the window opening itself (constructor kept for completeness)
-using System;
-using System.Collections.Generic;
-using Avalonia.Controls;
-using mage.UI;
-
 namespace mage.Tweaks.ParameterControls;
 
-/// <summary>
-/// STUB (interface) for <c>mage/Tweaks/ParameterControls/ITweakParameterControl.cs</c>, owned by <b>WP-Options</b>. Only the members used from outside the class exist; bodies do nothing.
-/// See docs/UI-API.md.
-/// </summary>
-[Stub("WP-Options")]
+/// <summary>A control that edits the value of a <see cref="TweakParameter"/>.</summary>
 public interface ITweakParameterControl
 {
-    long? Value { get; set; }
+    public long? Value { get; set; }
 }

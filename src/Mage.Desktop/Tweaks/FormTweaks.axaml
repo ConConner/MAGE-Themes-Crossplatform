@@ -1,0 +1,63 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:mage.UI"
+        xmlns:ctl="using:mage.Controls"
+        x:Class="mage.Tweaks.FormTweaks"
+        Title="Tweak Manager" Width="750" Height="490" MinWidth="750" MinHeight="490">
+  <Window.Styles>
+    <StyleInclude Source="avares://MAGE/Editors/MiscStyles.axaml" />
+  </Window.Styles>
+  <DockPanel>
+    <!-- status strip -->
+    <Border DockPanel.Dock="Bottom" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource MageSecondaryOutlineBrush}"
+            Background="{DynamicResource MagePanelBackgroundBrush}">
+      <DockPanel Margin="4,2" LastChildFill="False">
+        <Button Name="btn_add" DockPanel.Dock="Right" Padding="8,2" Background="Transparent" BorderThickness="0">
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <Image Source="{ui:Icon toolbar_add}" Width="16" Height="16" />
+            <TextBlock Text="Add Tweak ▾" VerticalAlignment="Center" />
+          </StackPanel>
+          <Button.Flyout>
+            <MenuFlyout Placement="TopEdgeAlignedRight">
+              <MenuItem Name="btn_import" Header="Import..." />
+            </MenuFlyout>
+          </Button.Flyout>
+        </Button>
+      </DockPanel>
+    </Border>
+
+    <Grid Name="pnl_main" ColumnDefinitions="*,Auto,300" Margin="6">
+      <HeaderedContentControl Name="grp_tweaks" Grid.Column="0" Classes="group" Header="Tweaks">
+        <DockPanel>
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="24,*,150" Margin="12,0,12,2">
+            <TextBlock Grid.Column="1" Text="Name" FontWeight="SemiBold" />
+            <TextBlock Grid.Column="2" Text="Author" FontWeight="SemiBold" />
+          </Grid>
+          <ctl:Seperator DockPanel.Dock="Top" Orientation="Horizontal" HorizontalAlignment="Stretch" />
+          <ListBox Name="lst_tweaks" BorderThickness="0" Background="Transparent" />
+        </DockPanel>
+      </HeaderedContentControl>
+      <GridSplitter Name="splitter" Grid.Column="1" Width="6" Background="Transparent" IsVisible="False" />
+      <HeaderedContentControl Name="grp_properties" Grid.Column="2" Classes="group" Header="Properties" IsVisible="False" Margin="0">
+        <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto,*,Auto" ColumnDefinitions="Auto,*" ColumnSpacing="8" RowSpacing="4">
+          <TextBlock Name="lbl_labelName" Grid.Row="0" Grid.Column="0" Text="Name:" FontWeight="Bold" />
+          <TextBlock Name="lbl_name" Grid.Row="0" Grid.Column="1" Text="Insert Name here" TextTrimming="CharacterEllipsis" />
+          <TextBlock Name="lbl_authorLabel" Grid.Row="1" Grid.Column="0" Text="Author:" FontWeight="Bold" />
+          <TextBlock Name="lbl_author" Grid.Row="1" Grid.Column="1" Text="Insert Author here" TextTrimming="CharacterEllipsis" />
+          <TextBlock Name="lbl_descriptionLabel" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Text="Description:" FontWeight="Bold" />
+          <TextBox Name="txb_description" Grid.Row="3" Grid.RowSpan="2" Grid.Column="0" Grid.ColumnSpan="2" IsReadOnly="True" AcceptsReturn="True"
+                   TextWrapping="Wrap" MinHeight="60" />
+          <ctl:Seperator Name="sep_parameters" Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Stretch" Margin="0,4" />
+          <TextBlock Name="lbl_parameters" Grid.Row="6" Grid.Column="0" Grid.ColumnSpan="2" Text="Parameters:" FontWeight="Bold" />
+          <ScrollViewer Grid.Row="7" Grid.Column="0" Grid.ColumnSpan="2" VerticalScrollBarVisibility="Auto">
+            <StackPanel Name="pnl_parameters" />
+          </ScrollViewer>
+          <DockPanel Grid.Row="8" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,6,0,0">
+            <Button Name="btn_applyRevert" DockPanel.Dock="Right" Content="Apply" MinWidth="86" HorizontalContentAlignment="Center" />
+            <Button Name="btn_delete" Content="Delete" MinWidth="70" HorizontalContentAlignment="Center" HorizontalAlignment="Left" />
+          </DockPanel>
+        </Grid>
+      </HeaderedContentControl>
+    </Grid>
+  </DockPanel>
+</Window>
