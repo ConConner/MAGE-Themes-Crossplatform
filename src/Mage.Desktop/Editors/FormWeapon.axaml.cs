@@ -33,9 +33,14 @@ namespace mage
         private bool loading;
 
         // constuctor
-        public FormWeapon(FormMain main)
+        // parameterless constructor: needed by the Avalonia runtime XAML loader / previewer
+        public FormWeapon()
         {
             InitializeComponent();
+        }
+
+        public FormWeapon(FormMain main) : this()
+        {
             Icon = Icons.AppIcon;
 
             this.main = main;

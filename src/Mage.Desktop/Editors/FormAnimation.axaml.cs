@@ -35,9 +35,14 @@ namespace mage
         private Status[] statuses;
         private string[] statusLabels;
 
-        public FormAnimation(FormMain main, int window = 0, int number = 0)
+        // parameterless constructor: needed by the Avalonia runtime XAML loader / previewer
+        public FormAnimation()
         {
             InitializeComponent();
+        }
+
+        public FormAnimation(FormMain main, int window = 0, int number = 0) : this()
+        {
             Icon = Icons.AppIcon;
 
             this.main = main;

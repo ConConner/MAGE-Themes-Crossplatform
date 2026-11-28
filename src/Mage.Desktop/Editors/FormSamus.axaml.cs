@@ -359,9 +359,14 @@ public partial class FormSamus : Window
     private bool KeyDebounceWindowActive => KeyMovementDebounceTimer.IsEnabled;
 
     // constructor
-    public FormSamus(FormMain main)
+    // parameterless constructor: needed by the Avalonia runtime XAML loader / previewer
+    public FormSamus()
     {
         InitializeComponent();
+    }
+
+    public FormSamus(FormMain main) : this()
+    {
         Icon = Icons.AppIcon;
 
         this.main = main;
