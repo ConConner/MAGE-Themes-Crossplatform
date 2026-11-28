@@ -11,9 +11,12 @@ namespace mage
         // fields
         private FormMain main;
 
-        public FormExportTileset(FormMain main)
+        /// <summary>Only for the XAML runtime loader / previewer – use the constructor with arguments.</summary>
+        public FormExportTileset() { InitializeComponent(); }
+
+        public FormExportTileset(FormMain main) : this()
         {
-            InitializeComponent();
+            /* InitializeComponent() runs in the parameterless constructor */
             AcceptButton = button_ok;
             CancelButton = button_cancel;
 

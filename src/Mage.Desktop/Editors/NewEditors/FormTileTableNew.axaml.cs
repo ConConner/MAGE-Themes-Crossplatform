@@ -1097,7 +1097,7 @@ namespace mage.Editors
             InitializeWithTileset();
         }
 
-        private void numericUpDown_height_ValueChanged(object sender, EventArgs e)
+        private void numericUpDown_height_ValueChanged(object sender, NumericUpDownValueChangedEventArgs e)
         {
             if (!ready || init) return;
             numOfTiles = (int)numericUpDown_height.Value * 64;

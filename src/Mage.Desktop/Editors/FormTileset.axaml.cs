@@ -18,9 +18,12 @@ namespace mage
         private Status status;
 
         // constructor
-        public FormTileset(FormMain main, byte tsNum)
+        /// <summary>Only for the XAML runtime loader / previewer – use the constructor with arguments.</summary>
+        public FormTileset() { InitializeComponent(); }
+
+        public FormTileset(FormMain main, byte tsNum) : this()
         {
-            InitializeComponent();
+            /* InitializeComponent() runs in the parameterless constructor */
 
             this.main = main;
             romStream = ROM.Stream;

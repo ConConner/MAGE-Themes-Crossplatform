@@ -18,9 +18,12 @@ namespace mage
         private Room room;
 
         // constructor
-        public FormImportTileset(FormMain main, string filename)
+        /// <summary>Only for the XAML runtime loader / previewer – use the constructor with arguments.</summary>
+        public FormImportTileset() { InitializeComponent(); }
+
+        public FormImportTileset(FormMain main, string filename) : this()
         {
-            InitializeComponent();
+            /* InitializeComponent() runs in the parameterless constructor */
             AcceptButton = button_ok;
             CancelButton = button_cancel;
 
