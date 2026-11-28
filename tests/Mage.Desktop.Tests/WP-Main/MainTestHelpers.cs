@@ -48,9 +48,9 @@ internal static class MainTestHelper
 
     public static Point WindowPoint(this Window w, Control c, double x, double y) => c.TranslatePoint(new Point(x, y), w) ?? throw new InvalidOperationException("not attached");
 
-    public static void Move(this Window w, Control c, double x, double y)
+    public static void Move(this Window w, Control c, double x, double y, RawInputModifiers mods = RawInputModifiers.None)
     {
-        w.MouseMove(w.WindowPoint(c, x, y));
+        w.MouseMove(w.WindowPoint(c, x, y), mods);
         HeadlessTestHelper.Pump();
     }
 

@@ -182,7 +182,7 @@ public class WindowsTests
             // select 3 x 2 tiles of the tile view
             var tileView = main.Find<mage.Controls.PixelCanvas>("tileView");
             main.Press(tileView, 2 * 16 + 4, 3 * 16 + 4);
-            main.Move(tileView, 4 * 16 + 4, 4 * 16 + 4);
+            main.Move(tileView, 4 * 16 + 4, 4 * 16 + 4, RawInputModifiers.LeftMouseButton);
             main.Release(tileView, 4 * 16 + 4, 4 * 16 + 4);
             Assert.NotNull(clip.Image);
             Assert.Equal((3 * 16, 2 * 16), (clip.Image.Width, clip.Image.Height));
@@ -211,8 +211,10 @@ public class WindowsTests
             // screens boxes follow the blocks boxes: (width - 4) / 15
             Assert.Equal(Hex.ToString((w - 4) / 15), dlg.Find<TextBox>("textbox_screenX").Text);
             dlg.Find<TextBox>("textbox_screenX").Text = Hex.ToString(1);
+            HeadlessTestHelper.Pump();   // TextChanged is raised asynchronously by Avalonia
             Assert.Equal(Hex.ToString(19), dlg.Find<TextBox>("textBox_width").Text);   // 1 * 15 + 4
             dlg.Find<TextBox>("textBox_height").Text = Hex.ToString(14);
+            HeadlessTestHelper.Pump();
             dlg.Find<Button>("button_resize").Fire();
             Assert.Equal(19, main.Room.Width);
             Assert.Equal(14, main.Room.Height);
@@ -221,6 +223,7 @@ public class WindowsTests
             // too large
             dlg.Find<TextBox>("textBox_width").Text = "FF";
             dlg.Find<TextBox>("textBox_height").Text = "FF";
+            HeadlessTestHelper.Pump();
             ui.Messages.Clear();
             dlg.Find<Button>("button_resize").Fire();
             Assert.Contains(ui.Messages, m => m.Contains("too large"));
