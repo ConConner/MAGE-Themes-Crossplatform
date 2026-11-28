@@ -1,0 +1,18 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:opt="using:mage.Options"
+             x:Class="mage.Options.Pages.PageCompiling">
+  <StackPanel Margin="8" Spacing="8">
+    <CheckBox Name="checkBox_enableCompilation" Content="Enable Hybrid Compilation" />
+    <opt:OptionGroup Name="group_compilationSettings" Header="Compilation settings">
+      <StackPanel Spacing="6">
+        <CheckBox Name="chb_ignoreErrors" Content="Automatically ignore errors and continue with default ROM" />
+        <TextBlock Name="label_scriptPath" Text="Script Path:" />
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+          <TextBox Name="textBox_scriptPath" Grid.Column="0" />
+          <Button Name="button_selectScriptPath" Grid.Column="1" Content="Select" />
+        </Grid>
+      </StackPanel>
+    </opt:OptionGroup>
+  </StackPanel>
+</UserControl>

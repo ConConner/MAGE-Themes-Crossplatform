@@ -1,0 +1,35 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:opt="using:mage.Options"
+             x:Class="mage.Options.Pages.PageOverview">
+  <ScrollViewer>
+    <StackPanel Margin="8" Spacing="8">
+      <opt:OptionGroup Name="group_about" Header="Project">
+        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="6">
+          <TextBlock Name="label_created" Grid.Row="0" Grid.Column="0" Text="Created:" />
+          <TextBlock Name="label_createdValue" Grid.Row="0" Grid.Column="1" />
+          <TextBlock Name="label_lastModified" Grid.Row="1" Grid.Column="0" Text="Last modified:" />
+          <TextBlock Name="label_lastModifiedValue" Grid.Row="1" Grid.Column="1" />
+        </Grid>
+      </opt:OptionGroup>
+      <opt:OptionGroup Name="group_rooms" Header="Rooms">
+        <!-- one row per area, filled by LoadPage() -->
+        <StackPanel Name="panel_rooms" Spacing="4" />
+      </opt:OptionGroup>
+      <opt:OptionGroup Name="group_resources" Header="Resources">
+        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="4">
+          <TextBox Name="textBox_tilesets" Grid.Row="0" Grid.Column="0" Width="48" IsReadOnly="True" />
+          <TextBlock Name="label_tilesets" Grid.Row="0" Grid.Column="1" Text="Tilesets" VerticalAlignment="Center" />
+          <TextBox Name="textBox_animatedTilesets" Grid.Row="1" Grid.Column="0" Width="48" IsReadOnly="True" />
+          <TextBlock Name="label_animatedTilesets" Grid.Row="1" Grid.Column="1" Text="Animated Tilesets" VerticalAlignment="Center" />
+          <TextBox Name="textBox_animatedGraphics" Grid.Row="2" Grid.Column="0" Width="48" IsReadOnly="True" />
+          <TextBlock Name="label_animatedGraphics" Grid.Row="2" Grid.Column="1" Text="Animated Graphics" VerticalAlignment="Center" />
+          <TextBox Name="textBox_animatedPalettes" Grid.Row="3" Grid.Column="0" Width="48" IsReadOnly="True" />
+          <TextBlock Name="label_animatedPalettes" Grid.Row="3" Grid.Column="1" Text="Animated Palettes" VerticalAlignment="Center" />
+          <TextBox Name="textBox_spritesets" Grid.Row="4" Grid.Column="0" Width="48" IsReadOnly="True" />
+          <TextBlock Name="label_spritesets" Grid.Row="4" Grid.Column="1" Text="Spritesets" VerticalAlignment="Center" />
+        </Grid>
+      </opt:OptionGroup>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

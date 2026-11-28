@@ -1,19 +1,38 @@
-// STUB (WP-Integration): replaced by WP-Options – keep the public members listed below, they are used by: FormMain.cs
-using System;
+using mage.Options.Pages;
 using System.Collections.Generic;
-using Avalonia.Controls;
-using mage.UI;
 
 namespace mage.Options;
 
-/// <summary>
-/// STUB (class) for <c>mage/Options/PageLists.cs</c>, owned by <b>WP-Options</b>. Only the members used from outside the class exist; bodies do nothing.
-/// See docs/UI-API.md.
-/// </summary>
-[Stub("WP-Options")]
-public class PageLists
+/// <summary>The pages of the application preferences and of the project options (port of <c>mage/Options/PageLists.cs</c>).</summary>
+public static class PageLists
 {
-    public static List<OptionsPage> ApplicationOptionPages = new List<OptionsPage>();   // STUB: the real list is built from the Pages.* controls
+    // PORT-NOTE: the original kept one static page instance per page (fields). An Avalonia control can only live in one visual tree and
+    // a templated page that was detached from a closed dialog cannot be re-attached reliably, so every access creates a fresh set of pages
+    // (they load their values from the settings when shown, so the behaviour is the same).
+    public static List<OptionsPage> ApplicationOptionPages
+    {
+        get
+        {
+            var appearancePage = new PageAppearance();
+            return new()
+            {
+                new() { Name = "Appearance", Page = appearancePage, RequiresROM = false, CustomStatusStrip = appearancePage.CustomStrip },
+                new() { Name = "Default View", Page = new PageDefaults(), RequiresROM = true },
+                new() { Name = "Tools", Page = new PageRom(), RequiresROM = false },
+                new() { Name = "Warnings", Page = new PageRules(), RequiresROM = false },
+                new() { Name = "Soundpacks", Page = new PageSoundpacks(), RequiresROM = false },
+                new() { Name = "Updates", Page = new PageUpdates(), RequiresROM = false },
+                new() { Name = "Music Names", Page = new PageMusiclists(), RequiresROM = false },
+                new() { Name = "Advanced", Page = new PageAdvanced(), RequiresROM = false },
+            };
+        }
+    }
 
-    public static List<OptionsPage> ProjectOptionsPages = new List<OptionsPage>();
+    public static List<OptionsPage> ProjectOptionsPages => new()
+    {
+        new() { Name = "Overview", Page = new PageOverview(), RequiresROM = true },
+        new() { Name = "Compiling", Page = new PageCompiling(), RequiresROM = true },
+        new() { Name = "Backups", Page = new PageBackups(), RequiresROM = true },
+        new() { Name = "Sprites", Page = new PageSprites(), RequiresROM = true },
+    };
 }

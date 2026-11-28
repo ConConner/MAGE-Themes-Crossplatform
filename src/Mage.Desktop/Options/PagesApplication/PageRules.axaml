@@ -1,0 +1,21 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:opt="using:mage.Options"
+             xmlns:ctl="using:mage.Controls"
+             x:Class="mage.Options.Pages.PageRules">
+  <ScrollViewer>
+    <StackPanel Margin="8" Spacing="8">
+      <CheckBox Name="checkBox_warnings_enabled" Content="Show incorrect clipdata warnings" />
+      <ctl:Seperator Orientation="Horizontal" HorizontalAlignment="Stretch" />
+      <opt:OptionGroup Name="grp_all" Header="Rules">
+        <StackPanel Name="listBox_rules" Spacing="4" />
+      </opt:OptionGroup>
+      <opt:OptionGroup Name="grp_rules_mf" Header="Metroid Fusion Exclusive">
+        <StackPanel Name="listBox_rules_mf" Spacing="4" />
+      </opt:OptionGroup>
+      <opt:OptionGroup Name="grp_rules_zm" Header="Metroid Zero Mission Exclusive">
+        <StackPanel Name="listBox_rules_zm" Spacing="4" />
+      </opt:OptionGroup>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>
