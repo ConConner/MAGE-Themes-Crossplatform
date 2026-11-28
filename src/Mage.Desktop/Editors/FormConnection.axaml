@@ -1,0 +1,173 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="mage.FormConnection"
+        Title="Connection Editor"
+        Width="720" Height="540" MinWidth="700" MinHeight="500"
+        Icon="avares://MAGE/Assets/mage.ico">
+  <DockPanel>
+    <!-- status strip -->
+    <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource MageSecondaryOutlineBrush}" BorderThickness="0,1,0,0" Padding="6,2">
+      <TextBlock Name="statusLabel_changes" Text="-" VerticalAlignment="Center" />
+    </Border>
+
+    <TabControl Name="tabControl" Margin="8">
+      <!-- ============================ area connections ============================ -->
+      <TabItem Name="tabPage_area" Header="Area Connections">
+        <Grid RowDefinitions="*,10,Auto" Margin="6">
+          <DataGrid Grid.Row="0" Name="listView_areaConnections" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"
+                    CanUserSortColumns="False" GridLinesVisibility="None" SelectionChanged="listView_areaConnections_SelectedIndexChanged">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Source" Binding="{Binding C0}" Width="*" />
+              <DataGridTextColumn Header="Destination" Binding="{Binding C1}" Width="*" />
+            </DataGrid.Columns>
+          </DataGrid>
+          <Grid Grid.Row="2" ColumnDefinitions="Auto,20,Auto,*,Auto" RowDefinitions="Auto">
+          <StackPanel Grid.Column="0" Spacing="8" Width="88" VerticalAlignment="Top">
+            <Button Name="button_areaAdd" Content="Add" IsEnabled="False" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="button_areaAdd_Click" />
+            <Button Name="button_areaRemove" Content="Remove" IsEnabled="False" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="button_areaRemove_Click" />
+          </StackPanel>
+            <Grid Grid.Column="2" ColumnDefinitions="Auto,Auto,Auto,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="6">
+              <TextBlock Grid.Row="0" Grid.Column="1" Name="label_areaArea" Text="Area" FontSize="11" Opacity="0.7" />
+              <TextBlock Grid.Row="0" Grid.Column="2" Name="label_areaRoom" Text="Room" FontSize="11" Opacity="0.7" />
+              <TextBlock Grid.Row="0" Grid.Column="3" Name="label_areaDoor" Text="Door" FontSize="11" Opacity="0.7" />
+              <TextBlock Grid.Row="1" Grid.Column="0" Name="label_areaSource" Text="Source:" VerticalAlignment="Center" />
+              <ComboBox Grid.Row="1" Grid.Column="1" Name="comboBox_areaSrcArea" Width="140" SelectionChanged="control_areaInfo_Changed" />
+              <TextBlock Grid.Row="1" Grid.Column="2" Name="label_areaSrcRoom" Text="–" VerticalAlignment="Center" MinWidth="36" />
+              <TextBox Grid.Row="1" Grid.Column="3" Name="textBox_areaSrcDoor" Width="50" />
+              <TextBlock Grid.Row="2" Grid.Column="0" Name="label_areaDestination" Text="Destination:" VerticalAlignment="Center" />
+              <ComboBox Grid.Row="2" Grid.Column="1" Name="comboBox_areaDstArea" Width="140" SelectionChanged="control_areaInfo_Changed" />
+              <TextBlock Grid.Row="2" Grid.Column="2" Name="label_areaDstRoom" Text="–" VerticalAlignment="Center" />
+              <TextBlock Grid.Row="2" Grid.Column="3" Name="label_areaDstDoor" Text="–" VerticalAlignment="Center" />
+            </Grid>
+          <StackPanel Grid.Column="4" Spacing="8" Width="88" VerticalAlignment="Top">
+            <Button Name="button_areaApply" Content="Apply" IsEnabled="False" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="button_areaApply_Click" />
+            <Button Name="button_areaClose" Content="Close" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="button_close_Click" />
+          </StackPanel>
+          </Grid>
+        </Grid>
+      </TabItem>
+
+      <!-- ============================ door events ============================ -->
+      <TabItem Name="tabPage_event" Header="Event Based Connections">
+        <Grid RowDefinitions="*,10,Auto" Margin="6">
+          <DataGrid Grid.Row="0" Name="listView_doorEvents" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"
+                    CanUserSortColumns="False" GridLinesVisibility="None" SelectionChanged="listView_doorEvents_SelectedIndexChanged">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Source" Binding="{Binding C0}" Width="*" />
+              <DataGridTextColumn Header="Event" Binding="{Binding C1}" Width="80" />
+              <DataGridTextColumn Header="Destination" Binding="{Binding C2}" Width="*" />
+            </DataGrid.Columns>
+          </DataGrid>
+          <Grid Grid.Row="2" ColumnDefinitions="Auto,20,Auto,*,Auto" RowDefinitions="Auto">
+          <StackPanel Grid.Column="0" Spacing="8" Width="88" VerticalAlignment="Top">
+            <Button Name="button_eventAdd" Content="Add" IsEnabled="False" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="button_eventAdd_Click" />
+            <Button Name="button_eventRemove" Content="Remove" IsEnabled="False" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="button_eventRemove_Click" />
+          </StackPanel>
+            <Grid Grid.Column="2" ColumnDefinitions="Auto,Auto,Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="6">
+              <TextBlock Grid.Row="0" Grid.Column="1" Name="label_eventArea" Text="Area" FontSize="11" Opacity="0.7" />
+              <TextBlock Grid.Row="0" Grid.Column="2" Name="label_eventRoom" Text="Room" FontSize="11" Opacity="0.7" />
+              <TextBlock Grid.Row="0" Grid.Column="3" Name="label_eventDoor" Text="Door" FontSize="11" Opacity="0.7" />
+              <TextBlock Grid.Row="1" Grid.Column="0" Name="label_eventSource" Text="Source:" VerticalAlignment="Center" />
+              <ComboBox Grid.Row="1" Grid.Column="1" Name="comboBox_eventSrcArea" Width="140" SelectionChanged="control_eventInfo_Changed" />
+              <TextBlock Grid.Row="1" Grid.Column="2" Name="label_eventSrcRoom" Text="–" VerticalAlignment="Center" MinWidth="36" />
+              <TextBox Grid.Row="1" Grid.Column="3" Name="textBox_eventSrcDoor" Width="50" />
+              <TextBlock Grid.Row="2" Grid.Column="0" Name="label_eventDestination" Text="Destination:" VerticalAlignment="Center" />
+              <TextBlock Grid.Row="2" Grid.Column="1" Name="label_eventDstArea" Text="–" VerticalAlignment="Center" />
+              <TextBlock Grid.Row="2" Grid.Column="2" Name="label_eventDstRoom" Text="–" VerticalAlignment="Center" />
+              <TextBox Grid.Row="2" Grid.Column="3" Name="textBox_eventDstDoor" Width="50" />
+              <TextBlock Grid.Row="3" Grid.Column="0" Name="label_event" Text="Event:" VerticalAlignment="Center" />
+              <TextBox Grid.Row="3" Grid.Column="1" Name="textBox_event" Width="50" HorizontalAlignment="Left" />
+            </Grid>
+          <StackPanel Grid.Column="4" Spacing="8" Width="88" VerticalAlignment="Top">
+            <Button Name="button_eventApply" Content="Apply" IsEnabled="False" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="button_eventApply_Click" />
+            <Button Name="button_eventClose" Content="Close" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="button_close_Click" />
+          </StackPanel>
+          </Grid>
+        </Grid>
+      </TabItem>
+
+      <!-- ============================ location names ============================ -->
+      <TabItem Name="tabPage_locNames" Header="Location Names">
+        <Grid RowDefinitions="*,10,Auto" Margin="6">
+          <DataGrid Grid.Row="0" Name="listView_locNames" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"
+                    CanUserSortColumns="False" GridLinesVisibility="None" SelectionChanged="listView_locNames_SelectedIndexChanged">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Destination" Binding="{Binding C0}" Width="200" />
+              <DataGridTextColumn Header="Text #" Binding="{Binding C1}" Width="90" />
+              <DataGridTextColumn Header="Name" Binding="{Binding C2}" Width="*" />
+            </DataGrid.Columns>
+          </DataGrid>
+          <Grid Grid.Row="2" ColumnDefinitions="Auto,20,Auto,*,Auto" RowDefinitions="Auto">
+          <StackPanel Grid.Column="0" Spacing="8" Width="88" VerticalAlignment="Top">
+            <Button Name="button_locAdd" Content="Add" IsEnabled="False" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="button_locAdd_Click" />
+            <Button Name="button_locRemove" Content="Remove" IsEnabled="False" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="button_locRemove_Click" />
+          </StackPanel>
+            <Grid Grid.Column="2" ColumnDefinitions="Auto,Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="6">
+              <TextBlock Grid.Row="0" Grid.Column="1" Name="label_locArea" Text="Area" FontSize="11" Opacity="0.7" />
+              <TextBlock Grid.Row="0" Grid.Column="2" Name="label_locRoom" Text="Room" FontSize="11" Opacity="0.7" />
+              <TextBlock Grid.Row="1" Grid.Column="0" Name="label_locDestination" Text="Destination:" VerticalAlignment="Center" />
+              <ComboBox Grid.Row="1" Grid.Column="1" Name="comboBox_locDstArea" Width="140" SelectionChanged="control_locInfo_Changed" />
+              <TextBox Grid.Row="1" Grid.Column="2" Name="textBox_locDstRoom" Width="50" HorizontalAlignment="Left" />
+              <TextBlock Grid.Row="2" Grid.Column="0" Name="label_locText" Text="Text:" VerticalAlignment="Center" />
+              <TextBox Grid.Row="2" Grid.Column="1" Name="textBox_locText" Width="50" HorizontalAlignment="Left" />
+              <TextBlock Grid.Row="2" Grid.Column="2" Name="label_locName" Text="–" VerticalAlignment="Center" />
+              <TextBlock Grid.Row="3" Grid.Column="0" Name="label1" Text="Language:" VerticalAlignment="Center" />
+              <ComboBox Grid.Row="3" Grid.Column="1" Name="comboBox_locLanguage" Width="140" SelectionChanged="comboBox_locLanguage_SelectedIndexChanged" />
+            </Grid>
+          <StackPanel Grid.Column="4" Spacing="8" Width="88" VerticalAlignment="Top">
+            <Button Name="button_locApply" Content="Apply" IsEnabled="False" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="button_locApply_Click" />
+            <Button Name="button_locClose" Content="Close" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="button_close_Click" />
+          </StackPanel>
+          </Grid>
+        </Grid>
+      </TabItem>
+
+      <!-- ============================ hatch lock events ============================ -->
+      <TabItem Name="tabPage_hatchLock" Header="Hatch Lock Events">
+        <Grid RowDefinitions="*,10,Auto" Margin="6">
+          <DataGrid Grid.Row="0" Name="listView_lockHatches" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"
+                    CanUserSortColumns="False" GridLinesVisibility="None" SelectionChanged="listView_lockHatches_SelectedIndexChanged">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Destination" Binding="{Binding C0}" Width="200" />
+              <DataGridTextColumn Header="Event" Binding="{Binding C1}" Width="80" />
+              <DataGridTextColumn Header="When" Binding="{Binding C2}" Width="80" />
+              <DataGridTextColumn Header="Hatches" Binding="{Binding C3}" Width="*" />
+            </DataGrid.Columns>
+          </DataGrid>
+          <Grid Grid.Row="2" ColumnDefinitions="Auto,20,Auto,*,Auto" RowDefinitions="Auto">
+          <StackPanel Grid.Column="0" Spacing="8" Width="88" VerticalAlignment="Top">
+            <Button Name="button_lockAdd" Content="Add" IsEnabled="False" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="button_lockAdd_Click" />
+            <Button Name="button_lockRemove" Content="Remove" IsEnabled="False" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="button_lockRemove_Click" />
+          </StackPanel>
+            <Grid Grid.Column="2" ColumnDefinitions="Auto,Auto,16,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="6">
+              <TextBlock Grid.Row="0" Grid.Column="0" Name="label_lockArea" Text="Area:" VerticalAlignment="Center" />
+              <ComboBox Grid.Row="0" Grid.Column="1" Name="comboBox_lockArea" Width="140" SelectionChanged="control_lockInfo_Changed" />
+              <TextBlock Grid.Row="1" Grid.Column="0" Name="label_lockRoom" Text="Room:" VerticalAlignment="Center" />
+              <TextBox Grid.Row="1" Grid.Column="1" Name="textBox_lockRoom" Width="50" HorizontalAlignment="Left" />
+              <TextBlock Grid.Row="2" Grid.Column="0" Name="label_lockEvent" Text="Event:" VerticalAlignment="Center" />
+              <TextBox Grid.Row="2" Grid.Column="1" Name="textBox_lockEvent" Width="50" HorizontalAlignment="Left" />
+              <StackPanel Grid.Row="0" Grid.RowSpan="3" Grid.Column="3" Orientation="Horizontal" Spacing="14">
+                <StackPanel Spacing="6" VerticalAlignment="Center">
+                  <RadioButton Name="radioButton_lockBefore" GroupName="lockWhen" Content="Before" IsCheckedChanged="control_lockInfo_Changed" />
+                  <RadioButton Name="radioButton_lockAfter" GroupName="lockWhen" Content="After" IsCheckedChanged="control_lockInfo_Changed" />
+                </StackPanel>
+                <ListBox Name="listBox_lockHatches" SelectionMode="Multiple,Toggle" Width="120" Height="94" SelectionChanged="control_lockInfo_Changed">
+                  <ListBoxItem Content="Hatch 0" />
+                  <ListBoxItem Content="Hatch 1" />
+                  <ListBoxItem Content="Hatch 2" />
+                  <ListBoxItem Content="Hatch 3" />
+                  <ListBoxItem Content="Hatch 4" />
+                  <ListBoxItem Content="Hatch 5" />
+                </ListBox>
+              </StackPanel>
+            </Grid>
+          <StackPanel Grid.Column="4" Spacing="8" Width="88" VerticalAlignment="Top">
+            <Button Name="button_lockApply" Content="Apply" IsEnabled="False" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="button_lockApply_Click" />
+            <Button Name="button_lockClose" Content="Close" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="button_close_Click" />
+          </StackPanel>
+          </Grid>
+        </Grid>
+      </TabItem>
+    </TabControl>
+  </DockPanel>
+</Window>
