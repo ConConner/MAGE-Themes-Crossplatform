@@ -23,4 +23,11 @@ internal static class MiscTestUtil
         for (int i = 0; i < length; i++) data[i] = ROM.Stream.Read8(offset + i);
         return data;
     }
+
+    /// <summary>Button/MenuItem have no PerformClick: raises the click event like a user click.</summary>
+    public static void RaiseClick(this Window w, Control c)
+    {
+        if (c is MenuItem) c.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
+        else c.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+    }
 }

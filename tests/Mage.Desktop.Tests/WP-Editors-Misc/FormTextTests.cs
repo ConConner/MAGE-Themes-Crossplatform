@@ -130,10 +130,3 @@ public class FormTextTests
         });
     }
 }
-
-internal static class ControlTestExtensions
-{
-    /// <summary>Button has no PerformClick: invokes the click handlers like a user click.</summary>
-    public static void RaiseClick(this Window w, Button b)
-        => b.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
-}
