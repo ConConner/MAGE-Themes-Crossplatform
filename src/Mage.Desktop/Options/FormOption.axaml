@@ -1,0 +1,24 @@
+<ui:MageDialog xmlns="https://github.com/avaloniaui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:ui="using:mage.UI"
+               xmlns:ctl="using:mage.Controls"
+               x:Class="mage.Options.FormOption"
+               Title="Options" Width="720" Height="500" MinWidth="600" MinHeight="400" CanResize="True">
+  <Grid ColumnDefinitions="150,Auto,*">
+    <ListBox Name="listBox_pages" Grid.Column="0" BorderThickness="0" Background="Transparent" Padding="2" />
+    <ctl:Seperator Grid.Column="1" Orientation="Vertical" />
+    <DockPanel Grid.Column="2">
+      <!-- custom status strip of the page (e.g. Import / Export of the appearance page) -->
+      <Border Name="statusStrip" DockPanel.Dock="Bottom" IsVisible="False" MinHeight="26"
+              BorderThickness="0,1,0,0" BorderBrush="{DynamicResource MageSecondaryOutlineBrush}"
+              Background="{DynamicResource MagePanelBackgroundBrush}">
+        <ContentControl Name="statusHost" />
+      </Border>
+      <Border Name="panel_requiresRom" DockPanel.Dock="Top" IsVisible="False" Padding="8,4"
+              BorderThickness="0,0,0,1" BorderBrush="{DynamicResource MageSecondaryOutlineBrush}">
+        <TextBlock Name="label_requiresRom" Text="A loaded ROM is required to edit this page" FontSize="15" />
+      </Border>
+      <ContentControl Name="contentHost" />
+    </DockPanel>
+  </Grid>
+</ui:MageDialog>

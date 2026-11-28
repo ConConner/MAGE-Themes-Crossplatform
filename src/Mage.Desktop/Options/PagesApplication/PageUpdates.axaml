@@ -1,0 +1,11 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctl="using:mage.Controls"
+             x:Class="mage.Options.Pages.PageUpdates">
+  <StackPanel Margin="8" Spacing="6">
+    <CheckBox Name="checkBox_auto_update" Content="Check for updates on startup" />
+    <CheckBox Name="checkBox_notifyMajor" Content="Only check for major updates" Margin="20,0,0,0" />
+    <ctl:Seperator Orientation="Horizontal" Margin="0,4" HorizontalAlignment="Stretch" />
+    <Button Name="button_checkNow" Content="Check for Updates now" HorizontalAlignment="Left" />
+  </StackPanel>
+</UserControl>

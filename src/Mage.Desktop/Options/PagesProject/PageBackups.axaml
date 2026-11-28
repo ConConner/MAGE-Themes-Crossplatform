@@ -1,0 +1,23 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="mage.Options.Pages.PageBackups">
+  <StackPanel Margin="8" Spacing="8">
+    <CheckBox Name="checkBox_moveBackups" Content="Save backups in a Backups/ directory" />
+    <StackPanel Orientation="Horizontal" Spacing="8">
+      <TextBlock Name="label_backupFormat" Text="Backup Name format:" VerticalAlignment="Center" />
+      <TextBox Name="textBox_backupFormat" Width="220" />
+    </StackPanel>
+    <CheckBox Name="checkBox_periodical" Content="Create backups periodically" />
+    <StackPanel Orientation="Horizontal" Spacing="8" Margin="20,0,0,0">
+      <TextBlock Name="label_interval" Text="Create a backup every:" VerticalAlignment="Center" />
+      <ComboBox Name="comboBox_interval" Width="140">
+        <ComboBoxItem>Minute</ComboBoxItem>
+        <ComboBoxItem>5 Minutes</ComboBoxItem>
+        <ComboBoxItem>10 Minutes</ComboBoxItem>
+        <ComboBoxItem>20 Minutes</ComboBoxItem>
+        <ComboBoxItem>30 Minutes</ComboBoxItem>
+        <ComboBoxItem>Hour</ComboBoxItem>
+      </ComboBox>
+    </StackPanel>
+  </StackPanel>
+</UserControl>
