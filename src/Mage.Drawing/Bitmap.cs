@@ -29,7 +29,7 @@ public abstract class Image : IDisposable, ICloneable
     public abstract void Save(string filename);
     public abstract void Save(string filename, ImageFormat format);
 
-    /// <summary>Decode PNG/BMP/GIF(first frame)/JPG/TGA. Result is Format32bppArgb.</summary>
+    /// <summary>Decode PNG/BMP/GIF(first frame)/JPG/TGA. Result is Format32bppArgb, except palette PNGs (4bpp for bit depth <= 4, else 8bpp) and full-frame GIFs (8bpp), which stay indexed like in GDI+.</summary>
     public static Image FromFile(string filename) => Bitmap.Decode(File.ReadAllBytes(filename));
     public static Image FromStream(Stream stream) { using var ms = new MemoryStream(); stream.CopyTo(ms); return Bitmap.Decode(ms.ToArray()); }
 
@@ -137,7 +137,7 @@ public sealed unsafe class Bitmap : Image
         return Decode(ms.ToArray());
     }
 
-    /// <summary>Decode encoded image bytes (PNG/BMP/GIF/JPG/TGA) into a new Format32bppArgb bitmap.</summary>
+    /// <summary>Decode encoded image bytes (PNG/BMP/GIF/JPG/TGA) into a new bitmap (Format32bppArgb, or indexed for palette PNG / GIF).</summary>
     public static Bitmap Decode(byte[] encoded) => ImageCodec.Decode(encoded);
 
     private void InitPalette()

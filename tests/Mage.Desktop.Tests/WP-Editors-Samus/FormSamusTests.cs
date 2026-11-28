@@ -345,21 +345,26 @@ public class FormSamusTests
                 // export the frame graphics and import them again: the picture must not change
                 var gfx = form.FindControl<PixelCanvas>("gfxView_gfx");
                 var save = form.FindControl<Button>("button_save");
-                var palette = new Palette(ROM.Stream, Hex.ToInt(form.FindControl<TextBox>("textBox_palOffset").Text), 2);
                 string png = Path.Combine(dir, "gfx.png");
                 gfx.Image.Save(png, mage.Drawing.ImageFormat.Png);
                 var before = Colors(gfx.Image);
+                var indicesBefore = Indices(gfx.Image);
                 form.ImportFrameGfx(png);
                 HeadlessTestHelper.Pump();
                 Assert.True(before.SequenceEqual(Colors(gfx.Image)));
+                Assert.True(indicesBefore.SequenceEqual(Indices(gfx.Image)));
 
-                // PORT-NOTE: Mage.Drawing writes/reads PNGs as RGB, so the import maps colours to the closest palette entry (duplicate
-                // colours of a palette collapse onto the first index); so use a colour that is unique in the palette row for the edit
-                int color = Enumerable.Range(1, 15).First(c =>
-                    Enumerable.Range(0, 16).Count(o => palette.GetOpaqueColor(0, o) == palette.GetOpaqueColor(0, c)) == 1 && c != gfx.Image.GetIndex(1, 1));
+                // the PNG is a palette PNG (like GDI+) so the indices survive, also those of duplicate palette colours
+                Assert.Equal(mage.Drawing.PixelFormat.Format4bppIndexed, gfx.Image.PixelFormat);
                 using (var img = new mage.Drawing.Bitmap(png))
                 {
-                    img.SetPixel(1, 1, palette.GetOpaqueColor(0, color));
+                    Assert.Equal(mage.Drawing.PixelFormat.Format4bppIndexed, img.PixelFormat);
+                    Assert.True(indicesBefore.SequenceEqual(Indices(img)));
+                }
+                int color = Enumerable.Range(1, 15).First(c => c != gfx.Image.GetIndex(1, 1));
+                using (var img = new mage.Drawing.Bitmap(png))
+                {
+                    img.SetIndex(1, 1, color);
                     img.Save(png, mage.Drawing.ImageFormat.Png);
                 }
                 form.ImportFrameGfx(png);
@@ -373,6 +378,15 @@ public class FormSamusTests
             finally { Directory.Delete(dir, true); }
             form.Close();
         }));
+    }
+
+    private static int[] Indices(mage.Drawing.Bitmap bmp)
+    {
+        var idx = new int[bmp.Width * bmp.Height];
+        for (int y = 0; y < bmp.Height; y++)
+            for (int x = 0; x < bmp.Width; x++)
+                idx[y * bmp.Width + x] = bmp.GetIndex(x, y);
+        return idx;
     }
 
     private static uint[] Colors(mage.Drawing.Bitmap bmp)
