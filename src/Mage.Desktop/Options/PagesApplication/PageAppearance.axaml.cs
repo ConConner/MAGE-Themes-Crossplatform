@@ -286,7 +286,7 @@ public partial class PageAppearance : UserControl, IReloadablePage
             //looping through every entry
             foreach (ZipArchiveEntry entry in zip.Entries)
             {
-                if (Path.GetExtension(entry.Name) != ".mtf") continue;
+                if (!string.Equals(Path.GetExtension(entry.Name), ".mtf", StringComparison.OrdinalIgnoreCase)) continue;
 
                 using var reader = new StreamReader(entry.Open());
                 string data = reader.ReadToEnd();

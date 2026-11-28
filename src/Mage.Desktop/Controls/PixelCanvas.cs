@@ -435,6 +435,6 @@ public class PixelCanvas : Control
         var args = Make(e, MouseButton.None, PointerUpdateKind.Other, e.Delta);
         PixelPointerWheelChanged?.Invoke(this, args);
         // Ctrl+wheel is the zoom gesture: never let it scroll the surrounding ScrollViewer
-        if (args.Handled || (SwallowCtrlWheel && (e.KeyModifiers & KeyModifiers.Control) != 0)) e.Handled = true;
+        if (args.Handled || (SwallowCtrlWheel && HotKeys.IsPrimary(e.KeyModifiers))) e.Handled = true;
     }
 }

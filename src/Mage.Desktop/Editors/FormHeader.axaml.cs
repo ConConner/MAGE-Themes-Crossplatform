@@ -74,7 +74,7 @@ public partial class FormHeader : Window
             return;
 
         string[] lines = text.Split(
-            new[] { "\r\n", "\n" },
+            new[] { "\r\n", "\r", "\n" },
             StringSplitOptions.None
         );
 

@@ -282,7 +282,11 @@ namespace mage
                 psi = new ProcessStartInfo(emuPath) { UseShellExecute = false };
                 psi.ArgumentList.Add(romPath);
             }
-            Process.Start(psi);
+            try { Process.Start(psi); }
+            catch (Exception ex)   // PORT-NOTE: e.g. a Windows .exe / a file without the executable bit on Linux or macOS (the original let the exception escape)
+            {
+                MessageBox.Show($"Could not start the GBA emulator {Path.GetFileName(emuPath)}.\n\n{ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private static bool IsMacAppBundle(string path)

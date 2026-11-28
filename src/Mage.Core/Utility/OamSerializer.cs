@@ -68,7 +68,7 @@ public static class OamSerializer
     public static OAM? FromASM(string asmText)
     {
         var lines = new List<string>();
-        foreach (var raw in asmText.Split('\n'))
+        foreach (var raw in asmText.Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.None))   // PORT-NOTE: line-ending agnostic (.asm files from any OS)
         {
             string cleaned = CleanLine(raw);
             if (!string.IsNullOrWhiteSpace(cleaned))

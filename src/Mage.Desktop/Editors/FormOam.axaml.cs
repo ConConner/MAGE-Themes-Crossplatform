@@ -859,7 +859,7 @@ public partial class FormOam : Window
 
     private void gfxView_gfx_Scrolled(object sender, PixelPointerEventArgs e)
     {
-        if ((e.Modifiers & KeyModifiers.Control) == KeyModifiers.Control)
+        if (HotKeys.IsPrimary(e.Modifiers))
         {
             if (e.Delta.Y > 0) UpdateGfxZoom(gfxZoomShift + 1);
             if (e.Delta.Y < 0) UpdateGfxZoom(gfxZoomShift - 1);
@@ -2128,7 +2128,7 @@ public partial class FormOam : Window
 
     private void oamView_oam_Scrolled(object sender, PixelPointerEventArgs e)
     {
-        if ((e.Modifiers & KeyModifiers.Control) == KeyModifiers.Control)
+        if (HotKeys.IsPrimary(e.Modifiers))
         {
             if (e.Delta.Y > 0) UpdateOamZoom(oamZoomShift + 1);
             if (e.Delta.Y < 0) UpdateOamZoom(oamZoomShift - 1);
