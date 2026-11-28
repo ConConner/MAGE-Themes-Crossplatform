@@ -2,7 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="mage.FormPatches"
         Title="Patches"
-        Width="420" Height="300" MinWidth="360" MinHeight="220"
+        Width="480" Height="300" MinWidth="400" MinHeight="220"
         WindowStartupLocation="CenterOwner"
         Icon="avares://MAGE/Assets/mage.ico">
   <DockPanel Margin="12">
@@ -15,8 +15,8 @@
               SelectionChanged="listView_patches_SelectedIndexChanged">
       <DataGrid.Columns>
         <DataGridTextColumn Header="Patches" Binding="{Binding Description}" Width="*" />
-        <DataGridTextColumn Header="Author" Binding="{Binding Author}" Width="110" />
-        <DataGridTextColumn Header="Applied" Binding="{Binding Applied}" Width="70" />
+        <DataGridTextColumn Header="Author" Binding="{Binding Author}" Width="120" />
+        <DataGridTextColumn Header="Applied" Binding="{Binding Applied}" Width="80" />
       </DataGrid.Columns>
     </DataGrid>
   </DockPanel>

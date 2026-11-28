@@ -37,12 +37,10 @@ namespace mage
         private void Initialize()
         {
             // check header
+            // like BinaryReader.ReadBytes(0x20), but zero padded when the file is shorter
+            byte[] fileData = File.ReadAllBytes(filename);
             byte[] headerArr = new byte[0x20];
-            using (FileStream fs = File.Open(filename, FileMode.Open, FileAccess.Read))
-            {
-                // like BinaryReader.ReadBytes(0x20): fewer bytes when the file is shorter
-                fs.Read(headerArr, 0, headerArr.Length);
-            }
+            Array.Copy(fileData, headerArr, Math.Min(fileData.Length, headerArr.Length));
 
             string header = Encoding.ASCII.GetString(headerArr, 0, 0x10);
             if (!header.Contains("MAGE") || !header.Contains("ROOM"))

@@ -51,7 +51,7 @@
       <TextBox x:Name="txb_energy_max" Classes="game" Canvas.Left="314" Canvas.Top="49" Width="94" Height="30" />
       <TextBox x:Name="txb_power_cur" Classes="game" Canvas.Left="579" Canvas.Top="97" Width="42" Height="30" />
       <TextBox x:Name="txb_power_max" Classes="game" Canvas.Left="650" Canvas.Top="97" Width="47" Height="30" />
-      <ComboBox x:Name="cbb_suit_type" Canvas.Left="277" Canvas.Top="420" Width="121" Background="Black" Foreground="White" SelectedIndex="0">
+      <ComboBox x:Name="cbb_suit_type" Canvas.Left="277" Canvas.Top="420" Width="150" Background="Black" Foreground="White" SelectedIndex="0">
         <ComboBoxItem Content="Normal Suit" />
         <ComboBoxItem Content="Fully Powered Suit" />
         <ComboBoxItem Content="Zero Suit" />

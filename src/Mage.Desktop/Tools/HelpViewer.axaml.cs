@@ -31,6 +31,9 @@ public partial class HelpViewer : Window
     /// <summary>Test hook: replaces the launch of the system browser (receives the <c>file://</c> URL; return true when handled).</summary>
     public static Func<string, bool> LaunchOverride { get; set; }
 
+    /// <summary>The theme used for the documents (the project theme; the standard theme when none was set yet)</summary>
+    public static ColorTheme CurrentTheme => ThemeSwitcher.ProjectTheme ?? ThemeSwitcher.StandardTheme;
+
     /// <summary>The URL that was opened last (file URL incl. fragment)</summary>
     public string LastUrl { get; private set; }
 
@@ -61,7 +64,7 @@ public partial class HelpViewer : Window
     {
         string dir = GetCacheDirectory();
         Directory.CreateDirectory(dir);
-        string css = GetCustomCSS(ThemeSwitcher.ProjectTheme);
+        string css = GetCustomCSS(CurrentTheme);
         foreach (string file in AllDocs)
         {
             string html = LoadHtml(file).Replace("</head>", css + "</head>");
