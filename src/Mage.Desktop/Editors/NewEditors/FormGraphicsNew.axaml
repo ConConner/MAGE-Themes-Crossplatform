@@ -71,9 +71,11 @@
           <TextBlock x:Name="label_paletteOffset" Grid.Row="1" Text="Palette:" VerticalAlignment="Center" />
           <TextBox x:Name="textBox_palOffset" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" MaxLength="32767" TextChanged="textBox_palOffset_TextChanged" />
           <TextBlock x:Name="label_width" Grid.Row="2" Grid.ColumnSpan="4" Text="Size (tiles):" VerticalAlignment="Center" />
-          <NumericUpDown x:Name="numericUpDown_width" Grid.Row="3" Grid.ColumnSpan="2" Minimum="1" Maximum="32" Value="32" FormatString="0" MinWidth="0" />
-          <TextBlock x:Name="label_height" Grid.Row="3" Grid.Column="2" Text="X" VerticalAlignment="Center" />
-          <NumericUpDown x:Name="numericUpDown_height" Grid.Row="3" Grid.Column="3" Minimum="1" Maximum="32" Value="32" FormatString="0" MinWidth="0" />
+          <Grid Grid.Row="3" Grid.ColumnSpan="4" ColumnDefinitions="*,Auto,*" ColumnSpacing="4">
+            <NumericUpDown x:Name="numericUpDown_width" Minimum="1" Maximum="32" Value="32" FormatString="0" MinWidth="0" />
+            <TextBlock x:Name="label_height" Grid.Column="1" Text="X" VerticalAlignment="Center" />
+            <NumericUpDown x:Name="numericUpDown_height" Grid.Column="2" Minimum="1" Maximum="32" Value="32" FormatString="0" MinWidth="0" />
+          </Grid>
           <CheckBox x:Name="checkBox_compressed" Grid.Row="4" Grid.ColumnSpan="4" Content="Compressed Graphics" IsCheckedChanged="checkBox_compressed_CheckedChanged" />
         </Grid>
       </HeaderedContentControl>

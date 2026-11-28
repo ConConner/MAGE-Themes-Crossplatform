@@ -2,7 +2,7 @@
                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                xmlns:ui="using:mage.UI"
                x:Class="mage.Dialogs.PaletteTransformationDialog"
-               Title="Transform Colors"
+               Title="Transform Selection"
                SizeToContent="WidthAndHeight">
   <!-- port of mage/Dialogs/PaletteTransformationDialog.cs: Oklab based transformations of the selected palette colours with live preview -->
   <DockPanel Margin="10" Width="360">

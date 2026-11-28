@@ -164,7 +164,7 @@ public partial class FormPaletteNew : Window
     #endregion
 
     #region Constructor
-    private FormPaletteNew()
+    public FormPaletteNew()
     {
         InitializeComponent();
 

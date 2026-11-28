@@ -3,7 +3,7 @@
                xmlns:ui="using:mage.UI"
                xmlns:ctl="using:mage.Controls"
                x:Class="mage.Editors.NewEditors.FormColorPicker"
-               Title="Select Color"
+               Title="Pick a Color"
                SizeToContent="WidthAndHeight">
   <!-- port of mage/Dialogs/FormColorPicker.cs: standalone colour picker built from the colour controls of FormPaletteNew -->
   <Grid Margin="12" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="Auto,Auto,*" RowSpacing="6" ColumnSpacing="6" Width="272">
