@@ -1,7 +1,9 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using mage.Theming;
+using System;
 using System.IO;
+using System.Linq;
 
 namespace mage.Desktop.Tests.WpOptions;
 
@@ -23,4 +25,23 @@ internal static class OptionsTestUtil
 
     public static T Find<T>(Control root, string name) where T : Control
         => root.FindControl<T>(name) ?? throw new System.InvalidOperationException("control not found: " + name);
+
+    /// <summary>Like <c>TestUtil.WhenShown</c> but polls with a timer (10 ms, up to 10 s): for windows that appear only after another nested dialog closed.</summary>
+    public static void WhenShownLater<T>(Action<T> action) where T : Window
+    {
+        var timer = new Avalonia.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(10) };
+        int ticks = 0;
+        timer.Tick += (_, _) =>
+        {
+            T w = mage.UI.WindowManager.GetOpen<T>().LastOrDefault();
+            if (w == null)
+            {
+                if (++ticks > 1000) { timer.Stop(); throw new TimeoutException("window " + typeof(T).Name + " never appeared"); }
+                return;
+            }
+            timer.Stop();
+            action(w);
+        };
+        timer.Start();
+    }
 }
