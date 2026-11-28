@@ -77,7 +77,8 @@ public class TileTableTooltip
         return fallback;
     }
 
-    private Control BuildContent()
+    /// <summary>Builds the popup content for the current data (also used to preview it).</summary>
+    public Control BuildContent()
     {
         IBrush fore = Brush(ThemeKeys.ForegroundBrush, Avalonia.Media.Brushes.Black);
         IBrush back = Brush(ThemeKeys.BackgroundBrush, Avalonia.Media.Brushes.White);

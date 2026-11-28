@@ -91,7 +91,7 @@ public class EditorsTilesTests
     {
         bool ran = HeadlessTestHelper.WithRom(() =>
         {
-            int ts = TilesetOf(1, 0);   // Brinstar
+            int ts = TilesetOf(0, 0);   // Brinstar
             ThemeColors before = ThemeManager.Current;
             try
             {
@@ -143,7 +143,7 @@ public class EditorsTilesTests
             var ui = new FakeUi();
             try
             {
-                int ts = TilesetOf(1, 0);
+                int ts = TilesetOf(0, 0);
                 ushort[] orig = TileTable(ts);
                 var w = OpenTileTable(ts);
                 var table = Get<PixelCanvas>(w, "tableView");
@@ -234,7 +234,7 @@ public class EditorsTilesTests
             var ui = new FakeUi();
             try
             {
-                int ts = TilesetOf(1, 0);
+                int ts = TilesetOf(0, 0);
                 ushort[] orig = TileTable(ts);
                 var w = OpenTileTable(ts);
                 var table = Get<PixelCanvas>(w, "tableView");
@@ -287,7 +287,7 @@ public class EditorsTilesTests
     {
         HeadlessTestHelper.WithRom(() =>
         {
-            int ts = TilesetOf(1, 0);
+            int ts = TilesetOf(0, 0);
             var w = OpenTileTable(ts);
             var table = Get<PixelCanvas>(w, "tableView");
             ushort[] orig = TileTable(ts);
@@ -305,7 +305,8 @@ public class EditorsTilesTests
 
             // standalone rendering of the tooltip content for flipped tiles (visual check)
             var tip = new TileTableTooltip { TileGFX = table.Image, TileVal = (ushort)(0x1234 | 0xC00), PositionOnImage = new System.Drawing.Point(32, 8) };
-            var host = new Window { Width = 200, Height = 220, Content = new Border { Padding = new Thickness(10), Child = null } };
+            var host = new Window { Width = 160, Height = 190, Content = new Border { Padding = new Thickness(10), Child = tip.BuildContent() } };
+            HeadlessTestHelper.Screenshot(host, "WP-Editors-Tiles/TileTableTooltip.png");
             tip.Show(Get<PixelCanvas>(w, "tableView"));
             Assert.True(tip.IsOpen);
             Assert.True(tip.FlipH && tip.FlipV);
@@ -314,7 +315,7 @@ public class EditorsTilesTests
             tip.RemoveAll();
             Assert.False(tip.IsOpen);
             w.Close();
-            Assert.NotNull(host);
+            host.Close();
         });
     }
 
@@ -340,7 +341,7 @@ public class EditorsTilesTests
             Directory.CreateDirectory(dir);
             try
             {
-                int ts = TilesetOf(1, 0);
+                int ts = TilesetOf(0, 0);
                 ushort[] orig = TileTable(ts);
                 var w = OpenTileTable(ts);
                 var table = Get<PixelCanvas>(w, "tableView");
@@ -396,7 +397,7 @@ public class EditorsTilesTests
             var ui = new FakeUi();
             try
             {
-                var room = new Room(1, 0);
+                var room = new Room(0, 0);
                 var w = new FormTileTableNew(room) { Width = 1000, Height = 800 };
                 w.Show();
                 HeadlessTestHelper.Pump();
@@ -407,7 +408,7 @@ public class EditorsTilesTests
 
                 tabs.SelectedIndex = 1;   // background of the room (BG3)
                 HeadlessTestHelper.Pump();
-                Assert.Equal(1, Get<ComboBox>(w, "comboBox_area").SelectedIndex);
+                Assert.Equal(0, Get<ComboBox>(w, "comboBox_area").SelectedIndex);
                 Assert.Equal(0, Get<ComboBox>(w, "comboBox_room").SelectedIndex);
                 Assert.Equal(1, Get<ComboBox>(w, "comboBox_bg").SelectedIndex);
                 Assert.NotNull(table.Image);
@@ -551,7 +552,7 @@ public class EditorsTilesTests
             try
             {
                 var main = new FormMain();
-                int num = TilesetOf(1, 0);
+                int num = TilesetOf(0, 0);
                 ushort[] orig = TileTable(num);
                 string mgt = Path.Combine(dir, "ts.mgt");
 

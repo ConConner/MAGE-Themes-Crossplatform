@@ -403,3 +403,47 @@ reaches its window, `WithRom`, stub `FormMain` incl. `OpenROM` with the real ROM
 ## WP-Tools
 
 ## WP-Options
+
+## WP-Editors-Tiles
+
+**Status: done.** Branch `t3/wp-editors-tiles-port`. Ported: `Editors/NewEditors/FormTileTableNew`, `Controls/TileTableTooltip`, `Editors/FormTileset`,
+`Dialogs/TilesetDialog`, `Tools/FormTileBuilder`, `Tools/FormExportTileset`, `Tools/FormImportTileset` (stubs replaced; all public members of
+`docs/UI-API.md` kept). Tests: `tests/Mage.Desktop.Tests/WP-Editors-Tiles/EditorsTilesTests.cs` (10 tests, ROM based; they do nothing without
+`MAGE_TEST_ROM_ZM`), screenshots in `/tmp/mage-screens/WP-Editors-Tiles/` (light + dark of `FormTileTableNew` with the Brinstar tileset, background tab,
+tooltip, tileset editor, tile builder, import dialog, tileset chooser).
+
+### Port notes
+* **FormTileTableNew**: the three `TileDisplay`s are `PixelCanvas`es (`paletteView`, `gfxView`, `tableView`); the WinForms `Drawable`s (cursor / selection
+  rectangles) are the canvas `CursorRect` (red) / `SelectionRect` (marching ants instead of the static dashed pen). Zoom 100 %..1600 % as before (canvas
+  `Zoom = 1 << shift`). Mouse: `PixelPointerPressed/Moved/Released`; dragging is detected with `e.Properties.Is*ButtonPressed` (`PixelPointerMoved` carries
+  `Button = None`). Keys H/X, V/Y, W/I, S/D, G, P, Ctrl+Z / Ctrl+Shift+Z / Ctrl+A on the gfx and table canvases (Ctrl = `HotKeys.Primary`). Undo/redo are
+  `SplitButton`s with a `MenuFlyout` history (same 16 entries). Tab/tileset/area/room/size/BG switching asks to save unsaved changes like the original
+  (`MessageBox.Show` sync). `Closing` asks "Do you want to save changes to Tile Table?". All load/save/draw code is a 1:1 copy (incl. `DrawTileTable` unsafe loop).
+  Public extras: `ShowTableTooltip()`, `TileTooltipContent`, and test hooks `OpenFileOverride` / `SaveFileOverride` that replace the native file dialogs
+  (also on `FormExportTileset.SaveFileOverride`).
+* **TileTableTooltip**: no longer a `ToolTip` subclass; plain class (same data members `TileGFX`, `PositionOnImage`, `TileVal`, `Shift`, + `TileID/TilePal/FlipH/FlipV`)
+  that shows an Avalonia `ToolTip` (attached properties, `PlacementMode.Pointer`) with real controls: "Tile Info", ID, Pal, flip icons and the 56x56 tile preview.
+  `Show(Control)`, `RemoveAll()`, `BuildContent()`.
+* The window icons for palette +/-, set palette, grid, import, export were resx-embedded in the original: added as
+  `src/Mage.Desktop/Assets/Icons/tiletable_{palette_increase,palette_decrease,set_palette,grid,import,export}.png` (new files only).
+* The windows that take constructor arguments got an additional public parameterless constructor (`InitializeComponent()` only, "XAML loader / previewer")
+  – otherwise Avalonia warns AVLN3001 for every such window.
+
+### Deviations / PORT-NOTEs (original bugs, small fixes)
+* `oldSelectedTileset` starts at -1 (original 0): opening the editor for tileset 0 never loaded the tile table in the original.
+* Click on the table with no tile selection pushed an *empty* action group on the undo stack (undo history popup then threw in `ActionText`): empty groups are not pushed.
+* Palette view click on the grid line below the 16th row selected the non existing index 16: clamped to 15.
+* The tooltip preview copies a 7x7 source rectangle (original, kept) – the last row/column of the tile is cut off.
+* `numericUpDown_shift` has no ValueChanged handler in the original (only used when placing tiles / redrawing): kept.
+* `TilesetDialog.TilesetImages` is never assigned in the original (stays null): kept. `SelectedTileset` has a private setter (UI-API).
+* `FormTileset.button_apply_Click`: `main.Room` may be null (nothing loaded) – guarded (original dereferenced it).
+
+### TODO-PORT
+* None for the ported windows. Not verifiable here: Fusion paths (`Version.IsMF`) of the tile builder, native file dialogs / real pointer tooltip placement
+  (the tooltip content and the open state are tested, its screen placement is not), macOS shortcuts.
+
+### Infrastructure / other
+* `tests/Mage.Desktop.Tests/StubTests.cs` (shared): removed `FormTileTableNew` from the "stubs other windows depend on" list and relaxed the `>= 75 stubs` thresholds to `>= 0`
+  (the stub count shrinks with every merged port; whoever merges last should remove the checks or keep them relaxed).
+* Headless note for test authors: `window.MouseMove` during a drag needs `RawInputModifiers.LeftMouseButton` (else the move event reports no pressed button).
+* Core: no changes.

@@ -71,7 +71,7 @@
               <ComboBox Grid.Row="0" Grid.Column="1" x:Name="comboBox_tileset" MinWidth="70" SelectionChanged="comboBox_tileset_SelectedIndexChanged" />
               <TextBlock Grid.Row="1" Grid.Column="0" x:Name="label_height" Text="Height:" VerticalAlignment="Center" />
               <ctl:HexNumericUpDown Grid.Row="1" Grid.Column="1" x:Name="numericUpDown_height" Hexadecimal="True"
-                                    Minimum="5" Maximum="64" Value="5" Width="90" IsEnabled="False"
+                                    Minimum="5" Maximum="64" Value="5" Width="120" IsEnabled="False"
                                     ValueChanged="numericUpDown_height_ValueChanged" />
             </Grid>
           </TabItem>
@@ -103,7 +103,7 @@
               <TextBlock Grid.Row="1" Grid.Column="0" x:Name="label_graphics" Text="Graphics:" VerticalAlignment="Center" />
               <ctl:HexTextBox Grid.Row="1" Grid.Column="1" x:Name="textBox_gfx" Width="90" />
               <TextBlock Grid.Row="1" Grid.Column="3" x:Name="label_shift" Text="Shift:" VerticalAlignment="Center" />
-              <ctl:HexNumericUpDown Grid.Row="1" Grid.Column="4" x:Name="numericUpDown_shift" Hexadecimal="True" Minimum="0" Maximum="1024" Value="0" Width="90" />
+              <ctl:HexNumericUpDown Grid.Row="1" Grid.Column="4" x:Name="numericUpDown_shift" Hexadecimal="True" Minimum="0" Maximum="1024" Value="0" Width="120" />
               <Button Grid.Row="1" Grid.Column="5" x:Name="button_go" Content="Go" MinWidth="40" HorizontalContentAlignment="Center" Click="button_go_Click" />
             </Grid>
           </TabItem>
@@ -157,7 +157,7 @@
       <Border Grid.Column="2" x:Name="group_table" Classes="group" MinWidth="315">
         <DockPanel>
           <TextBlock DockPanel.Dock="Top" Classes="groupTitle" Text="Tile Table" />
-          <StackPanel DockPanel.Dock="Top" x:Name="toolStrip_table" Orientation="Horizontal" Spacing="2" Margin="0,0,0,4">
+          <WrapPanel DockPanel.Dock="Top" x:Name="toolStrip_table" Orientation="Horizontal" Margin="0,0,0,4">
             <SplitButton x:Name="button_undo" Classes="tool" IsEnabled="False" ToolTip.Tip="Undo" Click="button_undo_ButtonClick">
               <Image Source="{ui:Icon toolbar_undo}" Width="16" Height="16" />
               <SplitButton.Flyout>
@@ -202,7 +202,7 @@
               <Image Source="{ui:Icon zoom_out}" Width="16" Height="16" />
             </Button>
             <TextBlock x:Name="label_tableZoom" Text="100%" VerticalAlignment="Center" MinWidth="42" Margin="4,0" />
-          </StackPanel>
+          </WrapPanel>
           <ScrollViewer x:Name="panel_tableView" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
                         Background="{DynamicResource MageCanvasBackgroundBrush}">
             <ctl:PixelCanvas x:Name="tableView" HorizontalAlignment="Left" VerticalAlignment="Top" Focusable="True" />
