@@ -1,0 +1,47 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ctl="using:mage.Controls"
+        x:Class="mage.FormTileBuilder"
+        Title="Map Tile Builder"
+        SizeToContent="WidthAndHeight" CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Icon="avares://MAGE/Assets/mage.ico">
+  <Grid Margin="14" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="10">
+    <!-- top row -->
+    <CheckBox Grid.Row="0" Grid.Column="0" x:Name="checkBox_TL" Content="Corner" HorizontalAlignment="Right" IsCheckedChanged="control_ValueChanged" />
+    <ComboBox Grid.Row="0" Grid.Column="1" x:Name="comboBox_T" MinWidth="120" HorizontalAlignment="Center" SelectionChanged="control_ValueChanged" />
+    <CheckBox Grid.Row="0" Grid.Column="2" x:Name="checkBox_TR" Content="Corner" IsCheckedChanged="control_ValueChanged" />
+
+    <!-- middle row -->
+    <ComboBox Grid.Row="1" Grid.Column="0" x:Name="comboBox_L" MinWidth="140" VerticalAlignment="Center" SelectionChanged="control_ValueChanged" />
+    <Border Grid.Row="1" Grid.Column="1" x:Name="panel_black" Background="Black" Padding="1" HorizontalAlignment="Center">
+      <ctl:PixelCanvas x:Name="gfxView_tile" Zoom="12" />
+    </Border>
+    <ComboBox Grid.Row="1" Grid.Column="2" x:Name="comboBox_R" MinWidth="140" VerticalAlignment="Center" SelectionChanged="control_ValueChanged" />
+
+    <!-- bottom row -->
+    <CheckBox Grid.Row="2" Grid.Column="0" x:Name="checkBox_BL" Content="Corner" HorizontalAlignment="Right" IsCheckedChanged="control_ValueChanged" />
+    <ComboBox Grid.Row="2" Grid.Column="1" x:Name="comboBox_B" MinWidth="120" HorizontalAlignment="Center" SelectionChanged="control_ValueChanged" />
+    <CheckBox Grid.Row="2" Grid.Column="2" x:Name="checkBox_BR" Content="Corner" IsCheckedChanged="control_ValueChanged" />
+
+    <!-- tile / center / palette -->
+    <StackPanel Grid.Row="3" Grid.Column="0" Spacing="3">
+      <TextBlock x:Name="label_tile" Text="Tile:" />
+      <ctl:HexNumericUpDown x:Name="numericUpDown_tile" Minimum="0" Maximum="511" Value="0" Width="100" ValueChanged="numericUpDown_tile_ValueChanged" />
+    </StackPanel>
+    <ComboBox Grid.Row="3" Grid.Column="1" x:Name="comboBox_center" MinWidth="140" VerticalAlignment="Bottom" HorizontalAlignment="Center" SelectionChanged="control_ValueChanged" />
+    <StackPanel Grid.Row="3" Grid.Column="2" Spacing="3">
+      <TextBlock x:Name="label_palette" Text="Palette:" />
+      <ComboBox x:Name="comboBox_palette" MinWidth="70" SelectionChanged="comboBox_palette_SelectedIndexChanged" />
+    </StackPanel>
+
+    <!-- current tile + buttons -->
+    <Border Grid.Row="4" Grid.Column="0" x:Name="panel_black2" Background="Black" Padding="1" HorizontalAlignment="Left" VerticalAlignment="Bottom">
+      <ctl:PixelCanvas x:Name="gfxView_curr" Zoom="3" />
+    </Border>
+    <StackPanel Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right" VerticalAlignment="Bottom">
+      <Button x:Name="button_apply" Content="Apply" MinWidth="88" HorizontalContentAlignment="Center" Click="button_apply_Click" />
+      <Button x:Name="button_close" Content="Close" MinWidth="88" HorizontalContentAlignment="Center" Click="button_close_Click" />
+    </StackPanel>
+  </Grid>
+</Window>

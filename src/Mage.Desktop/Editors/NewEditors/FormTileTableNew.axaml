@@ -1,0 +1,214 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ctl="using:mage.Controls"
+        xmlns:ui="using:mage.UI"
+        x:Class="mage.Editors.FormTileTableNew"
+        Title="Tile Table Editor"
+        Width="881" Height="700" MinWidth="610" MinHeight="600"
+        WindowStartupLocation="CenterOwner"
+        Icon="avares://MAGE/Assets/mage.ico">
+  <Window.Styles>
+    <Style Selector="Button.tool, ToggleButton.tool, SplitButton.tool">
+      <Setter Property="Padding" Value="5,3" />
+      <Setter Property="MinHeight" Value="26" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="ToggleButton.tool:checked">
+      <Setter Property="BorderBrush" Value="{DynamicResource MageAccentBrush}" />
+    </Style>
+    <Style Selector="Border.group">
+      <Setter Property="BorderBrush" Value="{DynamicResource MagePrimaryOutlineBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="3" />
+      <Setter Property="Padding" Value="6" />
+    </Style>
+    <Style Selector="TextBlock.groupTitle">
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Margin" Value="0,0,0,4" />
+    </Style>
+  </Window.Styles>
+
+  <DockPanel>
+    <!-- status strip -->
+    <Border DockPanel.Dock="Bottom" Padding="6,3" Background="{DynamicResource MagePanelBackgroundBrush}">
+      <Grid ColumnDefinitions="90,Auto,*,Auto,Auto,Auto" ColumnSpacing="8">
+        <TextBlock Grid.Column="0" x:Name="statusLabel_tile" Text="Tile:" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="1" x:Name="statusLabel_changes" Text="-" VerticalAlignment="Center" />
+        <DropDownButton Grid.Column="3" x:Name="statusButton_import" Classes="tool" Content="Import">
+          <DropDownButton.Flyout>
+            <MenuFlyout Placement="TopEdgeAlignedRight">
+              <MenuItem x:Name="bnt_importTT" Header="Tile Table..." Click="statusButton_import_Click" />
+            </MenuFlyout>
+          </DropDownButton.Flyout>
+        </DropDownButton>
+        <DropDownButton Grid.Column="4" x:Name="statusButton_export" Classes="tool" Content="Export">
+          <DropDownButton.Flyout>
+            <MenuFlyout Placement="TopEdgeAlignedRight">
+              <MenuItem x:Name="btn_exportImg" Header="Image..." Click="btn_exportImg_Click" />
+              <MenuItem x:Name="btn_exportTT" Header="Tile Table..." Click="statusButton_export_Click" />
+            </MenuFlyout>
+          </DropDownButton.Flyout>
+        </DropDownButton>
+        <Button Grid.Column="5" x:Name="button_apply" Classes="tool" IsEnabled="False" Click="button_apply_Click">
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <Image Source="{ui:Icon toolbar_save}" Width="16" Height="16" />
+            <TextBlock Text="Apply" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+      </Grid>
+    </Border>
+
+    <Grid x:Name="panel_Main" ColumnDefinitions="544,Auto,*" Margin="4">
+      <!-- left: source selection, palette and graphics -->
+      <Grid Grid.Column="0" MinWidth="303" RowDefinitions="Auto,Auto,*" RowSpacing="4">
+        <!-- panel_select -->
+        <TabControl Grid.Row="0" x:Name="tab_select" SelectionChanged="tab_select_SelectedIndexChanged">
+          <TabItem x:Name="tabPage_tileset" Header="Tileset">
+            <Grid ColumnDefinitions="Auto,Auto,*" RowDefinitions="Auto,Auto" RowSpacing="6" ColumnSpacing="8" Margin="2">
+              <TextBlock Grid.Row="0" Grid.Column="0" x:Name="label_tileset" Text="Tileset:" VerticalAlignment="Center" />
+              <ComboBox Grid.Row="0" Grid.Column="1" x:Name="comboBox_tileset" MinWidth="70" SelectionChanged="comboBox_tileset_SelectedIndexChanged" />
+              <TextBlock Grid.Row="1" Grid.Column="0" x:Name="label_height" Text="Height:" VerticalAlignment="Center" />
+              <ctl:HexNumericUpDown Grid.Row="1" Grid.Column="1" x:Name="numericUpDown_height" Hexadecimal="True"
+                                    Minimum="5" Maximum="64" Value="5" Width="120" IsEnabled="False"
+                                    ValueChanged="numericUpDown_height_ValueChanged" />
+            </Grid>
+          </TabItem>
+          <TabItem x:Name="tabPage_background" Header="Background">
+            <Grid ColumnDefinitions="Auto,Auto,24,Auto,Auto" RowDefinitions="Auto,Auto" RowSpacing="6" ColumnSpacing="8" Margin="2">
+              <TextBlock Grid.Row="0" Grid.Column="0" x:Name="label_area" Text="Area:" VerticalAlignment="Center" />
+              <ComboBox Grid.Row="0" Grid.Column="1" x:Name="comboBox_area" MinWidth="130" SelectionChanged="comboBox_area_SelectedIndexChanged" />
+              <TextBlock Grid.Row="0" Grid.Column="3" x:Name="label_bg" Text="BG:" VerticalAlignment="Center" />
+              <ComboBox Grid.Row="0" Grid.Column="4" x:Name="comboBox_bg" MinWidth="90" SelectedIndex="1" SelectionChanged="RoomOrBackgroundChanged">
+                <ComboBoxItem>BG0</ComboBoxItem>
+                <ComboBoxItem>BG3</ComboBoxItem>
+              </ComboBox>
+              <TextBlock Grid.Row="1" Grid.Column="0" x:Name="label_room" Text="Room:" VerticalAlignment="Center" />
+              <ComboBox Grid.Row="1" Grid.Column="1" x:Name="comboBox_room" MinWidth="130" SelectionChanged="RoomOrBackgroundChanged" />
+              <TextBlock Grid.Row="1" Grid.Column="3" x:Name="label_size" Text="Size:" VerticalAlignment="Center" />
+              <ComboBox Grid.Row="1" Grid.Column="4" x:Name="comboBox_size" MinWidth="90" IsEnabled="False" SelectionChanged="comboBox_size_SelectedIndexChanged">
+                <ComboBoxItem>256 x 256</ComboBoxItem>
+                <ComboBoxItem>512 x 256</ComboBoxItem>
+                <ComboBoxItem>256 x 512</ComboBoxItem>
+              </ComboBox>
+            </Grid>
+          </TabItem>
+          <TabItem x:Name="tabPage_offset" Header="Offset">
+            <Grid ColumnDefinitions="Auto,Auto,16,Auto,Auto,Auto" RowDefinitions="Auto,Auto" RowSpacing="6" ColumnSpacing="8" Margin="2">
+              <TextBlock Grid.Row="0" Grid.Column="0" x:Name="label_tileTable" Text="Tile table:" VerticalAlignment="Center" />
+              <ctl:HexTextBox Grid.Row="0" Grid.Column="1" x:Name="textBox_ttb" Width="90" />
+              <TextBlock Grid.Row="0" Grid.Column="3" x:Name="label_palette" Text="Palette:" VerticalAlignment="Center" />
+              <ctl:HexTextBox Grid.Row="0" Grid.Column="4" x:Name="textBox_pal" Width="90" />
+              <TextBlock Grid.Row="1" Grid.Column="0" x:Name="label_graphics" Text="Graphics:" VerticalAlignment="Center" />
+              <ctl:HexTextBox Grid.Row="1" Grid.Column="1" x:Name="textBox_gfx" Width="90" />
+              <TextBlock Grid.Row="1" Grid.Column="3" x:Name="label_shift" Text="Shift:" VerticalAlignment="Center" />
+              <ctl:HexNumericUpDown Grid.Row="1" Grid.Column="4" x:Name="numericUpDown_shift" Hexadecimal="True" Minimum="0" Maximum="1024" Value="0" Width="120" />
+              <Button Grid.Row="1" Grid.Column="5" x:Name="button_go" Content="Go" MinWidth="40" HorizontalContentAlignment="Center" Click="button_go_Click" />
+            </Grid>
+          </TabItem>
+        </TabControl>
+
+        <!-- group_palette -->
+        <Border Grid.Row="1" x:Name="group_palette" Classes="group" IsEnabled="False">
+          <StackPanel Spacing="4">
+            <TextBlock Classes="groupTitle" Text="Palette" Margin="0" />
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <TextBlock x:Name="label_pal" Text="Palette" VerticalAlignment="Center" />
+              <ComboBox x:Name="comboBox_palette" MinWidth="64" SelectionChanged="comboBox_palette_SelectedIndexChanged" />
+              <CheckBox x:Name="checkBox_showPalette" Content="Preview" IsCheckedChanged="checkBox_showPalette_CheckedChanged" />
+              <CheckBox x:Name="checkBox_copyPalette" Content="Copy Palette" IsChecked="True" IsCheckedChanged="checkBox_copyPalette_CheckedChanged" />
+            </StackPanel>
+            <ctl:PixelCanvas x:Name="paletteView" IsVisible="False" HorizontalAlignment="Left" Cursor="Hand" />
+          </StackPanel>
+        </Border>
+
+        <!-- group_gfx -->
+        <Border Grid.Row="2" x:Name="group_gfx" Classes="group">
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Classes="groupTitle" Text="Graphics" />
+            <StackPanel DockPanel.Dock="Top" x:Name="toolStrip_gfx" Orientation="Horizontal" Spacing="2" Margin="0,0,0,4">
+              <Button x:Name="button_gfxZoomIn" Classes="tool" ToolTip.Tip="Zoom In" Click="button_gfxZoomIn_Click">
+                <Image Source="{ui:Icon zoom_in}" Width="16" Height="16" />
+              </Button>
+              <Button x:Name="button_gfxZoomOut" Classes="tool" ToolTip.Tip="Zoom Out" Click="button_gfxZoomOut_Click">
+                <Image Source="{ui:Icon zoom_out}" Width="16" Height="16" />
+              </Button>
+              <TextBlock x:Name="label_gfxZoom" Text="100%" VerticalAlignment="Center" MinWidth="44" Margin="4,0" />
+              <Border Width="1" Margin="4,3" Background="{DynamicResource MagePrimaryOutlineBrush}" />
+              <Button x:Name="button_editGfx" Classes="tool" Click="button_editGfx_Click">
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                  <Image Source="{ui:Icon toolbar_graphics}" Width="16" Height="16" />
+                  <TextBlock Text="Edit GFX" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
+            <ScrollViewer x:Name="panel_gfxView" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                          Background="{DynamicResource MageCanvasBackgroundBrush}">
+              <ctl:PixelCanvas x:Name="gfxView" HorizontalAlignment="Left" VerticalAlignment="Top" Focusable="True" />
+            </ScrollViewer>
+          </DockPanel>
+        </Border>
+      </Grid>
+
+      <GridSplitter Grid.Column="1" Width="5" Background="Transparent" ResizeDirection="Columns" />
+
+      <!-- right: tile table -->
+      <Border Grid.Column="2" x:Name="group_table" Classes="group" MinWidth="315">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Top" Classes="groupTitle" Text="Tile Table" />
+          <WrapPanel DockPanel.Dock="Top" x:Name="toolStrip_table" Orientation="Horizontal" Margin="0,0,0,4">
+            <SplitButton x:Name="button_undo" Classes="tool" IsEnabled="False" ToolTip.Tip="Undo" Click="button_undo_ButtonClick">
+              <Image Source="{ui:Icon toolbar_undo}" Width="16" Height="16" />
+              <SplitButton.Flyout>
+                <MenuFlyout Opening="button_undo_DropDownOpening" />
+              </SplitButton.Flyout>
+            </SplitButton>
+            <SplitButton x:Name="button_redo" Classes="tool" IsEnabled="False" ToolTip.Tip="Redo" Click="button_redo_ButtonClick">
+              <Image Source="{ui:Icon toolbar_redo}" Width="16" Height="16" />
+              <SplitButton.Flyout>
+                <MenuFlyout Opening="button_redo_DropDownOpening" />
+              </SplitButton.Flyout>
+            </SplitButton>
+            <Border Width="1" Margin="4,3" Background="{DynamicResource MagePrimaryOutlineBrush}" />
+            <Button x:Name="button_flipH" Classes="tool" IsEnabled="False" ToolTip.Tip="Flip Horizontally (H, X)" Click="button_flipH_Click">
+              <Image Source="{ui:Icon shape_flip_horizontal}" Width="16" Height="16" />
+            </Button>
+            <Button x:Name="button_flipV" Classes="tool" IsEnabled="False" ToolTip.Tip="Flip Vertically (V, Y)" Click="button_flipV_Click">
+              <Image Source="{ui:Icon shape_flip_vertical}" Width="16" Height="16" />
+            </Button>
+            <Border Width="1" Margin="4,3" Background="{DynamicResource MagePrimaryOutlineBrush}" />
+            <Button x:Name="button_paletteIncrease" Classes="tool" IsEnabled="False" ToolTip.Tip="Increase Palette (W, I)" Click="button_paletteIncrease_Click">
+              <Image Source="{ui:Icon tiletable_palette_increase}" Width="16" Height="16" />
+            </Button>
+            <Button x:Name="button_paletteDecrease" Classes="tool" IsEnabled="False" ToolTip.Tip="Decrease Palette (S, D)" Click="button_paletteDecrease_Click">
+              <Image Source="{ui:Icon tiletable_palette_decrease}" Width="16" Height="16" />
+            </Button>
+            <Button x:Name="button_setPalette" Classes="tool" IsEnabled="False" ToolTip.Tip="Set Palette (P)" Click="button_setPalette_Click">
+              <StackPanel Orientation="Horizontal" Spacing="3">
+                <Image Source="{ui:Icon tiletable_set_palette}" Width="16" Height="16" />
+                <TextBlock Text="Set" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Border Width="1" Margin="4,3" Background="{DynamicResource MagePrimaryOutlineBrush}" />
+            <ToggleButton x:Name="button_grid" Classes="tool" ToolTip.Tip="Grid (G)" IsCheckedChanged="button_grid_CheckStateChanged">
+              <Image Source="{ui:Icon tiletable_grid}" Width="16" Height="16" />
+            </ToggleButton>
+            <Border Width="1" Margin="4,3" Background="{DynamicResource MagePrimaryOutlineBrush}" />
+            <Button x:Name="button_tableZoomIn" Classes="tool" ToolTip.Tip="Zoom In" Click="button_tableZoomIn_Click">
+              <Image Source="{ui:Icon zoom_in}" Width="16" Height="16" />
+            </Button>
+            <Button x:Name="button_tableZoomOut" Classes="tool" ToolTip.Tip="Zoom Out" Click="button_tableZoomOut_Click">
+              <Image Source="{ui:Icon zoom_out}" Width="16" Height="16" />
+            </Button>
+            <TextBlock x:Name="label_tableZoom" Text="100%" VerticalAlignment="Center" MinWidth="42" Margin="4,0" />
+          </WrapPanel>
+          <ScrollViewer x:Name="panel_tableView" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                        Background="{DynamicResource MageCanvasBackgroundBrush}">
+            <ctl:PixelCanvas x:Name="tableView" HorizontalAlignment="Left" VerticalAlignment="Top" Focusable="True" />
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+    </Grid>
+  </DockPanel>
+</Window>
