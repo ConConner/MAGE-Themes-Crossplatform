@@ -1,0 +1,282 @@
+using Avalonia.Controls;
+using Avalonia.Headless.XUnit;
+using mage.Platform;
+using mage.UI;
+using System;
+using System.Linq;
+using Xunit;
+
+namespace mage.Desktop.Tests.WpTools;
+
+public class FormAddTests
+{
+    private static T Find<T>(Window w, string name) where T : Control => w.FindControl<T>(name);
+
+    private static FormAdd Open(FormMain main, int tab)
+    {
+        var form = new FormAdd(main, tab);
+        form.Show();
+        HeadlessTestHelper.Pump();
+        return form;
+    }
+
+    [AvaloniaFact]
+    public void EveryTabOpensAndRenders()
+    {
+        HeadlessTestHelper.WithRom(() =>
+        {
+            TestUtil.CloseAllWindows();
+            ToolsTestUtil.Light();
+            string[] names = { "background", "roomsprites", "room", "tileset", "spriteset", "animation" };
+            for (int tab = 0; tab < 6; tab++)
+            {
+                var form = Open(ToolsTestUtil.MainWithRoom(0, 1), tab);
+                Assert.Equal(tab, Find<TabControl>(form, "tabControl").SelectedIndex);
+                Assert.False(Find<Button>(form, "button_add").IsEnabled, "nothing selected yet");
+                ToolsTestUtil.Shot(form, "FormAdd-" + names[tab] + "-light");
+                if (tab == 2) { ToolsTestUtil.Dark(); ToolsTestUtil.Shot(form, "FormAdd-room-dark"); ToolsTestUtil.Light(); }
+                form.Close();
+            }
+
+            // the lists are filled from the ROM
+            var f = Open(ToolsTestUtil.MainWithRoom(0, 1), 3);
+            Assert.Equal(Version.NumOfTilesets, Find<ComboBox>(f, "comboBox_tileset").ItemCount);
+            f.FindControl<TabControl>("tabControl").SelectedIndex = 4;
+            HeadlessTestHelper.Pump();
+            Assert.Equal(Version.NumOfSpritesets, Find<ComboBox>(f, "comboBox_spriteset").ItemCount);
+            f.FindControl<TabControl>("tabControl").SelectedIndex = 2;
+            HeadlessTestHelper.Pump();
+            Assert.Equal(Version.AreaNames.Length, Find<ComboBox>(f, "comboBox_roomArea").ItemCount);
+            Assert.Equal(Version.RoomsPerArea[0], Find<ComboBox>(f, "comboBox_roomCopyRoom").ItemCount);
+            Find<ComboBox>(f, "comboBox_roomCopyArea").SelectedIndex = 1;
+            HeadlessTestHelper.Pump();
+            Assert.Equal(Version.RoomsPerArea[1], Find<ComboBox>(f, "comboBox_roomCopyRoom").ItemCount);
+            f.Close();
+        });
+    }
+
+    [AvaloniaFact]
+    public void AddBlankRoomMatchesCore()
+    {
+        HeadlessTestHelper.WithRom(() =>
+        {
+            TestUtil.CloseAllWindows();
+            byte[] original = ToolsTestUtil.Snapshot();
+            int rooms0 = Version.RoomsPerArea[0];
+
+            var form = Open(ToolsTestUtil.MainWithRoom(0, 1), 2);
+            Find<RadioButton>(form, "radioButton_roomBlank").IsChecked = true;
+            HeadlessTestHelper.Pump();
+            Assert.True(Find<Button>(form, "button_add").IsEnabled);
+            Find<TextBox>(form, "textBox_roomWidth").Text = "2";
+            Find<TextBox>(form, "textBox_roomHeight").Text = "1";
+            Assert.True(Find<CheckBox>(form, "chb_screens").IsChecked);   // size in screens
+            form.RaiseClick(Find<Button>(form, "button_add"));
+            HeadlessTestHelper.Pump();
+            Assert.Equal(rooms0 + 1, Version.RoomsPerArea[0]);
+            byte[] viaUi = ToolsTestUtil.Snapshot();
+            Assert.True(ToolsTestUtil.CountDifferences(original, viaUi) > 0);
+            form.Close();
+
+            ToolsTestUtil.ReloadRom();
+            Add.BlankRoom(0, 2 * 15 + 4, 1 * 10 + 4);
+            Assert.Equal(ToolsTestUtil.Snapshot(), viaUi);
+        });
+    }
+
+    [AvaloniaFact]
+    public void AddRoomCopyAndInvalidSize()
+    {
+        HeadlessTestHelper.WithRom(() =>
+        {
+            TestUtil.CloseAllWindows();
+            byte[] original = ToolsTestUtil.Snapshot();
+            var form = Open(ToolsTestUtil.MainWithRoom(0, 1), 2);
+
+            // invalid size: error box, nothing added
+            Find<RadioButton>(form, "radioButton_roomBlank").IsChecked = true;
+            Find<TextBox>(form, "textBox_roomWidth").Text = "zz";
+            Find<TextBox>(form, "textBox_roomHeight").Text = "1";
+            string title = null;
+            TestUtil.WhenShown<MessageBoxWindow>(w => { title = w.Title; MageDialog.Click(w.Buttons[0]); });
+            form.RaiseClick(Find<Button>(form, "button_add"));
+            HeadlessTestHelper.Pump();
+            Assert.Equal("Error", title);
+            Assert.Equal(original, ToolsTestUtil.Snapshot());
+
+            // copy room 2 of area 1 into area 3
+            Find<RadioButton>(form, "radioButton_roomCopy").IsChecked = true;
+            Find<ComboBox>(form, "comboBox_roomArea").SelectedIndex = 3;
+            Find<ComboBox>(form, "comboBox_roomCopyArea").SelectedIndex = 1;
+            HeadlessTestHelper.Pump();
+            Find<ComboBox>(form, "comboBox_roomCopyRoom").SelectedIndex = 2;
+            form.RaiseClick(Find<Button>(form, "button_add"));
+            HeadlessTestHelper.Pump();
+            byte[] viaUi = ToolsTestUtil.Snapshot();
+            Assert.True(ToolsTestUtil.CountDifferences(original, viaUi) > 0);
+            form.Close();
+
+            ToolsTestUtil.ReloadRom();
+            Add.RoomCopy(3, 1, 2);
+            Assert.Equal(ToolsTestUtil.Snapshot(), viaUi);
+        });
+    }
+
+    [AvaloniaFact]
+    public void AddTilesetAndSpritesetBlankAndCopyMatchCoreAndOpenTheEditor()
+    {
+        HeadlessTestHelper.WithRom(() =>
+        {
+            TestUtil.CloseAllWindows();
+            byte[] original = ToolsTestUtil.Snapshot();
+            int numTs = Version.NumOfTilesets, numSs = Version.NumOfSpritesets;
+
+            // blank tileset
+            var main = ToolsTestUtil.MainWithRoom(0, 1);
+            var form = Open(main, 3);
+            Find<RadioButton>(form, "radioButton_tilesetBlank").IsChecked = true;
+            form.RaiseClick(Find<Button>(form, "button_add"));
+            HeadlessTestHelper.Pump();
+            Assert.Equal(numTs + 1, Version.NumOfTilesets);
+            Assert.Single(WindowManager.GetOpen<FormTileset>());   // the new tileset is opened in its editor
+            // then a copy of tileset 3
+            Find<RadioButton>(form, "radioButton_tilesetCopy").IsChecked = true;
+            Find<ComboBox>(form, "comboBox_tileset").SelectedIndex = 3;
+            form.RaiseClick(Find<Button>(form, "button_add"));
+            HeadlessTestHelper.Pump();
+            Assert.Equal(numTs + 2, Version.NumOfTilesets);
+            form.Close();
+            TestUtil.CloseAllWindows();
+
+            // spriteset: blank + copy
+            var form2 = Open(main, 4);
+            Find<RadioButton>(form2, "radioButton_spritesetBlank").IsChecked = true;
+            form2.RaiseClick(Find<Button>(form2, "button_add"));
+            HeadlessTestHelper.Pump();
+            Assert.Equal(numSs + 1, Version.NumOfSpritesets);
+            Assert.Single(WindowManager.GetOpen<FormSpriteset>());
+            Find<RadioButton>(form2, "radioButton_spritesetCopy").IsChecked = true;
+            Find<ComboBox>(form2, "comboBox_spriteset").SelectedIndex = 2;
+            form2.RaiseClick(Find<Button>(form2, "button_add"));
+            HeadlessTestHelper.Pump();
+            Assert.Equal(numSs + 2, Version.NumOfSpritesets);
+            byte[] viaUi = ToolsTestUtil.Snapshot();
+            form2.Close();
+            TestUtil.CloseAllWindows();
+
+            ToolsTestUtil.ReloadRom();
+            Add.BlankTileset();
+            Add.TilesetCopy(3);
+            Add.BlankSpriteset();
+            Add.SpritesetCopy(2);
+            Assert.Equal(ToolsTestUtil.Snapshot(), viaUi);
+            Assert.True(ToolsTestUtil.CountDifferences(original, viaUi) > 0);
+        });
+    }
+
+    [AvaloniaFact]
+    public void AddAnimationsMatchCore()
+    {
+        HeadlessTestHelper.WithRom(() =>
+        {
+            TestUtil.CloseAllWindows();
+            byte[] original = ToolsTestUtil.Snapshot();
+            int at = Version.NumOfAnimTilesets, ag = Version.NumOfAnimGfx, ap = Version.NumOfAnimPalettes;
+
+            var form = Open(ToolsTestUtil.MainWithRoom(0, 1), 5);
+            // the tab starts on "Tileset" (the number list is built from the ROM)
+            Assert.True(Find<RadioButton>(form, "radioButton_animTileset").IsChecked);
+            Assert.Equal(at, Find<ComboBox>(form, "comboBox_animNum").ItemCount);
+            Assert.False(Find<TextBlock>(form, "label_animationStates").IsVisible);
+            ToolsTestUtil.Shot(form, "FormAdd-animation-tileset");
+
+            Find<RadioButton>(form, "radioButton_animBlank").IsChecked = true;
+            form.RaiseClick(Find<Button>(form, "button_add"));
+            Assert.Equal(at + 1, Version.NumOfAnimTilesets);
+
+            // graphics: blank with 3 states
+            Find<RadioButton>(form, "radioButton_animGfx").IsChecked = true;
+            HeadlessTestHelper.Pump();
+            Assert.Equal(ag, Find<ComboBox>(form, "comboBox_animNum").ItemCount);
+            Assert.True(Find<TextBlock>(form, "label_animationStates").IsVisible);
+            Find<TextBox>(form, "textBox_animationState").Text = "3";
+            ToolsTestUtil.Shot(form, "FormAdd-animation-graphics");
+            form.RaiseClick(Find<Button>(form, "button_add"));
+            Assert.Equal(ag + 1, Version.NumOfAnimGfx);
+
+            // palette: blank (states limited to 15), then a copy
+            Find<RadioButton>(form, "radioButton_animPalette").IsChecked = true;
+            HeadlessTestHelper.Pump();
+            Find<TextBox>(form, "textBox_animationState").Text = "FF";
+            form.RaiseClick(Find<Button>(form, "button_add"));
+            Assert.Equal(ap + 1, Version.NumOfAnimPalettes);
+            Find<RadioButton>(form, "radioButton_animCopy").IsChecked = true;
+            Assert.False(Find<TextBlock>(form, "label_animationStates").IsVisible);
+            Find<ComboBox>(form, "comboBox_animNum").SelectedIndex = 1;
+            form.RaiseClick(Find<Button>(form, "button_add"));
+            Assert.Equal(ap + 2, Version.NumOfAnimPalettes);
+            byte[] viaUi = ToolsTestUtil.Snapshot();
+            form.Close();
+
+            ToolsTestUtil.ReloadRom();
+            Add.BlankAnimTileset();
+            Add.BlankAnimGfx(3);
+            Add.BlankAnimPalette(0xF);
+            Add.AnimPaletteCopy(1);
+            Assert.Equal(ToolsTestUtil.Snapshot(), viaUi);
+            Assert.True(ToolsTestUtil.CountDifferences(original, viaUi) > 0);
+        });
+    }
+
+    [AvaloniaFact]
+    public void AddBackgroundAndRoomSpritesMatchCore()
+    {
+        HeadlessTestHelper.WithRom(() =>
+        {
+            TestUtil.CloseAllWindows();
+            byte[] original = ToolsTestUtil.Snapshot();
+            const int area = 0, roomNum = 1;
+            var main = ToolsTestUtil.MainWithRoom(area, roomNum);
+            Room room = main.Room;
+
+            // background: blank RLE BG 1
+            var form = Open(main, 0);
+            Find<ComboBox>(form, "comboBox_bg").SelectedIndex = 1;
+            HeadlessTestHelper.Pump();
+            Assert.True(Find<RadioButton>(form, "radioButton_bgRLE").IsChecked);
+            Assert.False(Find<RadioButton>(form, "radioButton_bgLZ77").IsEnabled);
+            Find<RadioButton>(form, "radioButton_bgBlank").IsChecked = true;
+            form.RaiseClick(Find<Button>(form, "button_add"));
+            HeadlessTestHelper.Pump();
+
+            // BG 3 only exists as LZ77
+            Find<ComboBox>(form, "comboBox_bg").SelectedIndex = 3;
+            HeadlessTestHelper.Pump();
+            Assert.True(Find<RadioButton>(form, "radioButton_bgLZ77").IsChecked);
+            Assert.False(Find<RadioButton>(form, "radioButton_bgRLE").IsEnabled);
+
+            // room sprites: blank spriteset in slot "First"
+            form.FindControl<TabControl>("tabControl").SelectedIndex = 1;
+            HeadlessTestHelper.Pump();
+            Find<ComboBox>(form, "comboBox_enemySet").SelectedIndex = 1;
+            Find<RadioButton>(form, "radioButton_enemyBlank").IsChecked = true;
+            form.RaiseClick(Find<Button>(form, "button_add"));
+            HeadlessTestHelper.Pump();
+            byte[] viaUi = ToolsTestUtil.Snapshot();
+            Assert.True(ToolsTestUtil.CountDifferences(original, viaUi) > 0);
+            form.Close();
+
+            ToolsTestUtil.ReloadRom();
+            var stream = ROM.Stream;
+            Room r2 = new Room(area, roomNum);
+            int offset = Add.BlankBgRLE(r2.Width, r2.Height);
+            Header.FixBgProp(area, roomNum, 1, true);
+            stream.WritePtr(Header.GetBgPointer(area, roomNum, 1), offset);
+            ROM.RemoveBG(area, roomNum, Layer.BG1);
+            int es = Add.BlankEnemySet();
+            int ptr = stream.ReadPtr(Version.AreaHeaderOffset + area * 4) + (roomNum * 0x3C) + 0x20 + 1 * 8;
+            stream.WritePtr(ptr, es);
+            Assert.Equal(ToolsTestUtil.Snapshot(), viaUi);
+        });
+    }
+}
