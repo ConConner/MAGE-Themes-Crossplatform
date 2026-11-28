@@ -2,7 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="mage.FormPhysics"
         Title="Physics Editor"
-        Width="420" Height="460" MinWidth="340" MinHeight="300"
+        Width="460" Height="460" MinWidth="340" MinHeight="300"
         Icon="avares://MAGE/Assets/mage.ico">
   <DockPanel Margin="12">
     <Grid DockPanel.Dock="Bottom" Margin="0,8,0,0" ColumnDefinitions="Auto,Auto,*,Auto,Auto">
@@ -17,8 +17,8 @@
       <DataGrid.Columns>
         <DataGridTextColumn Header="Description" Binding="{Binding Description}" Width="*" />
         <DataGridTextColumn Header="Offset" Binding="{Binding Offset}" Width="100" />
-        <DataGridTextColumn Header="Bytes" Binding="{Binding Bytes}" Width="50" />
-        <DataGridTextColumn Header="Value" Binding="{Binding Value}" Width="70" />
+        <DataGridTextColumn Header="Bytes" Binding="{Binding Bytes}" Width="64" />
+        <DataGridTextColumn Header="Value" Binding="{Binding Value}" Width="80" />
       </DataGrid.Columns>
     </DataGrid>
   </DockPanel>

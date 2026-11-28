@@ -6,6 +6,16 @@
         Title="Credits Editor"
         Width="480" Height="560" MinWidth="360" MinHeight="260"
         Icon="avares://MAGE/Assets/mage.ico">
+  <Window.Styles>
+    <!-- Zero Mission: the text column is centred (original: DefaultCellStyle.Alignment = MiddleCenter) -->
+    <Style Selector="DataGridCell.centered TextBlock">
+      <Setter Property="TextAlignment" Value="Center" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="DataGridCell.centered TextBox">
+      <Setter Property="TextAlignment" Value="Center" />
+    </Style>
+  </Window.Styles>
   <DockPanel Margin="6,6,6,3">
     <!-- status strip -->
     <Grid DockPanel.Dock="Bottom" Margin="0,4,0,0" ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto">

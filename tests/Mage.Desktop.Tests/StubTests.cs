@@ -27,11 +27,11 @@ public class StubTests
     public void StubsExistAndHaveAKnownOwner()
     {
         var stubs = StubInfo.AllStubTypes().ToList();
-        Assert.True(stubs.Count >= 75, "expected the ~80 stubs, found " + stubs.Count);
+        Assert.True(stubs.Count >= 60, "expected the remaining stubs, found " + stubs.Count);   // (windows leave this list when their work package ports them)
         foreach (Type t in stubs)
             Assert.Contains(StubInfo.OwnerOf(t), Owners);
         // a few that other windows depend on
-        foreach (string n in new[] { "FormMain", "RoomView", "FormHeader", "FormOption", "FormBookmarks", "FormPaletteNew", "FormTileTableNew", "HelpViewer" })
+        foreach (string n in new[] { "FormMain", "RoomView", "FormOption", "FormBookmarks", "FormPaletteNew", "FormTileTableNew", "HelpViewer" })
             Assert.Contains(stubs, t => t.Name == n);
     }
 
@@ -59,7 +59,7 @@ public class StubTests
             Assert.StartsWith("// STUB (WP-Integration): replaced by WP-", text);
             Assert.Contains("they are used by:", text.Substring(0, text.IndexOf('\n')));
         }
-        Assert.True(found >= 75);
+        Assert.True(found >= 60);
     }
 
     private static void ConstructEverything()
