@@ -186,8 +186,7 @@ public class DialogTests
             GfxPalSupport.Move(canvas, w, 3 * 16 + 4, 2);
             GfxPalSupport.Up(canvas, w, 3 * 16 + 4, 2);
             Assert.Equal(new Rectangle(0, 0, 64, 16), canvas.SelectionRect);
-
-            GfxPalSupport.OnShown<PaletteTransformationDialog>(d =>
+            TestUtil.WhenShown<PaletteTransformationDialog>(d =>
             {
                 d.FindControl<TabControl>("tabControl").SelectedItem = d.FindControl<TabItem>("tab_inversion");
                 MageDialog.Click(d.FindControl<Button>("button_apply"));
