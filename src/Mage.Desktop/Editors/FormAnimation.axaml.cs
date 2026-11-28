@@ -43,6 +43,13 @@ namespace mage
             this.main = main;
             this.romStream = ROM.Stream;
 
+            // TextChanged is raised asynchronously in Avalonia (after 'loading' was reset) -> observe the property change instead
+            foreach (TextBox tb in new TextBox[] { textBox_gfxDelay, textBox_gfxStates, textBox_palDelay, textBox_palStates })
+            {
+                tb.PropertyChanged += (s, e) => { if (e.Property == TextBox.TextProperty) control_ValueChanged(s, e); };
+            }
+            textBox_gfxPalOffset.PropertyChanged += (s, e) => { if (e.Property == TextBox.TextProperty) textBox_gfxPalOffset_TextChanged(s, e); };
+
             Initialize(window, number);
 
             Closed += (s, e) => animTimer?.Stop();
@@ -238,7 +245,7 @@ namespace mage
             }
         }
 
-        private void control_ValueChanged(object sender, RoutedEventArgs e)
+        private void control_ValueChanged(object sender, EventArgs e)
         {
             if (loading) { return; }
             // only genuine edits of the control itself (not bubbled events of other controls)
@@ -401,7 +408,7 @@ namespace mage
             }
         }
 
-        private void textBox_gfxPalOffset_TextChanged(object sender, TextChangedEventArgs e)
+        private void textBox_gfxPalOffset_TextChanged(object sender, EventArgs e)
         {
             GetGfxPalette();
             if (animGfx != null && animGfx.type == 0)

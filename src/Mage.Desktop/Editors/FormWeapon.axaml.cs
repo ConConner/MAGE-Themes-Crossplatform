@@ -45,7 +45,8 @@ namespace mage
             statusLabel_changes.Text = "";
 
             treeView.SelectionChanged += treeView_AfterSelect;
-            textBox_value.TextChanged += textBox_value_TextChanged;
+            // TextChanged is raised asynchronously in Avalonia (after 'loading' was reset) -> observe the property change instead
+            textBox_value.PropertyChanged += (s, e) => { if (e.Property == TextBox.TextProperty) textBox_value_TextChanged(s, null); };
 
             InitializeTree();
         }
@@ -191,7 +192,7 @@ namespace mage
             FormPaletteNew.OpenPaletteEditor(palOffset, 1);
         }
 
-        private void textBox_value_TextChanged(object sender, TextChangedEventArgs e)
+        private void textBox_value_TextChanged(object sender, EventArgs e)
         {
             if (loading) { return; }
             status.ChangeMade();
