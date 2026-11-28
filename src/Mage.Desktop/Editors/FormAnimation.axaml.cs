@@ -249,7 +249,7 @@ namespace mage
         {
             if (loading) { return; }
             // only genuine edits of the control itself (not bubbled events of other controls)
-            if (e is SelectionChangedEventArgs && !ReferenceEquals(e.Source, sender)) { return; }
+            if (e is SelectionChangedEventArgs sc && !ReferenceEquals(sc.Source, sender)) { return; }
             int tab = tabControl.SelectedIndex;
             statuses[tab].ChangeMade();
             statusLabels[tab] = statusLabel_changes.Text;
