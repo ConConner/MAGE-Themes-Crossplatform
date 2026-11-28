@@ -8,6 +8,7 @@ using mage.Controls;
 using mage.Platform;
 using mage.Theming;
 using mage.UI;
+using mage.Utility;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -164,7 +165,7 @@ public class EditorsSpritesTests
             Assert.NotNull(prev.Image);
             Assert.True(NonBlankPixels(prev.Image) > 3, "sprite preview looks empty");
             // the label of the GFX row of slot 0 is bold
-            Assert.Equal(Avalonia.Media.FontWeight.Bold, Get<TextBlock>(w, "label_gfx" + Math.Min(7, expected.gfxRows[0])).FontWeight);
+            Assert.Equal(Avalonia.Media.FontWeight.Bold, Get<TextBlock>(w, "label_gfx" + Math.Min(7, (int)expected.gfxRows[0])).FontWeight);
 
             ThemeColors before = ThemeManager.Current;
             try
