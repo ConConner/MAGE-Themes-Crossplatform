@@ -1,7 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="mage.Tools.HelpViewer"
-        Title="MAGE Themes Help"
+        Title="MAGE X Themes Help"
         Width="440" SizeToContent="Height" CanResize="False"
         WindowStartupLocation="CenterOwner"
         Icon="avares://MAGE/Assets/mage.ico">

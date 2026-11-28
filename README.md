@@ -1,42 +1,53 @@
-[![GitHub Release](https://img.shields.io/github/v/release/ConConner/MAGE-Themes?style=flat-square&label=Version)](https://github.com/ConConner/MAGE-Themes/releases/latest) [![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/ConConner/MAGE-Themes/total?style=flat-square&color=%25232ea043&label=Downloads)](https://github.com/ConConner/MAGE-Themes/releases/latest) [![Discord](https://img.shields.io/discord/675716572156788776?color=%2347a6ff&label=Dev.%20Discord&logo=Discord&logoColor=%23FFFFFF&style=flat-square)](https://discord.gg/YT6M2rAqqS) [![](https://img.shields.io/badge/Community-Metroid%20Construction-eb7f00?style=flat-square)](https://metroidconstruction.com/)
+> [!IMPORTANT]
+> **This port was made by AI.** MAGE X Themes is the cross-platform port of [MAGE Themes](https://github.com/ConConner/MAGE-Themes).
+> Almost all of the porting work (the new Avalonia UI, the platform code for Linux and macOS, the tests and this README)
+> was written by Anthropic's Claude models through [Claude Code](https://claude.com/claude-code), directed, reviewed and
+> tested by [ConConner](https://github.com/ConConner). The editor features themselves come from MAGE / MAGE Themes, written by people.
+> Expect bugs that the original Windows version does not have, and report them here
+> ([issues](https://github.com/ConConner/MAGE-Themes-Crossplatform/issues)), not to MAGE Themes.
 
- # <img src="src/Mage.Desktop/Assets/Icons/mage.png" width="30"> MAGE Themes
+[![GitHub Release](https://img.shields.io/github/v/release/ConConner/MAGE-Themes-Crossplatform?style=flat-square&label=Version)](https://github.com/ConConner/MAGE-Themes-Crossplatform/releases/latest) [![Discord](https://img.shields.io/discord/675716572156788776?color=%2347a6ff&label=Dev.%20Discord&logo=Discord&logoColor=%23FFFFFF&style=flat-square)](https://discord.gg/YT6M2rAqqS) [![](https://img.shields.io/badge/Community-Metroid%20Construction-eb7f00?style=flat-square)](https://metroidconstruction.com/)
+
+ # <img src="src/Mage.Desktop/Assets/Icons/mage.png" width="30"> MAGE X Themes
 
 <h1> 
  <p align=center> 
-  <a href="https://github.com/ConConner/MAGE-Themes/releases/latest">
+  <a href="https://github.com/ConConner/MAGE-Themes-Crossplatform/releases/latest">
    Download
   </a>
  </p> 
 </h1> 
 
-**Metroid Advance Game Editor Themes**
+**Metroid Advance Game Editor Themes, cross-platform**
 
-Metroid Advance Game Editor (MAGE) is a comprehensive hacking utility for Metroid Fusion and Metroid Zero Mission originally created by [biosp4rk](https://github.com/biosp4rk). It is a .NET 3.0 application written in C#.  
-MAGE Themes is a modification of the original MAGE 1.4 source code started by [ConConner](https://github.com/ConConner), introducing several bug fixes, quality of life improvements and entirely new features. It is a .NET 10.0 application.
+MAGE X Themes is a **separate fork** of [MAGE Themes](https://github.com/ConConner/MAGE-Themes) that runs on
+**Windows, Linux and macOS**. The Windows-only WinForms UI of MAGE Themes was ported to [Avalonia](https://avaloniaui.net/);
+the editor features match **MAGE Themes 1.27.0**. MAGE X Themes has its own version numbers (starting at 1.0.0) and its own releases.
 
-Currently both versions are only compatible with the North American (U) version of each game.
+File formats (ROM edits, `.proj` project files, bookmarks, themes, settings) are unchanged and compatible with MAGE Themes.
 
-MAGE (the original) is no longer being worked on. Issues should only be directed at MAGE Themes.
+### Where it comes from
+* **MAGE** (Metroid Advance Game Editor) is a comprehensive hacking utility for Metroid Fusion and Metroid Zero Mission
+  originally created by [biosp4rk](https://github.com/biosp4rk). The original is no longer being worked on.
+* **MAGE Themes** is a modification of the MAGE 1.4 source code started by [ConConner](https://github.com/ConConner),
+  introducing several bug fixes, quality of life improvements and entirely new features. It is Windows only.
+* **MAGE X Themes** (this repository) is the AI-made cross-platform port of MAGE Themes, see the note at the top.
 
-> **Cross-platform port.** This repository contains the cross-platform version of MAGE Themes: the Windows-only WinForms
-> UI was ported to [Avalonia](https://avaloniaui.net/) so that the same editor now runs on **Windows, Linux and macOS**.
-> File formats (ROM edits, `.proj` project files, bookmarks, themes, settings) are unchanged and compatible with the
-> Windows version. Upstream links (releases, wiki, badges) below still point to the upstream project.
+All versions are only compatible with the North American (U) version of each game.
 
 ## Supported platforms
 
 | OS | Architectures | Download |
 |---|---|---|
-| Windows 10 / 11 | x64, arm64 | `MAGEThemes-v<version>-win-x64.zip`, `-win-arm64.zip` |
-| Linux (glibc, X11 or XWayland) | x64, arm64 | `MAGEThemes-v<version>-linux-x64.tar.gz`, `-linux-arm64.tar.gz` |
-| macOS 12 or newer | Intel (x64), Apple Silicon (arm64) | `MAGEThemes-v<version>-osx-x64.app.zip`, `-osx-arm64.app.zip` |
+| Windows 10 / 11 | x64, arm64 | `MAGE-X-Themes-v<version>-win-x64.zip`, `-win-arm64.zip` |
+| Linux (glibc, X11 or XWayland) | x64, arm64 | `MAGE-X-Themes-v<version>-linux-x64.tar.gz`, `-linux-arm64.tar.gz` |
+| macOS 12 or newer | Intel (x64), Apple Silicon (arm64) | `MAGE-X-Themes-v<version>-osx-x64.app.zip`, `-osx-arm64.app.zip` |
 
 The releases are **self-contained single-file builds**: you do **not** need to install the .NET runtime any more.
 
 ## Releases
 Releases are created automatically when new features are available on the main branch.  
-**[Download the latest version](https://github.com/ConConner/MAGE-Themes/releases/latest)** and pick the file for your system
+**[Download the latest version](https://github.com/ConConner/MAGE-Themes-Crossplatform/releases/latest)** and pick the file for your system
 (each release also has a `SHA256SUMS.txt`).
 
 ### Windows
@@ -44,8 +55,8 @@ Extract the zip and run `MAGE.exe`. If SmartScreen shows a warning, click *More 
 
 ### Linux
 ```sh
-tar xzf MAGEThemes-v<version>-linux-x64.tar.gz
-cd MAGEThemes-v<version>-linux-x64
+tar xzf MAGE-X-Themes-v<version>-linux-x64.tar.gz
+cd MAGE-X-Themes-v<version>-linux-x64
 chmod +x MAGE      # only needed if the executable bit got lost, e.g. when extracting with a file manager
 ./MAGE
 ```
@@ -60,18 +71,18 @@ Optional: `paplay` or `aplay` (sound packs), `xdg-open` (opens the help in your 
 MAGE with `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 ./MAGE`.
 
 ### macOS
-Unzip `MAGEThemes-v<version>-osx-arm64.app.zip` (Apple Silicon) or `...-osx-x64.app.zip` (Intel) and move `MAGE.app` to
+Unzip `MAGE-X-Themes-v<version>-osx-arm64.app.zip` (Apple Silicon) or `...-osx-x64.app.zip` (Intel) and move `MAGE X Themes.app` to
 *Applications*. The app is **not notarized** (it is only ad-hoc signed), so Gatekeeper blocks it the first time with a
-message like *"MAGE can't be opened because Apple cannot check it for malicious software"* or *"MAGE is damaged"*. Either
+message like *"MAGE X Themes can't be opened because Apple cannot check it for malicious software"* or *"MAGE X Themes is damaged"*. Either
 
-* remove the quarantine flag (works on every macOS version): `xattr -cr /Applications/MAGE.app`, then open it normally, or
-* right-click (Control-click) `MAGE.app` → *Open* → *Open*, or on macOS 15 and newer: *System Settings* → *Privacy & Security* → *Open Anyway*.
+* remove the quarantine flag (works on every macOS version): `xattr -cr "/Applications/MAGE X Themes.app"`, then open it normally, or
+* right-click (Control-click) `MAGE X Themes.app` → *Open* → *Open*, or on macOS 15 and newer: *System Settings* → *Privacy & Security* → *Open Anyway*.
 
 The `...-osx-*.zip` files without `.app` in the name are the bare executable with its libraries for people who want to run
 `./MAGE` from a terminal.
 
 ### Settings and data
-Settings are stored in `%APPDATA%\MAGE-Themes` on Windows, `~/.config/MAGE-Themes` on Linux and
+Settings are stored in the same folder as MAGE Themes, so both share themes and preferences: `%APPDATA%\MAGE-Themes` on Windows, `~/.config/MAGE-Themes` on Linux and
 `~/Library/Application Support/MAGE-Themes` on macOS (older builds: `~/.config/MAGE-Themes`, read once). Set `MAGE_CONFIG_DIR` to use another folder.
 
 ## Popular Projects made with MAGE
@@ -108,8 +119,8 @@ dotnet publish src/Mage.Desktop -c Release -r linux-x64 --self-contained -p:Publ
 To build the same archives that are attached to a release (zip / tar.gz, plus the macOS `.app` bundle) use the packaging
 script (needs `bash`, `zip`, `tar` and the .NET SDK; run it with git-bash on Windows). The results end up in `artifacts/`:
 ```sh
-build/package.sh 1.27.0                    # all platforms
-build/package.sh 1.27.0 linux-x64 osx-arm64
+build/package.sh 1.0.0                     # all platforms
+build/package.sh 1.0.0 linux-x64 osx-arm64
 ```
 
 ### Running the tests
@@ -145,8 +156,8 @@ version, updates `CHANGELOG.md` and the `<Version>` in `Directory.Build.props`, 
 * Only **Metroid Zero Mission (U)** has been tested with the cross-platform build. Metroid Fusion (U) support is ported
   as is, but could not be tested.
 * *Test room* / *Demo* / *Credits* start the emulator configured in *Options → Tools*. On Windows and Linux the emulator
-  executable is started with the ROM as its argument, on macOS an `.app` bundle is started with `open -a <emulator>.app --args <rom>`.
-  Starting emulators has only been exercised with test doubles on Linux and macOS so far; please report problems with your emulator and OS.
+  executable is started with the ROM as its argument; on macOS the program inside an `.app` bundle (e.g. Mesen) is started
+  with the ROM as its argument. Please report problems with your emulator and OS.
 * The help is shown in your **system browser** (the documents are extracted to a folder in your local application
   data and opened from there), Avalonia has no embedded web view.
 * Sound packs use `winmm` on Windows, `paplay` / `aplay` on Linux and `afplay` on macOS.
@@ -156,6 +167,7 @@ version, updates `CHANGELOG.md` and the `<Version>` in `Directory.Build.props`, 
 * The automatic update check only notifies you about new versions, it does not install them.
 
 ## Related Projects
+- [MAGE Themes](https://github.com/ConConner/MAGE-Themes) - The Windows version this port is based on
 - [MAGE](https://github.com/biosp4rk/mage-old) - The original source code of MAGE 1.4
 - [Metroid - Zero Mission Decomp](https://github.com/metroidret/mzm) - A decompilation of Metroid Zero Mission
 - [Metroid - Fusion Decomp](https://github.com/metroidret/mf) - A decompilation of Metroid Fusion
@@ -164,8 +176,9 @@ version, updates `CHANGELOG.md` and the `<Version>` in `Directory.Build.props`, 
 
 ## Credits
 MAGE was created by [biosp4rk](https://github.com/biosp4rk). MAGE Themes is developed by [ConConner](https://github.com/ConConner)
-and contributors. The cross-platform port is built on [Avalonia](https://avaloniaui.net/). MAGE Themes is released under the MIT [License](LICENSE).
+and contributors. MAGE X Themes, the cross-platform port, was made **with AI** (Anthropic's Claude models through Claude Code),
+directed and tested by ConConner, and is built on [Avalonia](https://avaloniaui.net/). Released under the MIT [License](LICENSE).
 
 #
 
-For assistance and help regarding the ROM-Hack development using MAGE Themes, refer to the builtin help menu, [MAGE Themes Wiki](https://github.com/ConConner/MAGE-Themes/wiki), [MAGE 1.4 Docs](https://labk.org/mage/doc.html) or join the [Metroid Construction Community](https://metroidconstruction.com/) and [Discord](https://discord.gg/xDwaaqa)
+For assistance and help regarding the ROM-Hack development using MAGE X Themes, refer to the builtin help menu, [MAGE Themes Wiki](https://github.com/ConConner/MAGE-Themes/wiki), [MAGE 1.4 Docs](https://labk.org/mage/doc.html) or join the [Metroid Construction Community](https://metroidconstruction.com/) and [Discord](https://discord.gg/xDwaaqa)

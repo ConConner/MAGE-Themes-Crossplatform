@@ -331,7 +331,7 @@ public class IntegrationTests
             main.OpenROM(path);
             Assert.Equal(1, loaded);
             Assert.Equal(path, main.filename);
-            Assert.Equal("test.gba - MAGE", main.Title);
+            Assert.Equal("test.gba - MAGE X Themes", main.Title);
             Assert.NotNull(ROM.Stream);
             HeadlessTestHelper.Screenshot(main, "formmain-rom.png");
         });

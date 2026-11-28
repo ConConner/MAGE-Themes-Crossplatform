@@ -13,7 +13,7 @@ public partial class FormAbout : Window
 
         System.Version v = new System.Version(Program.Version);
         string vString = $"{v.Major}.{v.Minor}.{v.Build}";
-        label_version.Text = $"Version 'Themes {vString}'\r\n\r\nCreated by biospark\r\nand ConConner";
+        label_version.Text = $"Version {vString}";
     }
 
     private void linkLabel_clicked(object sender, PointerPressedEventArgs e)

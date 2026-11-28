@@ -39,7 +39,7 @@ internal static class Program
 
     private static void PrintUsage()
     {
-        Console.WriteLine(@"mage-cli - command line helper for MAGE Themes (Mage.Core)
+        Console.WriteLine(@"mage-cli - command line helper for MAGE X Themes (Mage.Core)
 
   mage-cli info <rom>
       Print game code, version, areas and room counts.

@@ -38,7 +38,7 @@ public sealed class UpdateChecker
     private static HttpClient CreateClient()
     {
         var http = new HttpClient();
-        http.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (compatible; MageThemes/1.0)");   // the GitHub API requires a User-Agent
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (compatible; MAGE-X-Themes/1.0)");   // the GitHub API requires a User-Agent
         return http;
     }
     private const string Repo = "ConConner/MAGE-Themes-Crossplatform";
@@ -87,7 +87,7 @@ public sealed class UpdateChecker
 
     /// <summary>
     /// Picks the download for this platform from a GitHub "latest release" JSON object. build/package.sh names the assets
-    /// <c>MAGEThemes-v&lt;version&gt;-&lt;rid&gt;.zip</c> (Windows), <c>.tar.gz</c> (Linux) and <c>.app.zip</c> (macOS bundle, preferred over the plain
+    /// <c>MAGE-X-Themes-v&lt;version&gt;-&lt;rid&gt;.zip</c> (Windows), <c>.tar.gz</c> (Linux) and <c>.app.zip</c> (macOS bundle, preferred over the plain
     /// <c>osx-*.zip</c> folder). Falls back to any asset for the RID, then (Windows only) to the only asset of a single-asset release (the old
     /// Windows-only releases), then to the release page.
     /// </summary>

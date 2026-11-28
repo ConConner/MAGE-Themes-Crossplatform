@@ -6,7 +6,7 @@
   <Grid Margin="12" RowDefinitions="Auto,*,Auto" ColumnDefinitions="Auto,*" RowSpacing="10" ColumnSpacing="12">
     <Image Name="pictureBoxWithInterpolationMode1" Grid.Row="0" Grid.Column="0" Source="{ui:Icon mage}" Width="65" Height="65"
            RenderOptions.BitmapInterpolationMode="HighQuality" />
-    <TextBlock Name="label_mageVersion" Grid.Row="0" Grid.Column="1" Text="MAGE Themes 1.1.0" FontSize="36" FontWeight="Bold"
+    <TextBlock Name="label_mageVersion" Grid.Row="0" Grid.Column="1" Text="MAGE X Themes 1.1.0" FontSize="36" FontWeight="Bold"
                VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
     <TextBox Name="textBox_description" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap"
              Height="120" BorderThickness="0" Background="Transparent" />

@@ -21,11 +21,11 @@ public partial class FormUpdateAvailable : MageDialog
         InitializeComponent();
         CancelButton = button_dismiss;
 
-        label_mageVersion.Text = $"MAGE Themes {version_tag}";
+        label_mageVersion.Text = $"MAGE X Themes {version_tag}";
         this.VersionTag = version_tag;
         this.DownloadURL = version_url;
 
-        textBox_description.Text = $"Version {version_tag} of MAGE Themes is now available to download. " +
+        textBox_description.Text = $"Version {version_tag} of MAGE X Themes is now available to download. " +
             $"\r\nView the release page to find a list of all new changes and bug fixes." +
             $"\r\n\r\nDo you want to download the newest version?";
 

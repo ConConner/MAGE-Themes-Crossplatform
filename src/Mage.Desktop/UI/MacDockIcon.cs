@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 namespace mage.UI;
 
 /// <summary>
-/// macOS only: sets the Dock icon (<c>[NSApp setApplicationIconImage:]</c>). Inside MAGE.app the bundle's MAGE.icns is used anyway, but when
+/// macOS only: sets the Dock icon (<c>[NSApp setApplicationIconImage:]</c>). Inside the .app bundle its's MAGE.icns is used anyway, but when
 /// MAGE runs as a plain executable (<c>dotnet run</c>, the <c>osx-*.zip</c> folder) the Dock would show a generic "exec" icon. Avalonia's
 /// <c>Window.Icon</c> does not change the Dock icon.
 /// </summary>

@@ -14,19 +14,19 @@ public class UpdateCheckerTests
 
     private static readonly string[] All =
     {
-        "MAGEThemes-v1.28.0-linux-arm64.tar.gz", "MAGEThemes-v1.28.0-linux-x64.tar.gz",
-        "MAGEThemes-v1.28.0-osx-arm64.app.zip", "MAGEThemes-v1.28.0-osx-arm64.zip",
-        "MAGEThemes-v1.28.0-osx-x64.app.zip", "MAGEThemes-v1.28.0-osx-x64.zip",
-        "MAGEThemes-v1.28.0-win-arm64.zip", "MAGEThemes-v1.28.0-win-x64.zip",
+        "MAGE-X-Themes-v1.28.0-linux-arm64.tar.gz", "MAGE-X-Themes-v1.28.0-linux-x64.tar.gz",
+        "MAGE-X-Themes-v1.28.0-osx-arm64.app.zip", "MAGE-X-Themes-v1.28.0-osx-arm64.zip",
+        "MAGE-X-Themes-v1.28.0-osx-x64.app.zip", "MAGE-X-Themes-v1.28.0-osx-x64.zip",
+        "MAGE-X-Themes-v1.28.0-win-arm64.zip", "MAGE-X-Themes-v1.28.0-win-x64.zip",
     };
 
     [Theory]
-    [InlineData("win-x64", "MAGEThemes-v1.28.0-win-x64.zip")]
-    [InlineData("win-arm64", "MAGEThemes-v1.28.0-win-arm64.zip")]
-    [InlineData("linux-x64", "MAGEThemes-v1.28.0-linux-x64.tar.gz")]
-    [InlineData("linux-arm64", "MAGEThemes-v1.28.0-linux-arm64.tar.gz")]
-    [InlineData("osx-arm64", "MAGEThemes-v1.28.0-osx-arm64.app.zip")]
-    [InlineData("osx-x64", "MAGEThemes-v1.28.0-osx-x64.app.zip")]
+    [InlineData("win-x64", "MAGE-X-Themes-v1.28.0-win-x64.zip")]
+    [InlineData("win-arm64", "MAGE-X-Themes-v1.28.0-win-arm64.zip")]
+    [InlineData("linux-x64", "MAGE-X-Themes-v1.28.0-linux-x64.tar.gz")]
+    [InlineData("linux-arm64", "MAGE-X-Themes-v1.28.0-linux-arm64.tar.gz")]
+    [InlineData("osx-arm64", "MAGE-X-Themes-v1.28.0-osx-arm64.app.zip")]
+    [InlineData("osx-x64", "MAGE-X-Themes-v1.28.0-osx-x64.app.zip")]
     public void PicksTheAssetOfThePlatform(string rid, string expected)
     {
         Assert.Equal("https://dl/" + expected, UpdateChecker.SelectDownloadUrl(Release(All), rid));
@@ -35,8 +35,8 @@ public class UpdateCheckerTests
     [Fact]
     public void PlainMacZipIsUsedWithoutAppBundle()
     {
-        Assert.Equal("https://dl/MAGEThemes-v1.28.0-osx-arm64.zip",
-            UpdateChecker.SelectDownloadUrl(Release("MAGEThemes-v1.28.0-osx-arm64.zip", "MAGEThemes-v1.28.0-win-x64.zip"), "osx-arm64"));
+        Assert.Equal("https://dl/MAGE-X-Themes-v1.28.0-osx-arm64.zip",
+            UpdateChecker.SelectDownloadUrl(Release("MAGE-X-Themes-v1.28.0-osx-arm64.zip", "MAGE-X-Themes-v1.28.0-win-x64.zip"), "osx-arm64"));
     }
 
     [Fact]

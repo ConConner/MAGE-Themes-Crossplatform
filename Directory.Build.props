@@ -5,7 +5,7 @@
        .proj files and compares against the latest GitHub release. Edit it by hand only for local experiments. -->
   <PropertyGroup>
     <Version>1.0.0</Version>
-    <Product>MAGE Themes</Product>
+    <Product>MAGE X Themes</Product>
     <Authors>ConConner, biosp4rk</Authors>
   </PropertyGroup>
 </Project>

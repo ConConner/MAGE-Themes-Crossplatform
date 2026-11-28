@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds self-contained single-file MAGE Themes releases and packs them into ./artifacts.
+# Builds self-contained single-file MAGE X Themes releases and packs them into ./artifacts.
 #
 #   build/package.sh <version> [rid ...]
 #   build/package.sh 1.28.0                    # all RIDs
@@ -10,10 +10,10 @@
 # bundle needs a Mac (the step is skipped with a warning elsewhere).
 #
 # Output (artifacts/):
-#   MAGEThemes-v<version>-win-*.zip              MAGE.exe + LICENSE
-#   MAGEThemes-v<version>-linux-*.tar.gz         MAGE (executable bit preserved) + LICENSE
-#   MAGEThemes-v<version>-osx-*.zip              MAGE + Skia/HarfBuzz/Avalonia dylibs (plain folder, no bundle)
-#   MAGEThemes-v<version>-osx-*.app.zip          MAGE.app bundle (Info.plist, MAGE.icns), ad-hoc signed when codesign exists
+#   MAGE-X-Themes-v<version>-win-*.zip           MAGE.exe + LICENSE
+#   MAGE-X-Themes-v<version>-linux-*.tar.gz      MAGE (executable bit preserved) + LICENSE
+#   MAGE-X-Themes-v<version>-osx-*.zip           MAGE + Skia/HarfBuzz/Avalonia dylibs (plain folder, no bundle)
+#   MAGE-X-Themes-v<version>-osx-*.app.zip       "MAGE X Themes.app" bundle (Info.plist, MAGE.icns), ad-hoc signed when codesign exists
 set -euo pipefail
 
 if [[ $# -lt 1 ]]; then
@@ -35,6 +35,7 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root"
 out="$root/artifacts"
 mkdir -p "$out"
+app_name="MAGE X Themes.app"   # Finder / Dock name; the executable inside stays Contents/MacOS/MAGE
 numeric_version="${version%%-*}"   # CFBundleVersion must be numeric: 1.28.0-beta.1 -> 1.28.0
 
 for tool in dotnet zip tar; do
@@ -48,8 +49,8 @@ zip_dir() { # zip_dir <dir-to-zip> <zip-file>   (dir is stored as the top-level 
   (cd "$parent" && zip -q -r -y -X "$2" "$base")
 }
 
-make_app() { # make_app <publish-dir> <staging-dir> : creates <staging-dir>/MAGE.app
-  local pub="$1" app="$2/MAGE.app"
+make_app() { # make_app <publish-dir> <staging-dir> : creates <staging-dir>/$app_name
+  local pub="$1" app="$2/$app_name"
   rm -rf "$app"
   mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
   cp -R "$pub"/. "$app/Contents/MacOS/"
@@ -81,7 +82,7 @@ for rid in "${rids[@]}"; do
   rm -f "$pub"/*.pdb
   cp "$root/LICENSE" "$pub/LICENSE"
 
-  name="MAGEThemes-v${version}-${rid}"
+  name="MAGE-X-Themes-v${version}-${rid}"
   stage="$root/publish/stage-$rid"
   rm -rf "$stage"
   mkdir -p "$stage"
@@ -104,7 +105,7 @@ for rid in "${rids[@]}"; do
       make_app "$pub" "$stage/app"
       cp "$root/LICENSE" "$stage/app/LICENSE"
       rm -f "$out/$name.app.zip"
-      (cd "$stage/app" && zip -q -r -y -X "$out/$name.app.zip" MAGE.app LICENSE)
+      (cd "$stage/app" && zip -q -r -y -X "$out/$name.app.zip" "$app_name" LICENSE)
       ;;
   esac
   rm -rf "$stage"

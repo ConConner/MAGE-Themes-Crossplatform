@@ -32,7 +32,7 @@ public class MainWindowTests
             Assert.NotNull(main.Room);
             Assert.Equal(0, main.Room.AreaID);
             Assert.Equal(0, main.Room.RoomID);
-            Assert.Equal("test.gba - MAGE", main.Title);
+            Assert.Equal("test.gba - MAGE X Themes", main.Title);
             Assert.True(main.Find<MenuItem>("menuItem_saveROM").IsEnabled);
             Assert.True(main.Find<Button>("toolStrip_header").IsEnabled);
             Assert.Equal(Version.AreaNames.Length, main.Find<ComboBox>("comboBox_area").Items.Count);

@@ -3,11 +3,11 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleName</key>
-    <string>MAGE</string>
+    <string>MAGE X Themes</string>
     <key>CFBundleDisplayName</key>
-    <string>MAGE Themes</string>
+    <string>MAGE X Themes</string>
     <key>CFBundleIdentifier</key>
-    <string>io.github.conconner.magethemes</string>
+    <string>io.github.conconner.magexthemes</string>
     <key>CFBundleExecutable</key>
     <string>MAGE</string>
     <key>CFBundleIconFile</key>
@@ -31,6 +31,6 @@
     <key>NSSupportsAutomaticGraphicsSwitching</key>
     <true/>
     <key>NSHumanReadableCopyright</key>
-    <string>MIT License. MAGE by biosp4rk, MAGE Themes by ConConner.</string>
+    <string>MIT License. MAGE by biosp4rk, MAGE Themes by ConConner. MAGE X Themes: cross-platform port of MAGE Themes, ported with AI assistance (Claude by Anthropic).</string>
 </dict>
 </plist>

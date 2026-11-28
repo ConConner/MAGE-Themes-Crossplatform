@@ -5,7 +5,7 @@
         xmlns:ctl="using:mage.Controls"
         xmlns:ui="using:mage.UI"
         x:Class="mage.FormMain"
-        Title="MAGE Themes"
+        Title="MAGE X Themes"
         Width="1100" Height="700" MinWidth="840" MinHeight="536"
         Icon="avares://MAGE/Assets/mage.ico"
         DragDrop.AllowDrop="True">

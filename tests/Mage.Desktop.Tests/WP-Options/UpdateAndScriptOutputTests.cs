@@ -29,8 +29,8 @@ public class UpdateAndScriptOutputTests
             var form = new FormUpdateAvailable("9.9.9", "https://example.invalid/mage.zip");
             form.Show();
             HeadlessTestHelper.Pump();
-            Assert.Equal("MAGE Themes 9.9.9", Find<TextBlock>(form, "label_mageVersion").Text);
-            Assert.Contains("Version 9.9.9 of MAGE Themes is now available", Find<TextBox>(form, "textBox_description").Text);
+            Assert.Equal("MAGE X Themes 9.9.9", Find<TextBlock>(form, "label_mageVersion").Text);
+            Assert.Contains("Version 9.9.9 of MAGE X Themes is now available", Find<TextBox>(form, "textBox_description").Text);
             Assert.True(Find<Button>(form, "button_skip").IsVisible);
             Light();
             Shot(form, "FormUpdateAvailable-light");

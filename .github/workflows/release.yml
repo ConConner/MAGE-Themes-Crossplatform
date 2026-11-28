@@ -135,7 +135,7 @@ jobs:
 
       - name: Checksums
         working-directory: artifacts
-        run: sha256sum MAGEThemes-v* > SHA256SUMS.txt && cat SHA256SUMS.txt
+        run: sha256sum MAGE-X-Themes-v* > SHA256SUMS.txt && cat SHA256SUMS.txt
 
       - name: Upload assets and publish the release
         run: |

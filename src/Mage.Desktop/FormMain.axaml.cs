@@ -62,7 +62,7 @@ public partial class FormMain
         if (menuItem_tooltips.IsChecked == true) HideTooltips(true);
 
         NativeMenuHelper.AttachNativeMenu(this, menuStrip);   // macOS: system menu bar
-        Title = "MAGE Themes";
+        Title = "MAGE X Themes";
     }
 
     /// <summary>The update check only runs in the real application (not in headless tests).</summary>
@@ -367,7 +367,7 @@ public partial class FormMain
         }
 
         // rewrite file name
-        this.Title = Path.GetFileName(filename) + " - MAGE";
+        this.Title = Path.GetFileName(filename) + " - MAGE X Themes";
 
         Sound.PlaySound("save.wav");
     }
@@ -425,7 +425,7 @@ public partial class FormMain
         BookmarkManager.GlobalCollections = Version.IsMF ? MFGlobalBookmarks : ZMGlobalBookmarks;
 
         // show file name
-        this.Title = Path.GetFileName(filename) + " - MAGE";
+        this.Title = Path.GetFileName(filename) + " - MAGE X Themes";
 
         // update recent files
         UpdateRecentFiles();

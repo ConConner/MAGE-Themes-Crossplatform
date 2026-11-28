@@ -16,7 +16,7 @@ public class FormMainTests
         var main = new FormMain();
         main.Show();
         HeadlessTestHelper.Pump();
-        Assert.Equal("MAGE Themes", main.Title);
+        Assert.Equal("MAGE X Themes", main.Title);
 
         var menu = main.FindControl<Menu>("menuStrip");
         Assert.NotNull(menu);

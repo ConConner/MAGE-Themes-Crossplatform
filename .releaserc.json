@@ -19,6 +19,7 @@
       "@semantic-release/github",
       {
         "draftRelease": true,
+        "releaseNameTemplate": "MAGE X Themes v${nextRelease.version}",
         "successComment": false,
         "failComment": false,
         "failTitle": false,
