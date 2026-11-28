@@ -399,13 +399,18 @@ namespace mage
                 return;
             }
 
-            label_totalPercent.Text = $"{Convert.ToString(total)}%";
+            // sum of doubles: 33.3 + 33.3 + 33.4 = 99.99999999999999 -> round, show at most one decimal
+            total = Math.Round(total, 1);
+            label_totalPercent.Text = FormatPercent(total) + "%";
             if (total == 100 || total == 0) label_totalPercent.Classes.Set("warn", false);
             else
             {
                 label_totalPercent.Classes.Set("warn", true);
             }
         }
+
+        /// <summary>At most one decimal ("12.5", "100"), in the current culture like the parsing of the boxes.</summary>
+        internal static string FormatPercent(double value) => value.ToString("0.#", CultureInfo.CurrentCulture);
 
         private void textBox_dropProb_TextChanged(object sender, EventArgs e)
         {
@@ -422,7 +427,7 @@ namespace mage
                 TextBox percentageBox = this.FindControl<TextBox>(b.Name + "P");
 
                 double percentage = Math.Round((double)Hex.ToInt(b.Text) / 0x400 * 100, 1);
-                percentageBox.Text = Convert.ToString(percentage);
+                percentageBox.Text = FormatPercent(percentage);
             }
             catch
             {

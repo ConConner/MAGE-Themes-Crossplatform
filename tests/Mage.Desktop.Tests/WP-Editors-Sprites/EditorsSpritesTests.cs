@@ -320,6 +320,50 @@ public class EditorsSpritesTests
         });
     }
 
+    [Theory]
+    [InlineData(99.99999999999999, "100")]
+    [InlineData(12.5, "12.5")]
+    [InlineData(33.333333333333336, "33.3")]
+    [InlineData(0, "0")]
+    public void Sprite_PercentagesShowAtMostOneDecimal(double value, string expected)
+    {
+        Assert.Equal(expected.Replace(".", System.Globalization.CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator), FormSprite.FormatPercent(value));
+    }
+
+    [AvaloniaFact]
+    public void Sprite_DropPercentageTotalIsRounded()
+    {
+        if (HeadlessTestHelper.RomPath == null) return;
+        var ui = new FakeUi();
+        try
+        {
+            HeadlessTestHelper.WithRom(() =>
+            {
+                var w = new FormSprite(new FormMain(), FindSprite(1));
+                w.Show();
+                HeadlessTestHelper.Pump();
+                // 0x001 / 0x400 = 0.1%, 0x002 = 0.2%: the sum of the doubles is 0.30000000000000004
+                var boxes = new[] { "textBox_noDrop", "textBox_smallHealth", "textBox_largeHealth", "textBox_missile", "textBox_superMissile", "textBox_powerBomb" }
+                    .Select(n => Get<TextBox>(w, n)).Where(b => b.IsEnabled).ToList();
+                Assert.True(boxes.Count >= 3);
+                foreach (var b in boxes) b.Text = "0";
+                boxes[0].Text = "1"; boxes[1].Text = "2";
+                HeadlessTestHelper.Pump();
+                string total = Get<TextBlock>(w, "label_totalPercent").Text;
+                Assert.True(total.Length <= 6, "total percentage not rounded: " + total);
+                Assert.EndsWith("%", total);
+                Assert.Equal(FormSprite.FormatPercent(0.3) + "%", total);
+                foreach (var b in boxes.Take(2))
+                {
+                    string p = Get<TextBox>(w, b.Name + "P").Text;
+                    Assert.True(p.Length <= 5, "percentage not rounded: " + p);
+                }
+                w.Close();
+            });
+        }
+        finally { ui.Restore(); }
+    }
+
     [AvaloniaFact]
     public void Sprite_EditStats_Apply_MatchesCore()
     {
