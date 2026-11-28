@@ -53,7 +53,8 @@ namespace mage
 
         private void InitializeTree()
         {
-            string[] lines = Version.WeaponData.Split(new string[] { "\r\n" }, StringSplitOptions.RemoveEmptyEntries);
+            // PORT-NOTE: the embedded resource has LF line endings on Linux checkouts, the original split on "\r\n" only
+            string[] lines = Version.WeaponData.Split(new string[] { "\r\n", "\n", "\r" }, StringSplitOptions.RemoveEmptyEntries);
             int level = 0;
             TreeViewItem currNode = new TreeViewItem();
             var roots = new System.Collections.Generic.List<TreeViewItem>();
