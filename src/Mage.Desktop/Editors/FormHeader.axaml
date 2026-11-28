@@ -1,0 +1,116 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:mage.UI"
+        xmlns:c="using:mage.Controls"
+        x:Class="mage.FormHeader"
+        Title="Header Editor"
+        Width="460" Height="640" MinWidth="440" MinHeight="600"
+        Icon="avares://MAGE/Assets/mage.ico">
+  <Window.Styles>
+    <StyleInclude Source="avares://MAGE/Editors/MiscStyles.axaml" />
+  </Window.Styles>
+  <DockPanel>
+    <!-- status strip -->
+    <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource MageSecondaryOutlineBrush}" BorderThickness="0,1,0,0" Padding="6,2">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Grid.Column="0" Name="statusLabel_changes" Text="-" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="1" Name="lbl_offset" Text="Offset:" VerticalAlignment="Center" />
+      </Grid>
+    </Border>
+
+    <StackPanel Margin="12" Spacing="10">
+      <!-- ============================ background data ============================ -->
+      <HeaderedContentControl Classes="group" Header="Background Data" Name="groupBox_BGdata">
+        <Grid ColumnDefinitions="Auto,Auto,Auto,24,Auto,Auto,Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="6" RowSpacing="6">
+          <TextBlock Grid.Row="0" Grid.Column="5" Name="label_BGpointer" Text="Pointer" FontSize="11" Opacity="0.7" />
+          <TextBlock Grid.Row="0" Grid.Column="6" Name="label_prop" Text="Prop" FontSize="11" Opacity="0.7" />
+
+          <TextBlock Grid.Row="1" Grid.Column="0" Name="label_tileset" Text="Tileset:" VerticalAlignment="Center" />
+          <c:HexTextBox Name="textBox_tileset" Width="52" Grid.Row="1" Grid.Column="1"/>
+          <Button Grid.Row="1" Grid.Column="2" Name="btn_tileset_preset" Width="26" Height="26" Padding="0" Click="btn_tileset_preset_Click" ToolTip.Tip="Choose a tileset"><Image Source="{ui:Icon toolbar_patches}" Width="16" Height="16" /></Button>
+          <TextBlock Grid.Row="2" Grid.Column="0" Name="label_transparency" Text="Transparency:" VerticalAlignment="Center" />
+          <c:HexTextBox Name="textBox_transparency" Width="52" Grid.Row="2" Grid.Column="1"/>
+          <Button Grid.Row="2" Grid.Column="2" Name="btn_transparency_preset" Width="26" Height="26" Padding="0" Click="btn_transparency_preset_Click" ToolTip.Tip="Transparency presets"><Image Source="{ui:Icon toolbar_patches}" Width="16" Height="16" /></Button>
+          <TextBlock Grid.Row="3" Grid.Column="0" Name="label_BG3scroll" Text="BG3 scroll:" VerticalAlignment="Center" />
+          <c:HexTextBox Name="textBox_BG3scroll" Width="52" Grid.Row="3" Grid.Column="1"/>
+          <Button Grid.Row="3" Grid.Column="2" Name="btn_bg3_presets" Width="26" Height="26" Padding="0" Click="btn_bg3_presets_Click" ToolTip.Tip="BG3 scroll presets"><Image Source="{ui:Icon toolbar_patches}" Width="16" Height="16" /></Button>
+          <TextBlock Grid.Row="4" Grid.Column="0" Name="label_effect" Text="Effect:" VerticalAlignment="Center" />
+          <c:HexTextBox Name="textBox_effect" Width="52" Grid.Row="4" Grid.Column="1"/>
+          <TextBlock Grid.Row="5" Grid.Column="0" Name="label1" Text="Effect Y pos:" VerticalAlignment="Center" />
+          <c:HexTextBox Name="textBox_effectYpos" Width="52" Grid.Row="5" Grid.Column="1"/>
+
+          <TextBlock Grid.Row="1" Grid.Column="4" Name="label_BG0" Text="BG 0:" VerticalAlignment="Center" />
+          <c:HexTextBox Name="textBox_BG0pointer" Width="82" Grid.Row="1" Grid.Column="5"/>
+          <c:HexTextBox Name="textBox_BG0prop" Width="42" Grid.Row="1" Grid.Column="6"/>
+          <Button Grid.Row="1" Grid.Column="7" Name="btn_bg0_prop" Width="26" Height="26" Padding="0" Click="btn_bg0_prop_Click" ToolTip.Tip="Background property presets"><Image Source="{ui:Icon toolbar_patches}" Width="16" Height="16" /></Button>
+          <TextBlock Grid.Row="2" Grid.Column="4" Name="label_BG1" Text="BG 1:" VerticalAlignment="Center" />
+          <c:HexTextBox Name="textBox_BG1pointer" Width="82" Grid.Row="2" Grid.Column="5"/>
+          <c:HexTextBox Name="textBox_BG1prop" Width="42" Grid.Row="2" Grid.Column="6"/>
+          <Button Grid.Row="2" Grid.Column="7" Name="btn_bg1_prop" Width="26" Height="26" Padding="0" Click="btn_bg1_prop_Click" ToolTip.Tip="Background property presets"><Image Source="{ui:Icon toolbar_patches}" Width="16" Height="16" /></Button>
+          <TextBlock Grid.Row="3" Grid.Column="4" Name="label_BG2" Text="BG 2:" VerticalAlignment="Center" />
+          <c:HexTextBox Name="textBox_BG2pointer" Width="82" Grid.Row="3" Grid.Column="5"/>
+          <c:HexTextBox Name="textBox_BG2prop" Width="42" Grid.Row="3" Grid.Column="6"/>
+          <Button Grid.Row="3" Grid.Column="7" Name="btn_bg2_prop" Width="26" Height="26" Padding="0" Click="btn_bg2_prop_Click" ToolTip.Tip="Background property presets"><Image Source="{ui:Icon toolbar_patches}" Width="16" Height="16" /></Button>
+          <TextBlock Grid.Row="4" Grid.Column="4" Name="label_BG3" Text="BG 3:" VerticalAlignment="Center" />
+          <c:HexTextBox Name="textBox_BG3pointer" Width="82" Grid.Row="4" Grid.Column="5"/>
+          <c:HexTextBox Name="textBox_BG3prop" Width="42" Grid.Row="4" Grid.Column="6"/>
+          <Button Grid.Row="4" Grid.Column="7" Name="btn_bg3_prop" Width="26" Height="26" Padding="0" Click="btn_bg3_prop_Click" ToolTip.Tip="Background property presets"><Image Source="{ui:Icon toolbar_patches}" Width="16" Height="16" /></Button>
+          <TextBlock Grid.Row="5" Grid.Column="4" Name="label_CLP" Text="Clip:" VerticalAlignment="Center" />
+          <c:HexTextBox Name="textBox_CLPpointer" Width="82" Grid.Row="5" Grid.Column="5"/>
+        </Grid>
+      </HeaderedContentControl>
+
+      <Grid ColumnDefinitions="*,10,Auto">
+        <!-- ============================ spriteset data ============================ -->
+        <HeaderedContentControl Grid.Column="0" Classes="group" Header="Spriteset Data" Name="groupBox_spritesetData">
+          <Grid ColumnDefinitions="Auto,Auto,Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="6" RowSpacing="6">
+            <TextBlock Grid.Row="0" Grid.Column="1" Name="label_spritesetPointer" Text="Pointer" FontSize="11" Opacity="0.7" />
+            <TextBlock Grid.Row="0" Grid.Column="2" Name="label_spriteset" Text="Set" FontSize="11" Opacity="0.7" />
+            <TextBlock Grid.Row="0" Grid.Column="3" Name="label_event" Text="Event" FontSize="11" Opacity="0.7" />
+            <TextBlock Grid.Row="1" Grid.Column="0" Name="label_default" Text="Default:" VerticalAlignment="Center" />
+            <c:HexTextBox Name="textBox_defaultPointer" Width="82" Grid.Row="1" Grid.Column="1"/>
+            <c:HexTextBox Name="textBox_defaultSpriteset" Width="42" Grid.Row="1" Grid.Column="2"/>
+            <TextBlock Grid.Row="2" Grid.Column="0" Name="label_first" Text="First:" VerticalAlignment="Center" />
+            <c:HexTextBox Name="textBox_firstPointer" Width="82" Grid.Row="2" Grid.Column="1"/>
+            <c:HexTextBox Name="textBox_firstSpriteset" Width="42" Grid.Row="2" Grid.Column="2"/>
+            <c:HexTextBox Name="textBox_firstEvent" Width="42" Grid.Row="2" Grid.Column="3"/>
+            <TextBlock Grid.Row="3" Grid.Column="0" Name="label_second" Text="Second:" VerticalAlignment="Center" />
+            <c:HexTextBox Name="textBox_secondPointer" Width="82" Grid.Row="3" Grid.Column="1"/>
+            <c:HexTextBox Name="textBox_secondSpriteset" Width="42" Grid.Row="3" Grid.Column="2"/>
+            <c:HexTextBox Name="textBox_secondEvent" Width="42" Grid.Row="3" Grid.Column="3"/>
+          </Grid>
+        </HeaderedContentControl>
+
+        <!-- ============================ miscellaneous ============================ -->
+        <HeaderedContentControl Grid.Column="2" Classes="group" Header="Miscellaneous" Name="groupBox_misc">
+          <Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="6">
+            <TextBlock Grid.Row="0" Grid.Column="0" Name="label_mapX" Text="Map X:" VerticalAlignment="Center" />
+            <c:HexTextBox Name="textBox_mapX" Width="52" Grid.Row="0" Grid.Column="1"/>
+            <TextBlock Grid.Row="1" Grid.Column="0" Name="label_mapY" Text="Map Y:" VerticalAlignment="Center" />
+            <c:HexTextBox Name="textBox_mapY" Width="52" Grid.Row="1" Grid.Column="1"/>
+            <Button Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Name="btn_open_map" Content="Open Map" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="btn_open_map_Click" />
+          </Grid>
+        </HeaderedContentControl>
+      </Grid>
+
+      <!-- music -->
+      <Grid ColumnDefinitions="Auto,Auto,Auto,*" ColumnSpacing="8" Margin="4,0,0,0">
+        <TextBlock Grid.Column="0" Name="label_music" Text="Music:" VerticalAlignment="Center" />
+        <c:HexTextBox Name="textBox_music" Width="52" Grid.Column="1"/>
+        <ComboBox Grid.Column="3" Name="comboBoxMuslist" HorizontalAlignment="Stretch" />
+      </Grid>
+
+      <!-- area / room selection + buttons -->
+      <Grid ColumnDefinitions="Auto,Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="6" Margin="4,0,0,0">
+        <TextBlock Grid.Row="0" Grid.Column="0" Name="label_area" Text="Area:" VerticalAlignment="Center" />
+        <ComboBox Grid.Row="0" Grid.Column="1" Name="comboBox_area" Width="150" SelectionChanged="comboBox_area_SelectedIndexChanged" />
+        <TextBlock Grid.Row="1" Grid.Column="0" Name="label_room" Text="Room:" VerticalAlignment="Center" />
+        <ComboBox Grid.Row="1" Grid.Column="1" Name="comboBox_room" Width="80" SelectionChanged="comboBox_room_SelectedIndexChanged" />
+        <StackPanel Grid.Row="0" Grid.RowSpan="2" Grid.Column="3" Spacing="8" Width="110">
+          <Button Name="button_apply" Content="Apply" IsEnabled="False" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="button_apply_Click" />
+          <Button Name="button_close" Content="Close" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="button_close_Click" />
+        </StackPanel>
+      </Grid>
+    </StackPanel>
+  </DockPanel>
+</Window>
