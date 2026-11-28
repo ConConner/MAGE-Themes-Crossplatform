@@ -1,160 +1,170 @@
-// STUB (WP-Integration): replaced by WP-Main – keep the public members listed below, they are used by: FormEditScroll.cs, Program.cs, FormShortcuts.cs, FormEditDoor.cs, RoomView.cs, FormEditEnemy.cs, Dialogs/AreaImageExportDialog.cs, Tools/HelpViewer.cs, Tools/FormTestRoomFusion.cs, Tools/FormTileBuilder.cs, Tools/RoomViewSettings.cs, Tools/FormRoomOptions.cs, Tools/FormImportRoom.cs, Tools/FormAdd.cs, Tools/FormPortBG.cs, Tools/FormImportRLEBG.cs, Tools/FormTestRoom.cs, Tools/FormImportLZ77BG.cs, Tools/FormExportTileset.cs, Tools/FormImportTileset.cs, Editors/FormTileset.cs, Editors/FormSamus.cs, Editors/FormWeapon.cs, Editors/FormAnimation.cs, Editors/FormConnection.cs, Editors/FormOam.cs, Editors/FormSprite.cs, Editors/FormText.cs, Editors/FormSpriteset.cs, Editors/FormHeader.cs, Options/PagesApplication/PageAppearance.cs, Options/PagesApplication/PageRom.cs, Options/PagesApplication/PageDefaults.cs, Options/PagesApplication/PageRules.cs, Options/PagesProject/PageOverview.cs, Options/PagesProject/PageCompiling.cs, Editors/NewEditors/FormPaletteNew.cs, Editors/NewEditors/FormTileTableNew.cs, Editors/NewEditors/FormGraphicsNew.cs, Editors/NewEditors/FormMinimapNew.cs, Utility/BackupService.cs, Actions/RoomEditor/EditBlocks.cs, Utility/Test.cs, Utility/Draw.cs, Program.cs (now Core hooks: IRoomViewOptions/IRoomTestHost, AppState.RoomRuleValidator, BackupService.BackupRequested, AppState.VibecodedFeaturesChanged)
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
 using Avalonia.Controls;
 using mage.Actions;
+using mage.Actions.RoomEditor;
+using mage.Bookmarks;
+using mage.Data;
 using mage.Platform;
 using mage.UI;
+using mage.Warnings;
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.IO;
+using System.Linq;
+using DRect = System.Drawing.Rectangle;
 
 namespace mage;
 
 /// <summary>
-/// STUB (Window) for <c>mage/FormMain.cs</c>, owned by <b>WP-Main</b>. Only the members used from outside the class exist; bodies do nothing.
-/// Main window. In the stub the window part (menu, status bar) is in FormMain.axaml / FormMain.axaml.cs; the members the other windows and the
-/// Core hooks use are in this file (partial class). Implements the Core UI-hook interfaces <c>IRoomViewOptions</c> / <c>IRoomTestHost</c> and <c>Editor</c>.
-/// See docs/UI-API.md.
+/// Main window (port of <c>mage/FormMain.cs</c>). This part holds the state and the members used by the other windows and the Core hooks
+/// (<see cref="IRoomViewOptions"/>, <see cref="IRoomTestHost"/>, <c>AppState.RoomRuleValidator</c> ...). The window is split over
+/// FormMain.axaml(.cs) (start-up, settings, ROM handling), FormMain.Menu.cs, FormMain.RoomLoad.cs and FormMain.Mouse.cs.
 /// </summary>
-[Stub("WP-Main")]
 public partial class FormMain : Window, Editor, IRoomTestHost
 {
-    public static FormMain Instance { get; private set; }   // set by the constructor, cleared when the window closes
+    #region properties
+    public static FormMain Instance { get; private set; }
+    public EventHandler NewRomLoaded;
 
-    public Room Room { get; private set; }   // IRoomTestHost; the stub never loads a room
-
-    public string filename { get; private set; }   // IRoomTestHost: path of the opened ROM
-
-    public int EnemySet => 0;   // IRoomViewOptions
-
-    public int SpritesetNum => 0;
-
-    public bool ViewSprites => false;   // IRoomViewOptions
-
-    public bool OutlineSprites => false;   // IRoomViewOptions
-
-    public bool OutlineDoors => false;   // IRoomViewOptions
-
-    public bool OutlineScrolls => false;   // IRoomViewOptions
-
-    public bool OutlineScreens => false;   // IRoomViewOptions
-
-    public bool OutlineEffect => false;
-
-    public bool ViewCollision => false;   // IRoomViewOptions
-
-    public bool ViewBreakable => false;   // IRoomViewOptions
-
-    public bool ViewValues => false;   // IRoomViewOptions
-
-    public ushort Clipdata { get; set; }   // clipdata value selected in the toolbar (used by FormShortcuts)
-
-    public ushort Bg3Color;   // GBA colour of the room view background (Settings.bg3color)
-
-    public EventHandler NewRomLoaded;   // raised after a ROM was opened
-
-    public Avalonia.Media.FontFamily pfc { get; set; }   // original: PrivateFontCollection (zm_digits font); main.pfc.Families[0] becomes main.pfc
-
-    public Avalonia.Media.FontFamily MonoFont(float size) => new Avalonia.Media.FontFamily("Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace");   // original: Font MonoFont(float size); the size is applied by the caller (FontSize)
-
-    public void OpenROM(string path)
+    public Room Room
     {
-        try
+        get { return room; }
+        private set { room = value; }
+    }
+    public int EnemySet { get { return enemySet; } }
+    public int SpritesetNum { get { return room.spritesets[enemySet].number; } }
+
+    private bool EditBGs { get { return menuItem_editBGs.Checked; } }
+    private bool EditBG0 { get { return checkBox_editBG0.Checked; } }
+    private bool EditBG1 { get { return checkBox_editBG1.Checked; } }
+    private bool EditBG2 { get { return checkBox_editBG2.Checked; } }
+    private bool EditCLP { get { return checkBox_editCLP.Checked; } }
+    private bool FillMode { get { return EditBGs && toolStrip_fill.Checked; } }
+    private bool EditAnyBG
+    {
+        get
         {
-            byte[] file = File.ReadAllBytes(path);
-            if (!ROM.CheckROM(file, out string result))
-            {
-                MessageBox.Show(result, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return;
-            }
-            filename = path;
-            ROM.Initialize(file);
-            Version.LoadProject(filename);
+            return (checkBox_editBG0.Checked || checkBox_editBG1.Checked
+                || checkBox_editBG2.Checked || checkBox_editCLP.Checked);
         }
-        catch (Exception e)
-        {
-            MessageBox.Show("Error loading file.\n\n" + e.GetType().ToString() + '\n' + e.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            return;
-        }
-        ROM.ResetEditedLists();   // FormMain.InitializePart1 does this after opening
-        Title = Path.GetFileName(filename) + " - MAGE";
-        NewRomLoaded?.Invoke(this, EventArgs.Empty);
     }
 
-    public void CreateBackup() { /* STUB: called on the UI thread by CoreHooks when BackupService.BackupRequested fires */ }
+    public bool ViewSprites { get { return toolStrip_viewSprites.Checked; } }
+    public bool OutlineSprites { get { return toolStrip_outlineSprites.Checked; } }
+    public bool OutlineDoors { get { return toolStrip_outlineDoors.Checked; } }
+    public bool OutlineScrolls { get { return toolStrip_outlineScrolls.Checked; } }
+    public bool OutlineEffect { get { return toolStrip_outlineEffect.Checked; } }
+    public bool ViewCollision { get { return menuItem_viewClipCollision.Checked; } }
+    public bool ViewBreakable { get { return menuItem_viewClipBreakable.Checked; } }
+    public bool ViewValues { get { return menuItem_viewClipValues.Checked; } }
+    public bool OutlineScreens { get { return menuItem_outlineScreens.Checked; } }
+    public ushort Clipdata
+    {
+        get { return (ushort)Math.Max(0, comboBox_clipdata.SelectedIndex); }
+        set { comboBox_clipdata.SelectedIndex = value; }
+    }
+    public ushort Bg3Color = 0;
 
-    public void UpdateVibecodedFeatures() { /* STUB: show/hide the vibecoded menu items (called by CoreHooks on AppState.VibecodedFeaturesChanged) */ }
+    /// <summary>The "zm_digits" font (original: PrivateFontCollection; <c>main.pfc.Families[0]</c> becomes <c>main.pfc</c>).
+    /// TODO-PORT: Avalonia cannot load a font from a byte array at run time without an asset; falls back to a monospaced system font.</summary>
+    public Avalonia.Media.FontFamily pfc { get; set; } = new Avalonia.Media.FontFamily("Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace");
+    public sRamZm TestRoomSettingsZM { get; set; } = null;
+    public sRamMf TestRoomSettingsMF { get; set; } = null;
 
-    public void ReloadRoom(bool reset) { /* STUB */ }
+    #endregion
 
-    public void JumpToRoom(int a, int r) { /* STUB */ }
+    #region fields
 
-    public void LoadAddedRoom(int a) { /* STUB */ }
+    // rom and file info
+    public string filename { get; private set; }
+    private string[] areaNames;
+    private byte[] roomsPerArea;
 
-    public void PerformAction(RoomAction a) { /* STUB: original runs the action, pushes it on the undo stack and redraws */ }
+    // related to current room
+    private Room room;
+    public RuleValidator roomRuleValidator;
+    private bool skipEvents;
+    private int enemySet;
+    private RoomUndoRedo undoRedo;
+    private int zoom;
+    private bool contextMenuOpen
+    {
+        get => ctxtMenuOpen;
+        set
+        {
+            ctxtMenuOpen = value;
+            if (value == false) Sound.PlaySound("close.wav");
+        }
+    }
+    private bool ctxtMenuOpen = false;
 
-    public void HideTooltips(bool hide) { /* STUB */ }
+    // tile view cursor / selection (original: Drawables on the TileDisplay)
+    private bool tileCursorVisible;
+    private bool tileSelectionVisible;
+    private DRect tileCursorRect;
+    private DRect tileSelectionRect;
+    private Point TileCursorIndex;
 
-    public void PopulateEmulatorList() { /* STUB */ }
+    // Temporary Bookmarks
+    private List<BookmarkFolder> ZMGlobalBookmarks { get; set; }
+    private List<BookmarkFolder> MFGlobalBookmarks { get; set; }
 
-    public void PopulateThemeList(object sender, EventArgs e) { /* STUB */ }
+    #endregion
 
-    public void RoomRuleValidationSettingsChanged() { /* STUB */ }
+    /// <summary>Monospaced typeface for the clipdata list (original: "Input" if installed, else Consolas).
+    /// The size is applied by the caller (<c>FontSize</c>).</summary>
+    public Avalonia.Media.FontFamily MonoFont(float size)
+        => new Avalonia.Media.FontFamily("Input Mono, Input, Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace");
 
-    public void UpdateCompilationButton() { /* STUB */ }
+    /// <summary>Shows the menu entries of vibecoded features depending on <see cref="Program.VibecodedFeatures"/>.</summary>
+    public void UpdateVibecodedFeatures()
+    {
+        menuItem_samusEditor.IsVisible = Program.VibecodedFeatures;
+        menuItem_clearRom.IsVisible = Program.VibecodedFeatures;
+    }
 
-    public void UpdateRoomNumbers() { /* STUB */ }
-
-    public void UpdateUiAfterClear() { /* STUB */ }
-
-    public void UpdateEditor() { ReloadRoom(false); }   // mage.Editor
+    public static string LoadAssemblyResourceAsString(string resourceName) => mage.Properties.Resources.LoadAssemblyResourceAsString(resourceName);   // now in Core
 
     /// <summary>Calls <see cref="Editor.UpdateEditor"/> on every open window that implements it (original: Application.OpenForms).</summary>
     public static void UpdateEditors()
     {
-        foreach (Avalonia.Controls.Window f in WindowManager.OpenWindows.ToList())
+        foreach (Window f in WindowManager.OpenWindows.ToList())
+        {
             if (f is Editor editor) editor.UpdateEditor();
+        }
     }
 
     /// <summary>Brings the open window of exactly type <paramref name="t"/> to the front (or closes it when <paramref name="close"/>); true if there was one.</summary>
     public static bool FindOpenForm(Type t, bool close)
     {
-        foreach (Avalonia.Controls.Window w in WindowManager.OpenWindows.ToList())
+        foreach (Window frm in WindowManager.OpenWindows.ToList())
         {
-            if (w.GetType() != t) continue;
-            if (close) w.Close(); else w.Activate();
-            return true;
+            if (frm.GetType() == t)
+            {
+                if (close) { frm.Close(); }
+                else { frm.Activate(); }
+                return true;
+            }
         }
         return false;
     }
 
-    public static string LoadAssemblyResourceAsString(string resourceName) => mage.Properties.Resources.LoadAssemblyResourceAsString(resourceName);   // now in Core
+    /// <summary>Shows a non-modal window owned by the main window.</summary>
+    private void ShowForm(Window form)
+    {
+        if (form is MageDialog { IsDisposed: true }) return;
+        form.Show(this);
+    }
 
-    public Avalonia.Controls.MenuItem menuItem_defaultBG0 = CheckItem("BG0");   // original: ToolStripMenuItem (Checked -> IsChecked)
+    /// <summary>Shows a modal dialog and waits for it (WinForms <c>ShowDialog()</c>).</summary>
+    private mage.Platform.DialogResult ShowModal(MageDialog dialog)
+    {
+        if (dialog.IsDisposed) return mage.Platform.DialogResult.None;
+        return dialog.ShowDialogSync(this);
+    }
 
-    public Avalonia.Controls.MenuItem menuItem_defaultBG1 = CheckItem("BG1");
-
-    public Avalonia.Controls.MenuItem menuItem_defaultBG2 = CheckItem("BG2");
-
-    public Avalonia.Controls.MenuItem menuItem_defaultBG3 = CheckItem("BG3");
-
-    public Avalonia.Controls.MenuItem menuItem_defaultClipBreakable = CheckItem("Clip breakable");
-
-    public Avalonia.Controls.MenuItem menuItem_defaultClipCollision = CheckItem("Clip collision");
-
-    public Avalonia.Controls.MenuItem menuItem_defaultClipValues = CheckItem("Clip values");
-
-    public Avalonia.Controls.MenuItem menuItem_defaultDoors = CheckItem("Doors");
-
-    public Avalonia.Controls.MenuItem menuItem_defaultScreens = CheckItem("Screens");
-
-    public Avalonia.Controls.MenuItem menuItem_defaultScrolls = CheckItem("Scrolls");
-
-    public Avalonia.Controls.MenuItem menuItem_defaultSpriteOutlines = CheckItem("Sprite outlines");
-
-    public Avalonia.Controls.MenuItem menuItem_defaultSprites = CheckItem("Sprites");
-
-    public Avalonia.Controls.MenuItem menuItem_tooltips = CheckItem("Tooltips");
-
-    private static Avalonia.Controls.MenuItem CheckItem(string header) => new Avalonia.Controls.MenuItem { Header = header, ToggleType = Avalonia.Controls.MenuItemToggleType.CheckBox };
+    public void UpdateEditor()
+    {
+        ReloadRoom(false);
+    }
 }

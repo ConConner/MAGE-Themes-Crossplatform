@@ -317,10 +317,8 @@ public class IntegrationTests
         Assert.False(options.ViewSprites);
         Assert.IsAssignableFrom<Editor>(main);
 
-        var menu = main.FindControl<Menu>("menuStrip_main");
-        var debug = menu.Items.OfType<MenuItem>().Single(m => ((string)m.Header).Contains("Debug"));
-        var stubs = debug.Items.OfType<MenuItem>().Single(m => m.Name == "menuItem_stubs");
-        Assert.True(stubs.Items.Count >= 6);   // one sub menu per owning work package
+        var menu = main.FindControl<Menu>("menuStrip");   // WP-Main: the real menu bar replaced the stub's Debug menu
+        Assert.Equal(7, menu.Items.OfType<MenuItem>().Count());
 
         Assert.True(FormMain.FindOpenForm(typeof(FormMain), false));
         Assert.False(FormMain.FindOpenForm(typeof(FormHeader), false));
