@@ -1,0 +1,20 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- WP-Editors-Misc: WinForms-style "GroupBox" (Avalonia has none). Use <HeaderedContentControl Classes="group" Header="..."> -->
+  <Style Selector="HeaderedContentControl.group">
+    <Setter Property="Padding" Value="8,4,8,8" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border BorderBrush="{DynamicResource MageSecondaryOutlineBrush}" BorderThickness="1" CornerRadius="3" Padding="{TemplateBinding Padding}">
+          <DockPanel>
+            <ContentPresenter DockPanel.Dock="Top" Content="{TemplateBinding Header}" ContentTemplate="{TemplateBinding HeaderTemplate}"
+                              FontWeight="SemiBold" Margin="0,0,0,6" />
+            <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                              HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+          </DockPanel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+</Styles>

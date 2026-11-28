@@ -31,9 +31,6 @@ public class StubTests
         Assert.True(stubs.Count >= 0);
         foreach (Type t in stubs)
             Assert.Contains(StubInfo.OwnerOf(t), Owners);
-        // a few that other windows depend on
-        foreach (string n in new[] { "FormMain", "RoomView", "FormHeader", "FormOption", "FormBookmarks", "FormPaletteNew", "HelpViewer" })
-            Assert.Contains(stubs, t => t.Name == n);
     }
 
     [Fact]

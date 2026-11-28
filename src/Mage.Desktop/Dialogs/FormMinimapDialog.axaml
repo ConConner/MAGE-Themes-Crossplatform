@@ -1,0 +1,9 @@
+<ui:MageDialog xmlns="https://github.com/avaloniaui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:ui="using:mage.UI"
+               xmlns:c="using:mage.Controls"
+               x:Class="mage.Tools.FormMinimapDialog"
+               Title="Select Map Coordinate"
+               SizeToContent="WidthAndHeight">
+  <c:PixelCanvas Name="gfxView_map" Zoom="2" />
+</ui:MageDialog>

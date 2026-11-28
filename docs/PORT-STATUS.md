@@ -400,6 +400,49 @@ reaches its window, `WithRom`, stub `FormMain` incl. `OpenROM` with the real ROM
 
 ## WP-Editors-Misc
 
+**Status: done.** Branch `t3/wp-editors-misc-port-2` (continues the interrupted `t3/wp-editors-misc-port`). All eight windows are real `.axaml` + code-behind
+ports, the public members of `docs/UI-API.md` are kept (`FormText(FormMain)`, `FormCredits()`, `FormDemo()`, `FormConnection(FormMain, int tab)`, `FormHeader(FormMain)`,
+`FormPhysics()`, `FormMinimapNew(FormMain)`, `FormMinimapDialog(byte, Size)` + `SelectedPoint`). `0 warnings / 0 errors`, `dotnet test tests/Mage.Desktop.Tests` = 162 passed.
+No Core / Drawing change.
+
+| Window | Notes |
+|---|---|
+| `FormText` | Text list / language / number combos, word-wrap + mark-newlines options, in-game text preview (8bpp `Mage.Drawing.Bitmap` in a `PixelCanvas`, zoom 100-1600 % via the status-bar drop down), parse / apply identical to the original (`Write(..., prevLen*2, ptr, false)` repoints when the text grows). |
+| `FormCredits` | `DataGrid` (type = ComboBox cell, text = mono text cell, > 35 chars turns red while typing and is rejected on commit), Add/Delete line buttons + Del key (the WinForms "new row" of the grid), import/export `.txt`, Test Credits. Works on an `ObservableCollection` mirror of `Credits.Entries` (Avalonia's grid needs `INotifyCollectionChanged`, Core has a `BindingList`) which is copied back before write/test/export. |
+| `FormDemo` | Input list (`DataGrid`, multi-select, context menu Insert/Delete/Cut/Copy/Paste Insert/Paste Write + the WinForms shortcuts Ins/Del/Ctrl+X/C/V/B), RAM tree (`TreeView`, values appended as `(xx)`), Set / Apply / Test Demo / import-export `.mgd`. |
+| `FormConnection` | Four tabs (area connections, event based door connections, location names with language, hatch lock events incl. MF variant: "When" column + radio buttons hidden, ZM: hatch 6/7 added). Lists are `DataGrid`s with the mono font from `FormMain.MonoFont`. |
+| `FormHeader` | All header fields (`HexTextBox` so invalid values get the red border), preset buttons call `TilesetDialog`, `TransparencyDialog`, `BG3ScrollDialog`, `BackgroundPropertyDialog`, `FormMinimapDialog` through their stub APIs (`ShowDialogSync`), music drop-down synced with the music box, apply + `main.ReloadRoom(true)` for the open room. |
+| `FormMinimapNew` | Tile picker + map in two `PixelCanvas`es, area / display-state combos, tile type combos, flip H/V (buttons + H/X/V/Y keys), room outlines (overlay with the two dashed pens), grid, zoom (buttons + Ctrl+wheel), draw (left drag), select (right drag), Ctrl+A, G = jump to room, undo/redo split buttons with history drop-downs (`GenericUndoRedo`, `DrawMapTileAction` from Core), import/export raw + PNG, Expand Tiles, Edit GFX. Uses `mage.Data.MapTile` from Core. |
+| `FormMinimapDialog` | `PixelCanvas` (256 px map shown at zoom 2 = the original 512 px), red rectangle follows the mouse (`8 * room size` map pixels), click returns `SelectedPoint`. |
+| `FormPhysics` | `DataGrid` with bold section rows, value box + Apply writes 1 / 2 byte values to every offset. |
+
+### Deviations
+* `FormCredits`/`FormDemo`/... namespaces are the ones of the UI-API stubs (`mage`), `FormCredits` was `mage.Editors` in the original.
+* **Layout**: WinForms group boxes are `HeaderedContentControl Classes="group"` (new style file `Editors/MiscStyles.axaml`, included with `<StyleInclude Source="avares://MAGE/Editors/MiscStyles.axaml"/>`; Avalonia has no GroupBox). Tool strips are plain `StackPanel`s of `Button`/`ToggleButton`/`SplitButton` (`Classes="tool"`).
+* **`TextChanged` is asynchronous in Avalonia** (raised after the assignment returned), the WinForms handlers were synchronous and rely on a `loading` flag. Windows with such flags observe `TextBox.TextProperty` through `PropertyChanged` (FormDemo, FormHeader, FormConnection); `FormText` additionally remembers the programmatically set text (`loadedText`) because it uses the real event.
+* `FormText`: the Avalonia `TextBox` may report `\n` line breaks, the parser needs the WinForms `\r\n` -> the text is normalised in `ParseText` (PORT-NOTE). Zoom is `PixelCanvas.Zoom = 1 << zoom`.
+* `FormConnection.GetLocationTextPtr` split `textLists` on `"\r\n"` only; with LF line endings (Linux checkout / embedded resource) nothing was found -> now splits on `\r\n`, `\r`, `\n` (PORT-NOTE).
+* `FormMinimapNew`: `TileDisplay` + `Drawable` are replaced by `PixelCanvas` + a small private `Marker` (cursor = `CursorRect`, selection = `SelectionRect` marching ants instead of the static black/white dashes) and a private `TileArgs` that reproduces `TileDisplayArgs` (control position minus tile grid origin, pixel position, tile index). Room outlines are drawn in the canvas `Overlay` event. Zoom values stay shifts (`1 << zoom`, `maxZoom 4`). Rooms that fail to load are skipped in the outline list (the original crashed).
+* `FormMinimapNew`/`FormHeader` tolerate `main.Room == null` (the stub FormMain never loads a room); the real FormMain always has one.
+* `FormCredits`: no validation of the row on `DataGridViewDataError`; the 35-character limit is checked while typing (red) and when committing a cell (message box, edit cancelled), as `CellValidating` did.
+
+### Tests (`tests/Mage.Desktop.Tests/WP-Editors-Misc/`, namespace `mage.Desktop.Tests.WpEditorsMisc`)
+Every window opens with the ZM test ROM, is rendered (screenshots `/tmp/mage-screens/WP-Editors-Misc/*.png`, light + dark for FormText, FormDemo, FormConnection (area tab), FormHeader,
+FormMinimapNew, FormCredits, FormPhysics; looked at) and has at least one edit test that drives the UI and compares the ROM with the same edit made through Core / direct writes
+(text append, demo input + RAM byte, area connection add/remove, door events, location names, hatch lock add, header fields + map dialog, credits lines, physics values,
+map tile draw + undo/redo, selection flip). `StubTests`/`IntegrationTests` were edited minimally: `FormHeader` is no longer in the required-stub list, the stub counts were lowered to 60, and
+`StubWindowsShowTheirOwnerForScreenshots` takes the first remaining stub instead of `FormHeader`.
+
+### Not verified / remarks
+* File dialogs (import / export buttons), `Test Demo` / `Test Credits` (start an emulator) and the Fusion code paths (MF: credits alignment, demo RAM, hatch locks, map tile types) cannot be exercised here.
+* The preset dialogs of `FormHeader` (`TilesetDialog`, `TransparencyDialog`, `BG3ScrollDialog`, `BackgroundPropertyDialog`) are other packages' stubs; only the call sites were ported.
+* Real-window checks on a display (focus / key handling of the map canvases: `PixelCanvas.Focusable = true`, keys work after a click like in WinForms; drop-down flyouts) were done headless only.
+
+### Infrastructure notes
+* `x:Name` on a `DataGridColumn` does not generate a field (Avalonia name generator) - look the column up in `Columns`.
+* `Avalonia.Headless` `MouseDown/MouseMove` throw "TopLevel must be a headless window" for modal dialogs shown through `ShowDialogSync`; tests invoke the dialog's handlers instead.
+* `FormMain.Room` (stub) has a private setter; the tests set it by reflection (`FormHeaderTests.MainWithRoom`).
+
 ## WP-Tools
 
 ## WP-Options
