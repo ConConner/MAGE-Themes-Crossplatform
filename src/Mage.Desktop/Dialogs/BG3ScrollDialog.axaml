@@ -1,0 +1,46 @@
+<ui:MageDialog xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:mage.UI"
+        x:Class="mage.Dialogs.BG3ScrollDialog"
+        Title="BG3 Scroll"
+        Width="400" SizeToContent="Height" CanResize="False">
+  <Grid Margin="12" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="5">
+    <Grid ColumnDefinitions="*,*" Margin="8,0">
+      <TextBlock Name="lbl_x" Text="Scroll X" />
+      <TextBlock Grid.Column="1" Name="lbl_y" Text="Scroll Y" HorizontalAlignment="Right" />
+    </Grid>
+    <Button Grid.Row="1" Name="btn_0" Tag="0" Click="buttonClicked" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="8,3">
+      <Grid ColumnDefinitions="*,*"><TextBlock Text="None" /><TextBlock Grid.Column="1" Text="None" HorizontalAlignment="Right" /></Grid>
+    </Button>
+    <Button Grid.Row="2" Name="btn_1" Tag="1" Click="buttonClicked" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="8,3">
+      <Grid ColumnDefinitions="*,*"><TextBlock Text="Relative to screen / 2" /><TextBlock Grid.Column="1" Text="None" HorizontalAlignment="Right" /></Grid>
+    </Button>
+    <Button Grid.Row="3" Name="btn_2" Tag="2" Click="buttonClicked" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="8,3">
+      <Grid ColumnDefinitions="*,*"><TextBlock Text="None" /><TextBlock Grid.Column="1" Text="Relative to screen / 2" HorizontalAlignment="Right" /></Grid>
+    </Button>
+    <Button Grid.Row="4" Name="btn_3" Tag="3" Click="buttonClicked" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="8,3">
+      <Grid ColumnDefinitions="*,*"><TextBlock Text="Relative to screen / 2" /><TextBlock Grid.Column="1" Text="Relative to screen / 2" HorizontalAlignment="Right" /></Grid>
+    </Button>
+    <Button Grid.Row="5" Name="btn_4" Tag="4" Click="buttonClicked" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="8,3">
+      <Grid ColumnDefinitions="*,*"><TextBlock Text="Relative to screen" /><TextBlock Grid.Column="1" Text="Relative to screen / 2" HorizontalAlignment="Right" /></Grid>
+    </Button>
+    <Button Grid.Row="6" Name="btn_5" Tag="5" Click="buttonClicked" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="8,3">
+      <Grid ColumnDefinitions="*,*"><TextBlock Text="Relative to screen / 2" /><TextBlock Grid.Column="1" Text="Relative to screen" HorizontalAlignment="Right" /></Grid>
+    </Button>
+    <Button Grid.Row="7" Name="btn_6" Tag="6" Click="buttonClicked" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="8,3">
+      <Grid ColumnDefinitions="*,*"><TextBlock Text="Relative to screen" /><TextBlock Grid.Column="1" Text="Relative to screen" HorizontalAlignment="Right" /></Grid>
+    </Button>
+    <Button Grid.Row="8" Name="btn_7" Tag="7" Click="buttonClicked" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="8,3">
+      <Grid ColumnDefinitions="*,*"><TextBlock Text="Relative to screen - 8px / frame" /><TextBlock Grid.Column="1" Text="None" HorizontalAlignment="Right" /></Grid>
+    </Button>
+    <Button Grid.Row="9" Name="btn_8" Tag="8" Click="buttonClicked" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="8,3">
+      <Grid ColumnDefinitions="*,*"><TextBlock Text="Relative to screen - 8px / frame" /><TextBlock Grid.Column="1" Text="None" HorizontalAlignment="Right" /></Grid>
+    </Button>
+    <Button Grid.Row="10" Name="btn_9" Tag="9" Click="buttonClicked" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="8,3">
+      <Grid ColumnDefinitions="*,*"><TextBlock Text="Relative to screen / 4" /><TextBlock Grid.Column="1" Text="None" HorizontalAlignment="Right" /></Grid>
+    </Button>
+    <Button Grid.Row="11" Name="btn_10" Tag="10" Click="buttonClicked" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="8,3">
+      <Grid ColumnDefinitions="*,*"><TextBlock Text="Relative to screen - 8px / frame" /><TextBlock Grid.Column="1" Text="Relative to screen" HorizontalAlignment="Right" /></Grid>
+    </Button>
+  </Grid>
+</ui:MageDialog>

@@ -1,31 +1,428 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:mage"
+        xmlns:wr="using:mage.Warnings"
+        xmlns:ctl="using:mage.Controls"
+        xmlns:ui="using:mage.UI"
         x:Class="mage.FormMain"
-        Title="MAGE"
-        Width="900" Height="600"
-        Icon="avares://MAGE/Assets/mage.ico">
-  <!-- STUB (WP-Integration): replaced by WP-Main. A real window with a small menu so the application starts; see FormMain.cs for the
-       members the other windows use. -->
+        Title="MAGE Themes"
+        Width="1100" Height="700" MinWidth="840" MinHeight="536"
+        Icon="avares://MAGE/Assets/mage.ico"
+        DragDrop.AllowDrop="True">
+  <Window.Styles>
+    <Style Selector=":is(Button).tool">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="Padding" Value="4" />
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="CornerRadius" Value="3" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector=":is(Button).tool:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource MageSelectionBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.tool:checked /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource MageSelectionBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource MageAccentBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource MageForegroundBrush}" />
+    </Style>
+    <Style Selector="SplitButton.tool /template/ Button, SplitButton.tool /template/ ToggleButton">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector=":is(Button).tool:disabled Image">
+      <Setter Property="Opacity" Value="0.35" />
+    </Style>
+    <Style Selector="MenuItem:disabled Image">
+      <Setter Property="Opacity" Value="0.4" />
+    </Style>
+    <Style Selector="Separator.vsep">
+      <Setter Property="Width" Value="1" />
+      <Setter Property="Height" Value="18" />
+      <Setter Property="Margin" Value="4,0" />
+      <Setter Property="Background" Value="{DynamicResource MageSecondaryOutlineBrush}" />
+    </Style>
+    <Style Selector="CheckBox.compact">
+      <Setter Property="MinHeight" Value="22" />
+      <Setter Property="Padding" Value="4,0,0,0" />
+    </Style>
+  </Window.Styles>
+
   <DockPanel>
-    <Menu DockPanel.Dock="Top" Name="menuStrip_main">
-      <MenuItem Header="_File">
-        <MenuItem Header="_Open ROM..." Name="menuItem_open" InputGesture="Ctrl+O" Click="menuItem_open_Click" />
+    <!-- ================================= menu ================================= -->
+    <Menu DockPanel.Dock="Top" Name="menuStrip">
+      <MenuItem Header="File" Name="menuStrip_file">
+        <local:IconMenuItem Header="Open ROM..." Name="menuItem_openROM" IconName="toolbar_open" Click="menuItem_openROM_Click" />
+        <local:IconMenuItem Header="Save ROM" Name="menuItem_saveROM" IconName="toolbar_save" IsEnabled="False" Click="menuItem_saveROM_Click" />
+        <local:IconMenuItem Header="Save ROM as..." Name="menuItem_saveROMas" IconName="disk_multiple" IsEnabled="False" Click="menuItem_saveROMAs_Click" />
+        <local:IconMenuItem Header="Compile ROM..." Name="btn_saveCompiled" IconName="script_code_red" IsVisible="False" Click="btn_saveCompiled_Click" />
         <Separator />
-        <MenuItem Header="E_xit" Name="menuItem_exit" Click="menuItem_exit_Click" />
+        <local:IconMenuItem Header="Create Backup..." Name="menuItem_createBackup" IconName="drive_disk" IsEnabled="False" Click="menuItem_createBackup_Click" />
+        <Separator />
+        <MenuItem Header="Recent Files" Name="menuItem_recentFiles">
+          <MenuItem Header="Clear" Name="menuItem_clearRecentFiles" Click="menuItem_clearRecentFiles_Click" />
+          <Separator />
+        </MenuItem>
       </MenuItem>
-      <MenuItem Header="_Debug">
-        <MenuItem Header="_Control gallery" Name="menuItem_controlGallery" Click="menuItem_controlGallery_Click" />
-        <MenuItem Header="Message box test" Name="menuItem_messageBox" Click="menuItem_messageBox_Click" />
-        <MenuItem Header="_Stub windows" Name="menuItem_stubs" />
+
+      <MenuItem Header="Edit" Name="menuStrip_edit" IsEnabled="False">
+        <local:CheckMenuItem Header="BG Editing Mode" Name="menuItem_editBGs" IconName="shortcut_speed" Click="menuItem_editMode_Click" />
+        <local:CheckMenuItem Header="Object Editing Mode" Name="menuItem_editObjects" IconName="toolbar_edit_objects" Click="menuItem_editMode_Click" />
+        <local:CheckMenuItem Header="Fill Editing Mode" Name="menuItem_fill" IconName="fill_bucket" Click="toolStrip_fill_Click" />
+        <Separator />
+        <local:CheckMenuItem Header="Use Selected Clipdata" Name="menuItem_forceClipdata" Click="menuItem_forceClipdata_Click" />
+        <Separator />
+        <local:IconMenuItem Header="Undo" Name="menuItem_undo" IconName="toolbar_undo" IsEnabled="False" Click="menuItem_undo_Click" />
+        <local:IconMenuItem Header="Redo" Name="menuItem_redo" IconName="toolbar_redo" IsEnabled="False" Click="menuItem_redo_Click" />
+        <Separator />
+        <local:CheckMenuItem Header="BG 0" Name="menuItem_editBG0" Click="menuItem_editBG0_Click" />
+        <local:CheckMenuItem Header="BG 1" Name="menuItem_editBG1" Click="menuItem_editBG1_Click" />
+        <local:CheckMenuItem Header="BG 2" Name="menuItem_editBG2" Click="menuItem_editBG2_Click" />
+        <local:CheckMenuItem Header="Clipdata" Name="menuItem_editCLP" Click="menuItem_editCLP_Click" />
       </MenuItem>
-      <MenuItem Header="_Help">
-        <MenuItem Header="_About" Name="menuItem_about" Click="menuItem_about_Click" />
+
+      <MenuItem Header="View" Name="menuStrip_view" IsEnabled="False">
+        <local:CheckMenuItem Header="BG 0" Name="menuItem_viewBG0" Click="menuItem_viewBG0_Click" />
+        <local:CheckMenuItem Header="BG 1" Name="menuItem_viewBG1" Click="menuItem_viewBG1_Click" />
+        <local:CheckMenuItem Header="BG 2" Name="menuItem_viewBG2" Click="menuItem_viewBG2_Click" />
+        <local:CheckMenuItem Header="BG 3" Name="menuItem_viewBG3" Click="menuItem_viewBG3_Click" />
+        <MenuItem Header="Clipdata" Name="menuItem_viewCLP">
+          <local:CheckMenuItem Header="Collision" Name="menuItem_viewClipCollision" Click="menuItem_viewClipCollision_Click" />
+          <local:CheckMenuItem Header="Breakable" Name="menuItem_viewClipBreakable" Click="menuItem_viewClipBreakable_Click" />
+          <local:CheckMenuItem Header="Values" Name="menuItem_viewClipValues" Click="menuItem_viewClipValues_Click" />
+        </MenuItem>
+        <Separator />
+        <local:CheckMenuItem Header="Sprites" Name="menuItem_viewSprites" Click="menuItem_viewSprites_Click" />
+        <local:CheckMenuItem Header="Sprite Outlines" Name="menuItem_outlineSprites" Click="menuItem_outlineSprites_Click" />
+        <local:CheckMenuItem Header="Doors" Name="menuItem_outlineDoors" Click="menuItem_outlineDoors_Click" />
+        <local:CheckMenuItem Header="Scrolls" Name="menuItem_outlineScrolls" Click="menuItem_outlineScrolls_Click" />
+        <local:CheckMenuItem Header="Effect" Name="menuItem_outlineEffect" Click="menuItem_outlineEffect_Click" />
+        <Separator />
+        <local:CheckMenuItem Header="Screen Outlines" Name="menuItem_outlineScreens" Click="menuItem_outlineScreens_Click" />
+        <local:CheckMenuItem Header="Animated Palette" Name="menuItem_viewAnimPal" Click="menuItem_viewAnimPal_Click" />
+        <local:CheckMenuItem Header="Mother Ship Hatches" Name="menuItem_motherShipHatches" Click="menuItem_motherShipHatches_Click" />
+        <Separator />
+        <MenuItem Header="Clipboard" Name="menuItem_clipboard" Click="menuItem_clipboard_Click" />
+        <local:IconMenuItem Header="Zoom" Name="menuItem_zoom" IconName="toolbar_zoom">
+          <local:CheckMenuItem Header="100%" Name="menuItem_zoom100" Click="menuItem_zoom100_Click" />
+          <local:CheckMenuItem Header="200%" Name="menuItem_zoom200" Click="menuItem_zoom200_Click" />
+          <local:CheckMenuItem Header="400%" Name="menuItem_zoom400" Click="menuItem_zoom400_Click" />
+          <local:CheckMenuItem Header="800%" Name="menuItem_zoom800" Click="menuItem_zoom800_Click" />
+          <Separator />
+          <MenuItem Header="Zoom In" Name="menuItem_zoomIn" Click="menuItem_zoomIn_Click" />
+          <MenuItem Header="Zoom Out" Name="menuItem_zoomOut" Click="menuItem_zoomOut_Click" />
+        </local:IconMenuItem>
+      </MenuItem>
+
+      <MenuItem Header="Editors" Name="menuStrip_editors" IsEnabled="False">
+        <local:IconMenuItem Header="Header Editor" Name="menuItem_headerEditor" IconName="toolbar_header" Click="menuItem_headerEditor_Click" />
+        <local:IconMenuItem Header="Tileset Editor" Name="menuItem_tilesetEditor" IconName="shortcut_screw" Click="menuItem_tilesetEditor_Click" />
+        <Separator />
+        <local:IconMenuItem Header="Graphics Editor" Name="menuItem_graphicsEditor" IconName="toolbar_graphics" Click="menuItem_graphicsEditor_Click" />
+        <local:IconMenuItem Header="Palette Editor" Name="menuItem_paletteEditor" IconName="toolbar_palette" Click="menuItem_paletteEditor_Click" />
+        <local:IconMenuItem Header="Tile Table Editor" Name="menuItem_tileTableEditor" IconName="toolbar_tile_table" Click="menuItem_tileTableEditor_Click" />
+        <local:IconMenuItem Header="Animation Editor" Name="menuItem_animationEditor" IconName="toolbar_animation" Click="menuItem_animationEditor_Click" />
+        <local:IconMenuItem Header="OAM Editor" Name="menuItem_oamViewer" IconName="toolbar_oam" Click="menuItem_oamViewer_Click" />
+        <local:IconMenuItem Header="Samus Editor" Name="menuItem_samusEditor" IsVisible="False" Click="menuItem_samusEditor_Click" />
+        <Separator />
+        <local:IconMenuItem Header="Sprite Editor" Name="menuItem_spriteEditor" IconName="toolbar_sprite" Click="menuItem_spriteEditor_Click" />
+        <local:IconMenuItem Header="Spriteset Editor" Name="menuItem_spritesetEditor" IconName="toolbar_spriteset" Click="menuItem_spritesetEditor_Click" />
+        <local:IconMenuItem Header="Map Editor" Name="menuItem_minimapEditor" IconName="toolbar_minimap" Click="menuItem_minimapEditor_Click" />
+        <local:IconMenuItem Header="Connection Editor" Name="menuItem_connectionEditor" IconName="toolbar_connection" Click="menuItem_connectionEditor_Click" />
+        <Separator />
+        <local:IconMenuItem Header="Text Editor" Name="menuItem_textEditor" IconName="toolbar_text" Click="menuItem_textEditor_Click" />
+        <local:IconMenuItem Header="Demo Editor" Name="menuItem_demoEditor" IconName="toolbar_demo" Click="menuItem_demoEditor_Click" />
+        <local:IconMenuItem Header="Physics Editor" Name="menuItem_physicsEditor" IconName="toolbar_physics" Click="menuItem_physicsEditor_Click" />
+        <local:IconMenuItem Header="Weapon Editor" Name="menuItem_weaponEditor" IconName="toolbar_weapon" Click="menuItem_weaponEditor_Click" />
+        <local:IconMenuItem Header="Credits Editor" Name="menuItem_creditsEditor" IconName="toolbar_credits" Click="menuItem_creditsEditor_Click" />
+      </MenuItem>
+
+      <MenuItem Header="Tools" Name="menuStrip_tools" IsEnabled="False">
+        <local:IconMenuItem Header="Room Options..." Name="menuItem_roomOptions" IconName="toolbar_options" Click="menuItem_roomOptions_Click" />
+        <local:IconMenuItem Header="Test Room..." Name="menuItem_testRoom" IconName="toolbar_test" Click="menuItem_testRoom_Click" />
+        <local:IconMenuItem Header="Clipdata Shortcuts" Name="menuItem_clipShortcuts" IconName="shortcut_shot" Click="menuItem_clipShortcuts_Click" />
+        <Separator />
+        <local:IconMenuItem Header="Bookmarks" Name="menuItem_bookmarks" IconName="book_open" IsEnabled="False" Click="menuItem_bookmarks_Click" />
+        <Separator />
+        <MenuItem Header="Import" Name="menuItem_import">
+          <MenuItem Header="Tileset..." Name="menuItem_importTileset" Click="menuItem_importTileset_Click" />
+          <MenuItem Header="RLE Background..." Name="menuItem_importRLE" Click="menuItem_importRLE_Click" />
+          <MenuItem Header="LZ77 Background..." Name="menuItem_importLZ77" Click="menuItem_importLZ77_Click" />
+          <MenuItem Header="Room..." Name="menuItem_importRoom" Click="menuItem_importRoom_Click" />
+          <Separator />
+          <MenuItem Header="Tileset from Image..." Name="menuItem_importTilesetImage" Click="menuItem_importTilesetImage_Click" />
+          <MenuItem Header="LZ77 BG from Image..." Name="menuItem_importLZ77BGimage" Click="menuItem_importLZ77BGimage_Click" />
+          <MenuItem Header="Ending from Image" Name="menuItem_importEnding" Click="menuItem_importEnding_Click" />
+        </MenuItem>
+        <MenuItem Header="Export" Name="menuItem_export">
+          <MenuItem Header="Tileset..." Name="menuItem_exportTileset" Click="menuItem_exportTileset_Click" />
+          <MenuItem Header="Background..." Name="menuItem_exportBG" Click="menuItem_exportBG_Click" />
+          <MenuItem Header="Room..." Name="menuItem_exportRoom" Click="menuItem_exportRoom_Click" />
+          <Separator />
+          <MenuItem Header="Tileset Image..." Name="menuItem_exportTilesetImage" Click="menuItem_exportTilesetImage_Click" />
+          <MenuItem Header="BG0 Image..." Name="menuItem_exportBG0image" Click="menuItem_exportBG0image_Click" />
+          <MenuItem Header="BG3 Image..." Name="menuItem_exportBG3image" Click="menuItem_exportBG3image_Click" />
+          <MenuItem Header="Room Image" Name="menuItem_exportRoomImage">
+            <MenuItem Header="Regular..." Name="regularToolStripMenuItem" Click="menuItem_exportRoomImage_Click" />
+            <MenuItem Header="Cropped..." Name="croppedToolStripMenuItem" Click="menuItem_exportCroppedRoomImage_Click" />
+            <MenuItem Header="Pixel..." Name="pixelToolStripMenuItem" Click="menuItem_exportPixelRoomImage_Click" />
+          </MenuItem>
+        </MenuItem>
+        <MenuItem Header="Bulk" Name="bulkToolStripMenuItem">
+          <MenuItem Header="Export Rooms..." Name="button_exportAllRooms" Click="menuItem_bulkExportScreens_Click" />
+          <MenuItem Header="Export Area Image" Name="button_areaImage">
+            <MenuItem Header="Regular..." Name="button_exportAreaRegular" Click="menuItem_areaImage_Click" />
+            <MenuItem Header="Pixel..." Name="button_exportAreaPixel" Click="button_exportAreaPixel_Click" />
+          </MenuItem>
+          <Separator Name="toolStripSeparator29" IsVisible="False" />
+          <MenuItem Header="Import Rooms..." Name="button_importAllRooms" IsVisible="False" />
+        </MenuItem>
+        <MenuItem Header="Compression" Name="menuItem_compression">
+          <MenuItem Header="LZ77 Compress File..." Name="menuItem_LZ77comp" Click="menuItem_LZ77comp_Click" />
+          <MenuItem Header="LZ77 Decompress File..." Name="menuItem_LZ77decomp" Click="menuItem_LZ77decomp_Click" />
+        </MenuItem>
+        <Separator />
+        <local:IconMenuItem Header="Map Tile Builder" Name="menuItem_tileBuilder" IconName="toolbar_tile_builder" Click="menuItem_tileBuilder_Click" />
+        <local:IconMenuItem Header="Add" Name="menuItem_add" IconName="toolbar_add">
+          <MenuItem Header="Background" Name="menuItem_addBG" Click="menuItem_addItem_Click" />
+          <MenuItem Header="Room Sprites" Name="menuItem_addEnemyset" Click="menuItem_addItem_Click" />
+          <MenuItem Header="Room" Name="menuItem_addRoom" Click="menuItem_addItem_Click" />
+          <MenuItem Header="Tileset" Name="menuItem_addTileset" Click="menuItem_addItem_Click" />
+          <MenuItem Header="Spriteset" Name="menuItem_addSpriteset" Click="menuItem_addItem_Click" />
+          <MenuItem Header="Animation" Name="menuItem_addAnim" Click="menuItem_addItem_Click" />
+        </local:IconMenuItem>
+        <local:IconMenuItem Header="Tweaks" Name="tweaksToolStripMenuItem" IconName="toolbox" Click="tweaksToolStripMenuItem_Click" />
+        <local:IconMenuItem Header="Patches" Name="menuItem_patches" IconName="toolbar_patches" Click="menuItem_patches_Click" />
+        <local:IconMenuItem Header="Clear ROM..." Name="menuItem_clearRom" IconName="cross" IsVisible="False" Click="menuItem_clearRom_Click" />
+        <Separator Name="seperator_flip" IsVisible="False" />
+        <MenuItem Header="Flip Room H" Name="menuItem_flip_h" IsVisible="False" Click="flipRoomToolStripMenuItem_Click" />
+        <MenuItem Header="Flip Room V" Name="menuItem_flip_v" IsVisible="False" Click="flipRoomVToolStripMenuItem_Click" />
+      </MenuItem>
+
+      <MenuItem Header="Options" Name="menuStrip_options">
+        <local:IconMenuItem Header="Preferences..." Name="menuItem_options" IconName="cog" Click="programSettingsToolStripMenuItem_Click" />
+        <local:IconMenuItem Header="Project Settings..." Name="menuItem_projectSettings" IconName="script_gear" IsEnabled="False" Click="menuItem_projectSettings_Click" />
+        <Separator />
+        <MenuItem Header="Default View" Name="menuItem_defaultView" IsEnabled="False">
+          <MenuItem Header="BG 0" Name="menuItem_defaultBG0" x:FieldModifier="public" ToggleType="CheckBox" IsChecked="True" />
+          <MenuItem Header="BG 1" Name="menuItem_defaultBG1" x:FieldModifier="public" ToggleType="CheckBox" IsChecked="True" />
+          <MenuItem Header="BG 2" Name="menuItem_defaultBG2" x:FieldModifier="public" ToggleType="CheckBox" IsChecked="True" />
+          <MenuItem Header="BG 3" Name="menuItem_defaultBG3" x:FieldModifier="public" ToggleType="CheckBox" IsChecked="True" />
+          <MenuItem Header="Clipdata" Name="menuItem_defaultClipdata">
+            <MenuItem Header="Collision" Name="menuItem_defaultClipCollision" x:FieldModifier="public" ToggleType="CheckBox" />
+            <MenuItem Header="Breakable" Name="menuItem_defaultClipBreakable" x:FieldModifier="public" ToggleType="CheckBox" Click="menuItem_defaultClipBreakable_Click" />
+            <MenuItem Header="Values" Name="menuItem_defaultClipValues" x:FieldModifier="public" ToggleType="CheckBox" Click="menuItem_defaultClipValues_Click" />
+          </MenuItem>
+          <Separator />
+          <MenuItem Header="Sprites" Name="menuItem_defaultSprites" x:FieldModifier="public" ToggleType="CheckBox" IsChecked="True" />
+          <MenuItem Header="Sprite Outlines" Name="menuItem_defaultSpriteOutlines" x:FieldModifier="public" ToggleType="CheckBox" IsChecked="True" />
+          <MenuItem Header="Doors" Name="menuItem_defaultDoors" x:FieldModifier="public" ToggleType="CheckBox" IsChecked="True" />
+          <MenuItem Header="Scrolls" Name="menuItem_defaultScrolls" x:FieldModifier="public" ToggleType="CheckBox" />
+          <MenuItem Header="Screen Outlines" Name="menuItem_defaultScreens" x:FieldModifier="public" ToggleType="CheckBox" />
+        </MenuItem>
+        <MenuItem Header="Disable Tooltips" Name="menuItem_tooltips" x:FieldModifier="public" ToggleType="CheckBox" IsEnabled="False" Click="menuItem_tooltips_Click" />
+        <Separator />
+      </MenuItem>
+
+      <MenuItem Header="Help" Name="menuStrip_help">
+        <MenuItem Header="View Help" Name="menuItem_viewHelp" Click="menuItem_viewHelp_Click" />
+        <MenuItem Header="About MAGE" Name="menuItem_about" Click="menuItem_about_Click" />
+        <Separator />
+        <MenuItem Header="Check for Updates..." Name="checkForUpdatesToolStripMenuItem" Click="checkForUpdatesToolStripMenuItem_Click" />
       </MenuItem>
     </Menu>
-    <Border DockPanel.Dock="Bottom" Padding="8,3" Background="{DynamicResource MagePanelBackgroundBrush}">
-      <TextBlock Name="label_status" Text="Ready" />
+
+    <!-- ================================= status bar ================================= -->
+    <Border DockPanel.Dock="Bottom" Background="{DynamicResource MagePanelBackgroundBrush}" BorderBrush="{DynamicResource MageSecondaryOutlineBrush}" BorderThickness="0,1,0,0" Padding="6,2">
+      <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto" Name="statusStrip">
+        <TextBlock Grid.Column="0" Name="statusLabel_coor" Text="(0, 0)" Width="72" IsEnabled="False" ToolTip.Tip="Coordinates" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="1" Name="statusLabel_sel" Text="0 x 0" Width="72" IsEnabled="False" ToolTip.Tip="Selection size" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="2" Name="statusLabel_clip" ToolTip.Tip="Clipdata" Margin="6,0" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="3" Name="lbl_spring" IsEnabled="False" />
+        <DropDownButton Grid.Column="4" Name="statusStrip_emulator" Padding="6,1" Margin="0,0,6,0" Background="Transparent" BorderThickness="0" IsVisible="False" ToolTip.Tip="Selected emulator">
+          <DropDownButton.Flyout>
+            <MenuFlyout Placement="TopEdgeAlignedRight" />
+          </DropDownButton.Flyout>
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <TextBlock Name="statusStrip_emulatorText" Text="No Emulator" VerticalAlignment="Center" />
+            <Image Source="{ui:Icon GBA-Icon}" Width="16" Height="16" />
+          </StackPanel>
+        </DropDownButton>
+        <DropDownButton Grid.Column="5" Name="statusStrip_theme" Padding="6,1" Background="Transparent" BorderThickness="0" ToolTip.Tip="Project theme">
+          <DropDownButton.Flyout>
+            <MenuFlyout Placement="TopEdgeAlignedRight" />
+          </DropDownButton.Flyout>
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <TextBlock Name="statusStrip_themeText" Text="CurrentThemeName" VerticalAlignment="Center" />
+            <Image Source="{ui:Icon toolbar_palette}" Width="16" Height="16" />
+          </StackPanel>
+        </DropDownButton>
+      </Grid>
     </Border>
-    <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="22" Opacity="0.6"
-               Text="MAGE - main window stub (WP-Main)" />
+
+    <!-- ================================= main toolbar ================================= -->
+    <Border DockPanel.Dock="Top" Background="{DynamicResource MagePanelBackgroundBrush}" BorderBrush="{DynamicResource MageSecondaryOutlineBrush}" BorderThickness="0,0,0,1" Padding="4,2">
+      <StackPanel Orientation="Horizontal" Spacing="1" Name="toolStrip">
+        <local:ToolButton Name="toolStrip_open" IconName="toolbar_open" ToolTipText="Open ROM" Click="menuItem_openROM_Click" />
+        <local:ToolButton Name="toolStrip_save" IconName="toolbar_save" ToolTipText="Save ROM" IsEnabled="False" Click="menuItem_saveROM_Click" />
+        <Separator Classes="vsep" />
+        <local:ToolButton Name="toolStrip_header" IconName="toolbar_header" ToolTipText="Header Editor" IsEnabled="False" Click="menuItem_headerEditor_Click" />
+        <local:ToolButton Name="toolStrip_tileset" IconName="shortcut_screw" ToolTipText="Tileset Editor" IsEnabled="False" Click="menuItem_tilesetEditor_Click" />
+        <local:ToolButton Name="toolStrip_graphics" IconName="toolbar_graphics" ToolTipText="Graphics Editor" IsEnabled="False" Click="menuItem_graphicsEditor_Click" />
+        <local:ToolButton Name="toolStrip_palette" IconName="toolbar_palette" ToolTipText="Palette Editor" IsEnabled="False" Click="menuItem_paletteEditor_Click" />
+        <local:ToolButton Name="toolStrip_tileTable" IconName="toolbar_tile_table" ToolTipText="Tile Table Editor" IsEnabled="False" Click="menuItem_tileTableEditor_Click" />
+        <local:ToolButton Name="toolStrip_animation" IconName="toolbar_animation" ToolTipText="Animation Editor" IsEnabled="False" Click="menuItem_animationEditor_Click" />
+        <local:ToolButton Name="toolStrip_sprite" IconName="toolbar_sprite" ToolTipText="Sprite Editor" IsEnabled="False" Click="menuItem_spriteEditor_Click" />
+        <local:ToolButton Name="toolStrip_spriteset" IconName="toolbar_spriteset" ToolTipText="Spriteset Editor" IsEnabled="False" Click="menuItem_spritesetEditor_Click" />
+        <local:ToolButton Name="toolStrip_oamEditor" IconName="toolbar_oam" ToolTipText="OAM Editor" IsEnabled="False" Click="menuItem_oamViewer_Click" />
+        <local:ToolButton Name="toolStrip_connection" IconName="toolbar_connection" ToolTipText="Connection Editor" IsEnabled="False" Click="menuItem_connectionEditor_Click" />
+        <local:ToolButton Name="toolStrip_minimap" IconName="toolbar_minimap" ToolTipText="Map Editor" IsEnabled="False" Click="menuItem_minimapEditor_Click" />
+        <local:ToolButton Name="toolStrip_text" IconName="toolbar_text" ToolTipText="Text Editor" IsEnabled="False" Click="menuItem_textEditor_Click" />
+        <local:ToolButton Name="toolStrip_demoEditor" IconName="toolbar_demo" ToolTipText="Demo Editor" IsEnabled="False" Click="menuItem_demoEditor_Click" />
+        <local:ToolButton Name="toolStrip_physics" IconName="toolbar_physics" ToolTipText="Physics Editor" IsEnabled="False" Click="menuItem_physicsEditor_Click" />
+        <local:ToolButton Name="toolStrip_weapon" IconName="toolbar_weapon" ToolTipText="Weapon Editor" IsEnabled="False" Click="menuItem_weaponEditor_Click" />
+        <local:ToolButton Name="toolStrip_credits" IconName="toolbar_credits" ToolTipText="Credits Editor" IsEnabled="False" Click="menuItem_creditsEditor_Click" />
+        <Separator Classes="vsep" />
+        <local:ToolButton Name="toolStrip_options" IconName="toolbar_options" ToolTipText="Room Options" IsEnabled="False" Click="menuItem_roomOptions_Click" />
+        <local:ToolButton Name="toolStrip_test" IconName="toolbar_test" ToolTipText="Test Room" IsEnabled="False" Click="menuItem_testRoom_Click" />
+        <local:ToolButton Name="toolStrip_tileBuilder" IconName="toolbar_tile_builder" ToolTipText="Map Tile Builder" IsEnabled="False" Click="menuItem_tileBuilder_Click" />
+        <local:ToolButton Name="toolStrip_add" IconName="toolbar_add" ToolTipText="Add" IsEnabled="False" Click="toolStrip_add_Click" />
+        <local:ToolButton Name="toolStripButton_tweaks" IconName="toolbox" ToolTipText="Tweaks" IsEnabled="False" Click="tweaksToolStripMenuItem_Click" />
+        <local:ToolButton Name="toolStrip_patches" IconName="toolbar_patches" ToolTipText="Patches" IsEnabled="False" Click="menuItem_patches_Click" />
+      </StackPanel>
+    </Border>
+
+    <!-- ================================= content ================================= -->
+    <Grid Name="splitContainer1" ColumnDefinitions="340,Auto,*" Margin="0">
+      <!-- left panel -->
+      <Grid Grid.Column="0" Name="panel_left" RowDefinitions="Auto,Auto,*" Margin="8,6,2,6">
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+          <StackPanel Grid.Column="0" Spacing="6">
+            <local:GroupPanel Header="Location" Name="groupBox_location" Enabled="False">
+              <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="6" RowSpacing="4">
+                <TextBlock Grid.Row="0" Grid.Column="0" Name="label_area" Text="Area:" VerticalAlignment="Center" />
+                <ComboBox Grid.Row="0" Grid.Column="1" Name="comboBox_area" HorizontalAlignment="Stretch" MinWidth="90" SelectionChanged="comboBox_area_SelectedIndexChanged" />
+                <TextBlock Grid.Row="1" Grid.Column="0" Name="label_room" Text="Room:" VerticalAlignment="Center" />
+                <ComboBox Grid.Row="1" Grid.Column="1" Name="comboBox_room" HorizontalAlignment="Stretch" MinWidth="60" SelectionChanged="comboBox_room_SelectedIndexChanged" />
+              </Grid>
+            </local:GroupPanel>
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+              <TextBlock Grid.Column="0" Name="label_spriteset" Text="Spriteset:" VerticalAlignment="Center" IsEnabled="False" />
+              <ComboBox Grid.Column="1" Name="comboBox_spriteset" HorizontalAlignment="Stretch" IsEnabled="False" SelectionChanged="comboBox_spriteset_SelectedIndexChanged" />
+            </Grid>
+          </StackPanel>
+          <local:GroupPanel Grid.Column="1" Header="View" Name="groupBox_viewBG" Enabled="False" VerticalAlignment="Top">
+            <StackPanel>
+              <local:OptionCheckBox Classes="compact" Name="checkBox_viewBG0" Content="BG 0" IsCheckedChanged="checkBox_viewBG0_CheckedChanged" />
+              <local:OptionCheckBox Classes="compact" Name="checkBox_viewBG1" Content="BG 1" IsCheckedChanged="checkBox_viewBG1_CheckedChanged" />
+              <local:OptionCheckBox Classes="compact" Name="checkBox_viewBG2" Content="BG 2" IsCheckedChanged="checkBox_viewBG2_CheckedChanged" />
+              <local:OptionCheckBox Classes="compact" Name="checkBox_viewBG3" Content="BG 3" IsCheckedChanged="checkBox_viewBG3_CheckedChanged" />
+            </StackPanel>
+          </local:GroupPanel>
+          <local:GroupPanel Grid.Column="2" Header="Edit" Name="groupBox_editBG" Enabled="False" VerticalAlignment="Top">
+            <StackPanel>
+              <local:OptionCheckBox Classes="compact" Name="checkBox_editBG0" Content="BG 0" IsCheckedChanged="checkBox_editBG0_CheckedChanged" />
+              <local:OptionCheckBox Classes="compact" Name="checkBox_editBG1" Content="BG 1" IsCheckedChanged="checkBox_editBG1_CheckedChanged" />
+              <local:OptionCheckBox Classes="compact" Name="checkBox_editBG2" Content="BG 2" IsCheckedChanged="checkBox_editBG2_CheckedChanged" />
+              <local:OptionCheckBox Classes="compact" Name="checkBox_editCLP" Content="Clip" IsCheckedChanged="checkBox_editCLP_CheckedChanged" />
+            </StackPanel>
+          </local:GroupPanel>
+        </Grid>
+
+        <local:GroupPanel Grid.Row="2" Header="Tileset" Name="groupBox_tileset" Enabled="False" Margin="0,8,0,0">
+          <DockPanel>
+            <Grid DockPanel.Dock="Top" Name="panel_clipdata" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="4" Margin="0,0,0,4">
+              <TextBlock Grid.Column="0" Name="label_clipdata" Text="Clipdata:" VerticalAlignment="Center" />
+              <ComboBox Grid.Column="1" Name="comboBox_clipdata" HorizontalAlignment="Stretch" MaxDropDownHeight="400" />
+              <local:ToolButton Grid.Column="2" Name="button_clipdata_shortcuts" IconName="shortcut_shot" ToolTipText="Clipdata Shortcuts" Click="menuItem_clipShortcuts_Click" />
+            </Grid>
+            <StackPanel DockPanel.Dock="Top" Name="toolStrip_gfx" Orientation="Horizontal" Spacing="2" Margin="0,0,0,4">
+              <local:ToolButton Name="button_tilesZoomIn" IconName="zoom_in" ToolTipText="Zoom In" Click="button_tilesZoomIn_Click" />
+              <local:ToolButton Name="button_tilesZoomOut" IconName="zoom_out" ToolTipText="Zoom Out" Click="button_tilesZoomOut_Click" />
+              <TextBlock Name="label_tileZoom" Text="100%" VerticalAlignment="Center" Margin="4,0" />
+            </StackPanel>
+            <Border Name="panel_tileset" Background="{DynamicResource MageCanvasBackgroundBrush}" BorderBrush="{DynamicResource MageSecondaryOutlineBrush}" BorderThickness="1">
+              <ScrollViewer Name="scroll_tileset" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                <ctl:PixelCanvas Name="tileView" HorizontalAlignment="Left" VerticalAlignment="Top" />
+              </ScrollViewer>
+            </Border>
+          </DockPanel>
+        </local:GroupPanel>
+      </Grid>
+
+      <GridSplitter Grid.Column="1" Width="4" Background="Transparent" ResizeDirection="Columns" />
+
+      <!-- right panel -->
+      <local:GroupPanel Grid.Column="2" Header="Room" Name="groupBox_room" Enabled="False" Margin="2,6,10,6">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Top" Name="toolStrip_room" Orientation="Horizontal" Spacing="1" Margin="0,0,0,4">
+            <SplitButton Name="toolStrip_undo" Classes="tool" Padding="0" IsEnabled="False" Click="menuItem_undo_Click">
+              <Image Source="{ui:Icon toolbar_undo}" Width="16" Height="16" />
+              <SplitButton.Flyout><MenuFlyout Opening="toolStrip_undo_DropDownOpening" /></SplitButton.Flyout>
+            </SplitButton>
+            <SplitButton Name="toolStrip_redo" Classes="tool" Padding="0" IsEnabled="False" Click="menuItem_redo_Click">
+              <Image Source="{ui:Icon toolbar_redo}" Width="16" Height="16" />
+              <SplitButton.Flyout><MenuFlyout Opening="toolStrip_redo_DropDownOpening" /></SplitButton.Flyout>
+            </SplitButton>
+            <Separator Classes="vsep" />
+            <local:ToolToggle Name="toolStrip_editBGs" IconName="shortcut_speed" ToolTipText="BG editing mode" Click="menuItem_editMode_Click" />
+            <local:ToolToggle Name="toolStrip_editObjects" IconName="toolbar_edit_objects" ToolTipText="Object editing mode" Click="menuItem_editMode_Click" />
+            <local:ToolToggle Name="toolStrip_fill" IconName="fill_bucket" ToolTipText="Fill editing mode" Click="toolStrip_fill_Click" />
+            <Separator Classes="vsep" />
+            <DropDownButton Name="toolStrip_swapLayers" Classes="tool" Padding="3" IsEnabled="False" ToolTip.Tip="Switch Backgrounds">
+              <DropDownButton.Content><Image Source="{ui:Icon layers}" Width="16" Height="16" /></DropDownButton.Content>
+              <DropDownButton.Flyout>
+                <MenuFlyout>
+                  <MenuItem Header="Send to BG 0" Name="toolStrip_moveToBg0" Click="toolStrip_moveToBg_Click" />
+                  <MenuItem Header="Send to BG 1" Name="toolStrip_moveToBg1" Click="toolStrip_moveToBg_Click" />
+                  <MenuItem Header="Send to BG 2" Name="toolStrip_moveToBg2" Click="toolStrip_moveToBg_Click" />
+                </MenuFlyout>
+              </DropDownButton.Flyout>
+            </DropDownButton>
+            <Separator Classes="vsep" />
+            <local:ToolToggle Name="toolStrip_viewSprites" IconName="toolbar_view_sprites" ToolTipText="View sprites" Click="menuItem_viewSprites_Click" />
+            <local:ToolToggle Name="toolStrip_outlineSprites" IconName="toolbar_outline_sprites" ToolTipText="Outline sprites" Click="menuItem_outlineSprites_Click" />
+            <local:ToolToggle Name="toolStrip_outlineDoors" IconName="toolbar_outline_doors" ToolTipText="Outline doors" Click="menuItem_outlineDoors_Click" />
+            <local:ToolToggle Name="toolStrip_outlineScrolls" IconName="toolbar_outline_scrolls" ToolTipText="Outline scrolls" Click="menuItem_outlineScrolls_Click" />
+            <local:ToolToggle Name="toolStrip_outlineEffect" IconName="toolbar_outline_effect" ToolTipText="Outline effect y" Click="menuItem_outlineEffect_Click" />
+            <Separator Classes="vsep" />
+            <local:ToolButton Name="button_roomZoomIn" IconName="zoom_in" ToolTipText="Zoom In" Click="menuItem_zoomIn_Click" />
+            <local:ToolButton Name="button_roomZoomOut" IconName="zoom_out" ToolTipText="Zoom Out" Click="menuItem_zoomOut_Click" />
+            <TextBlock Name="label_roomZoom" Text="100%" VerticalAlignment="Center" Margin="4,0" />
+          </StackPanel>
+          <Border DockPanel.Dock="Top" Name="panel_fillSettings" IsVisible="False" Margin="0,0,0,4">
+            <local:OptionCheckBox Name="checkBox_fillNeighbouring" Content="Neighbouring" IsChecked="True" />
+          </Border>
+          <wr:ErrorListPanel DockPanel.Dock="Bottom" Name="errorList" Collapsed="True" IsVisible="False" ErrorActivated="errorList_ErrorActivated" />
+          <Border Name="panel_room" Background="{DynamicResource MageCanvasBackgroundBrush}" BorderBrush="{DynamicResource MageSecondaryOutlineBrush}" BorderThickness="1">
+            <local:RoomView Name="roomView">
+              <local:RoomView.ContextMenu>
+                <ContextMenu Name="contextMenu" Opening="contextMenu_Opening">
+                  <local:IconMenuItem Header="Add Sprite" Name="contextItem_addSprite" Click="contextItem_addSprite_Click" />
+                  <local:IconMenuItem Header="Edit Sprite" Name="contextItem_editSprite" Click="contextItem_editSprite_Click" />
+                  <local:IconMenuItem Header="Remove Sprite" Name="contextItem_removeSprite" Click="contextItem_removeSprite_Click" />
+                  <Separator />
+                  <local:IconMenuItem Header="Add Door" Name="contextItem_addDoor" Click="contextItem_addDoor_Click" />
+                  <local:IconMenuItem Header="Edit Door" Name="contextItem_editDoor" Click="contextItem_editDoor_Click" />
+                  <local:IconMenuItem Header="Remove Door" Name="contextItem_removeDoor" Click="contextItem_removeDoor_Click" />
+                  <local:IconMenuItem Header="Go through Door" Name="contextItem_goThroughDoor" Click="contextItem_goThroughDoor_Click" />
+                  <Separator />
+                  <local:IconMenuItem Header="Add Scroll" Name="contextItem_addScroll" Click="contextItem_addScroll_Click" />
+                  <local:IconMenuItem Header="Edit Scroll" Name="contextItem_editScroll" Click="contextItem_editScroll_Click" />
+                  <local:IconMenuItem Header="Remove Scroll" Name="contextItem_removeScroll" Click="contextItem_removeScroll_Click" />
+                  <Separator />
+                  <local:IconMenuItem Header="Set Effect position here" Name="contextItem_setEffectPos" Click="contextItem_setEffectPos_Click" />
+                  <local:IconMenuItem Header="Remove Effect position" Name="contextItem_removeEffectPos" Click="contextItem_removeEffectPos_Click" />
+                  <Separator />
+                  <local:IconMenuItem Header="Test Room Here" Name="contextItem_testRoom" Click="contextItem_testRoom_Click" />
+                </ContextMenu>
+              </local:RoomView.ContextMenu>
+            </local:RoomView>
+          </Border>
+        </DockPanel>
+      </local:GroupPanel>
+    </Grid>
   </DockPanel>
 </Window>

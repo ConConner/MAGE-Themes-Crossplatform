@@ -1,0 +1,26 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="mage.FormAbout"
+        Title="About MAGE"
+        Width="340" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Icon="avares://MAGE/Assets/mage.ico">
+  <StackPanel Margin="16,12,16,14" Spacing="2">
+    <TextBlock Name="label_mage" Text="Metroid Advance Game Editor" FontSize="17" Margin="0,0,0,6" />
+    <TextBlock Name="label_version" Text="Version X.X.X&#x0d;&#x0a;&#x0d;&#x0a;Created by biospark&#x0d;&#x0a;and ConConner" Margin="0,0,0,10" />
+    <TextBlock Name="label_bugs" Text="Report bugs and other problems here:" />
+    <TextBlock Name="linkLabel_forum" Classes="link" Text="https://github.com/ConConner/MAGE-Themes/issues" TextWrapping="Wrap" PointerPressed="linkLabel_clicked" Margin="0,0,0,8" />
+    <TextBlock Name="label_repo" Text="Source code" />
+    <TextBlock Name="linkLabel_repo" Classes="link" Text="https://github.com/ConConner/MAGE-Themes" TextWrapping="Wrap" PointerPressed="linkLabel_clicked" Margin="0,0,0,8" />
+    <TextBlock Name="label_silk" Text="Silk icon set by Mark James" />
+    <TextBlock Name="linkLabel_silk" Classes="link" Text="http://www.famfamfam.com/lab/icons/silk/" TextWrapping="Wrap" PointerPressed="linkLabel_clicked" Margin="0,0,0,8" />
+    <TextBlock Name="label_font" Text="MZM Font by Zidj" />
+  </StackPanel>
+  <Window.Styles>
+    <Style Selector="TextBlock.link">
+      <Setter Property="Foreground" Value="{DynamicResource MageAccentBrush}" />
+      <Setter Property="TextDecorations" Value="Underline" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+  </Window.Styles>
+</Window>

@@ -10,27 +10,20 @@ namespace mage.Desktop.Tests;
 public class FormMainTests
 {
     [AvaloniaFact]
-    public void PlaceholderMainWindowHasDebugMenuAndOpensTheGallery()
+    public void MainWindowHasTheMenuBarOfTheOriginal()   // WP-Main replaced the placeholder window (was: Debug menu / control gallery)
     {
         TestUtil.CloseAllWindows();
         var main = new FormMain();
         main.Show();
         HeadlessTestHelper.Pump();
-        Assert.Equal("MAGE", main.Title);
+        Assert.Equal("MAGE Themes", main.Title);
 
-        var menu = main.FindControl<Menu>("menuStrip_main");
+        var menu = main.FindControl<Menu>("menuStrip");
         Assert.NotNull(menu);
-        var debug = menu.Items.OfType<MenuItem>().Single(m => ((string)m.Header).Contains("Debug"));
-        var gallery = debug.Items.OfType<MenuItem>().Single(m => m.Name == "menuItem_controlGallery");
-        gallery.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
-        HeadlessTestHelper.Pump();
-        Assert.Single(WindowManager.GetOpen<ControlGallery>());
+        var headers = menu.Items.OfType<MenuItem>().Select(m => (string)m.Header).ToList();
+        Assert.Equal(new[] { "File", "Edit", "View", "Editors", "Tools", "Options", "Help" }, headers);
 
-        gallery.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));   // second click re-uses the window
-        HeadlessTestHelper.Pump();
-        Assert.Single(WindowManager.GetOpen<ControlGallery>());
-
-        HeadlessTestHelper.Screenshot(main, "formmain-placeholder.png");
+        HeadlessTestHelper.Screenshot(main, "formmain-empty.png");
         TestUtil.CloseAllWindows();
     }
 
