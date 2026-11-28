@@ -65,9 +65,9 @@ public partial class FormMain : Window, Editor, IRoomTestHost
     }
     public ushort Bg3Color = 0;
 
-    /// <summary>The "zm_digits" font (original: PrivateFontCollection; <c>main.pfc.Families[0]</c> becomes <c>main.pfc</c>).
-    /// TODO-PORT: Avalonia cannot load a font from a byte array at run time without an asset; falls back to a monospaced system font.</summary>
-    public Avalonia.Media.FontFamily pfc { get; set; } = new Avalonia.Media.FontFamily("Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace");
+    /// <summary>The "zm_digits" font (original: PrivateFontCollection; <c>main.pfc.Families[0]</c> becomes <c>main.pfc</c>). Embedded as an Avalonia resource
+    /// (<c>Assets/Fonts/zm_digits.ttf</c>, the same file as the Core resource).</summary>
+    public Avalonia.Media.FontFamily pfc { get; set; } = new Avalonia.Media.FontFamily("avares://MAGE/Assets/Fonts/zm_digits.ttf#ZM digits");
     public sRamZm TestRoomSettingsZM { get; set; } = null;
     public sRamMf TestRoomSettingsMF { get; set; } = null;
 

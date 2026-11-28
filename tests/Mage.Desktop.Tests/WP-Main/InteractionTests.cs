@@ -351,6 +351,49 @@ public class InteractionTests
     }
 
     [AvaloniaFact]
+    public void SettingsAreSavedOnCloseAndLoadedByTheNextWindow()
+    {
+        if (!HasRom) return;
+        WithTwoRoms((romUi, _, ui) =>
+        {
+            var s = Properties.Settings.Default;
+            int zoom = s.zoom; bool bg0 = s.viewBG0, scrolls = s.viewScrolls;
+            try
+            {
+                var main = MainTestHelper.OpenMain(romUi);
+                main.Find<CheckMenuItem>("menuItem_zoom400").Fire();
+                Assert.Equal(2, main.Find<RoomView>("roomView").Zoom);
+                main.Find<MenuItem>("menuItem_defaultBG0").IsChecked = !bg0;
+                main.Find<MenuItem>("menuItem_defaultScrolls").IsChecked = !scrolls;
+                main.Close();
+                Assert.Equal(2, s.zoom);
+                Assert.Equal(!bg0, s.viewBG0);
+                Assert.Equal(!scrolls, s.viewScrolls);
+
+                var next = new FormMain();
+                Assert.Equal(2, next.Find<RoomView>("roomView").Zoom);
+                Assert.True(next.Find<CheckMenuItem>("menuItem_zoom400").Checked);
+                Assert.Equal(!bg0, next.Find<MenuItem>("menuItem_defaultBG0").IsChecked);
+                next.Close();
+            }
+            finally { s.zoom = zoom; s.viewBG0 = bg0; s.viewScrolls = scrolls; s.Save(); }
+        });
+    }
+
+    [AvaloniaFact]
+    public void TheDigitsFontIsEmbedded()
+    {
+        var main = new FormMain();
+        try
+        {
+            var typeface = new Avalonia.Media.Typeface(main.pfc);
+            Assert.True(Avalonia.Media.FontManager.Current.TryGetGlyphTypeface(typeface, out var glyphs));
+            Assert.Equal("ZM digits", glyphs.FamilyName);
+        }
+        finally { main.Close(); }
+    }
+
+    [AvaloniaFact]
     public void RoomNumbersFollowTheHexSetting()
     {
         if (!HasRom) return;
