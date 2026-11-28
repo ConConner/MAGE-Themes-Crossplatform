@@ -14,7 +14,7 @@ public partial class FormUpdateAvailable : MageDialog
     /// <summary>Test hook: replaces opening the browser (receives the url).</summary>
     public static Action<string> OpenUrlOverride { get; set; }
 
-    public FormUpdateAvailable() : this("1.1.0", "https://github.com/ConConner/MAGE-Themes/releases/latest") { }
+    public FormUpdateAvailable() : this("1.1.0", "https://github.com/ConConner/MAGE-Themes-Crossplatform/releases/latest") { }
 
     public FormUpdateAvailable(string version_tag, string version_url, bool hideSkip = false)
     {
@@ -53,7 +53,7 @@ public partial class FormUpdateAvailable : MageDialog
 
     private void button_viewPage_Click(object sender, RoutedEventArgs e)
     {
-        OpenUrl("https://github.com/ConConner/MAGE-Themes/releases/latest");
+        OpenUrl("https://github.com/ConConner/MAGE-Themes-Crossplatform/releases/latest");
         Close();
     }
 

@@ -286,7 +286,7 @@ public partial class FormMain
         if (clipboard == null || !clipboard.IsVisible)
         {
             clipboard = new FormClipboard();
-            clipboard.Show(this);
+            clipboard.Show();
             UpdateClipboard();
         }
     }

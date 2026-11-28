@@ -370,7 +370,7 @@ namespace mage
                 if (result == DialogResult.Yes)
                 {
                     FormConnection form = new FormConnection(main, 0);
-                    form.Show(this);
+                    form.Show();
                 }
             }
             else if (badEvent)
@@ -381,7 +381,7 @@ namespace mage
                 if (result == DialogResult.Yes)
                 {
                     FormConnection form = new FormConnection(main, 1);
-                    form.Show(this);
+                    form.Show();
                 }
             }
             else if (badLocation)
@@ -392,7 +392,7 @@ namespace mage
                 if (result == DialogResult.Yes)
                 {
                     FormConnection form = new FormConnection(main, 2);
-                    form.Show(this);
+                    form.Show();
                 }
             }
         }

@@ -153,7 +153,9 @@ public partial class FormMain : Window, Editor, IRoomTestHost
     private void ShowForm(Window form)
     {
         if (form is MageDialog { IsDisposed: true }) return;
-        form.Show(this);
+        // No owner, like the WinForms original (form.Show()): an owned window always floats above its owner
+        // (a child window on macOS), so the main window could never be brought in front of an editor.
+        form.Show();
     }
 
     /// <summary>Shows a modal dialog and waits for it (WinForms <c>ShowDialog()</c>).</summary>

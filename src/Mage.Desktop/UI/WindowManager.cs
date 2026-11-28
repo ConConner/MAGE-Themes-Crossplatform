@@ -117,8 +117,9 @@ public static class WindowManager
 
     private static void ShowWindow(Window w, Window owner)
     {
-        owner = ResolveOwner(owner, w);
-        if (owner != null) w.Show(owner); else w.Show();
+        // Non-modal windows are shown without an owner, like the WinForms original: an owned window always stays above its
+        // owner (a child window on macOS). CenterOwner falls back to CenterScreen without an owner.
+        w.Show();
     }
 
     /// <summary>Closes all open windows except <paramref name="except"/> (e.g. the main window).</summary>

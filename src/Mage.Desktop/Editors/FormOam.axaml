@@ -227,13 +227,13 @@
               <SplitButton x:Name="button_undo" Classes="tool" IsEnabled="False" ToolTip.Tip="Undo" Click="button_undo_ButtonClick">
                 <Image Source="{ui:Icon toolbar_undo}" Width="16" Height="16" />
                 <SplitButton.Flyout>
-                  <MenuFlyout Opening="button_undo_DropDownOpening" />
+                  <ui:FillingMenuFlyout Filling="button_undo_DropDownOpening" />
                 </SplitButton.Flyout>
               </SplitButton>
               <SplitButton x:Name="button_redo" Classes="tool" IsEnabled="False" ToolTip.Tip="Redo" Click="button_redo_ButtonClick">
                 <Image Source="{ui:Icon toolbar_redo}" Width="16" Height="16" />
                 <SplitButton.Flyout>
-                  <MenuFlyout Opening="button_redo_DropDownOpening" />
+                  <ui:FillingMenuFlyout Filling="button_redo_DropDownOpening" />
                 </SplitButton.Flyout>
               </SplitButton>
               <Border Classes="sep" />

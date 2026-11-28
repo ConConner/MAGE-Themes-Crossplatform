@@ -220,13 +220,13 @@
               <SplitButton Name="button_undo" Classes="tool" IsEnabled="False" Click="button_undo_ButtonClick" ToolTip.Tip="Undo (Ctrl+Z)">
                 <Image Source="{ui:Icon toolbar_undo}" Width="16" Height="16" />
                 <SplitButton.Flyout>
-                  <MenuFlyout Opening="button_undo_DropDownOpening" />
+                  <ui:FillingMenuFlyout Filling="button_undo_DropDownOpening" />
                 </SplitButton.Flyout>
               </SplitButton>
               <SplitButton Name="button_redo" Classes="tool" IsEnabled="False" Click="button_redo_ButtonClick" ToolTip.Tip="Redo (Ctrl+Shift+Z)">
                 <Image Source="{ui:Icon toolbar_redo}" Width="16" Height="16" />
                 <SplitButton.Flyout>
-                  <MenuFlyout Opening="button_redo_DropDownOpening" />
+                  <ui:FillingMenuFlyout Filling="button_redo_DropDownOpening" />
                 </SplitButton.Flyout>
               </SplitButton>
               <Border Classes="toolsep" />

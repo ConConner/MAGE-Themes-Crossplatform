@@ -87,7 +87,7 @@ public partial class FormEditEnemy : Window
     private void button_editSprite_Click(object sender, RoutedEventArgs e)
     {
         FormSprite form = new FormSprite(main, Hex.ToByte(label_IDval.Text));
-        form.Show(this);
+        form.Show();
     }
 
     private void button_apply_Click(object sender, RoutedEventArgs e)

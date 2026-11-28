@@ -45,7 +45,7 @@ public class UpdateAndScriptOutputTests
             form = new FormUpdateAvailable("9.9.9", "https://example.invalid/mage.zip");
             form.Show();
             Click(Find<Button>(form, "button_viewPage"));
-            Assert.Equal("https://github.com/ConConner/MAGE-Themes/releases/latest", opened.Last());
+            Assert.Equal("https://github.com/ConConner/MAGE-Themes-Crossplatform/releases/latest", opened.Last());
 
             form = new FormUpdateAvailable("9.9.9", "https://example.invalid/mage.zip");
             form.Show();

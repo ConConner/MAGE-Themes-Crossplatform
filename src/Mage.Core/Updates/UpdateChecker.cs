@@ -21,7 +21,7 @@ public sealed class UpdateChecker
     /// UI hook: raised on the UI thread (via <see cref="Ui.Services"/>) when a newer version is available. The desktop shows its
     /// FormUpdateAvailable dialog (modal; version tag, download url, hideSkip). The dialog's "Skip" button calls
     /// <see cref="IgnoreVersion"/>, "Download" opens <see cref="UpdateInfo.DownloadUrl"/> in the browser and
-    /// "View page" opens https://github.com/ConConner/MAGE-Themes/releases/latest.
+    /// "View page" opens https://github.com/ConConner/MAGE-Themes-Crossplatform/releases/latest.
     /// </summary>
     public static event Action<UpdateInfo> UpdateAvailable;
 
@@ -41,7 +41,7 @@ public sealed class UpdateChecker
         http.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (compatible; MageThemes/1.0)");   // the GitHub API requires a User-Agent
         return http;
     }
-    private const string Repo = "ConConner/MAGE-Themes";
+    private const string Repo = "ConConner/MAGE-Themes-Crossplatform";
     private StringCollection ignoredVersions = Properties.Settings.Default.updateCheckIgnoreVersions;
 
     public async Task CheckAsync(bool ignoreIgnoredVersions = false)

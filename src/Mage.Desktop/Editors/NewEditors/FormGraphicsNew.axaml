@@ -90,11 +90,11 @@
         <StackPanel x:Name="toolStrip_gfx" DockPanel.Dock="Top" Orientation="Horizontal" Classes="toolbar" Margin="0,0,0,2">
           <SplitButton x:Name="button_undo" IsEnabled="False" ToolTip.Tip="Undo" Click="button_undo_ButtonClick">
             <SplitButton.Content><Image Source="{ui:Icon toolbar_undo}" /></SplitButton.Content>
-            <SplitButton.Flyout><MenuFlyout Opening="button_undo_DropDownOpening" /></SplitButton.Flyout>
+            <SplitButton.Flyout><ui:FillingMenuFlyout Filling="button_undo_DropDownOpening" /></SplitButton.Flyout>
           </SplitButton>
           <SplitButton x:Name="button_redo" IsEnabled="False" ToolTip.Tip="Redo" Click="button_redo_ButtonClick">
             <SplitButton.Content><Image Source="{ui:Icon toolbar_redo}" /></SplitButton.Content>
-            <SplitButton.Flyout><MenuFlyout Opening="button_redo_DropDownOpening" /></SplitButton.Flyout>
+            <SplitButton.Flyout><ui:FillingMenuFlyout Filling="button_redo_DropDownOpening" /></SplitButton.Flyout>
           </SplitButton>
           <Border Classes="sep" />
           <Button x:Name="button_cut" IsEnabled="False" ToolTip.Tip="Cut" Click="button_cut_Click"><Image Source="{ui:Icon cut_red}" /></Button>

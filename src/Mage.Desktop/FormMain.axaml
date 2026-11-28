@@ -360,11 +360,11 @@
           <StackPanel DockPanel.Dock="Top" Name="toolStrip_room" Orientation="Horizontal" Spacing="1" Margin="0,0,0,4">
             <SplitButton Name="toolStrip_undo" Classes="tool" Padding="0" IsEnabled="False" Click="menuItem_undo_Click">
               <Image Source="{ui:Icon toolbar_undo}" Width="16" Height="16" />
-              <SplitButton.Flyout><MenuFlyout Opening="toolStrip_undo_DropDownOpening" /></SplitButton.Flyout>
+              <SplitButton.Flyout><ui:FillingMenuFlyout Filling="toolStrip_undo_DropDownOpening" /></SplitButton.Flyout>
             </SplitButton>
             <SplitButton Name="toolStrip_redo" Classes="tool" Padding="0" IsEnabled="False" Click="menuItem_redo_Click">
               <Image Source="{ui:Icon toolbar_redo}" Width="16" Height="16" />
-              <SplitButton.Flyout><MenuFlyout Opening="toolStrip_redo_DropDownOpening" /></SplitButton.Flyout>
+              <SplitButton.Flyout><ui:FillingMenuFlyout Filling="toolStrip_redo_DropDownOpening" /></SplitButton.Flyout>
             </SplitButton>
             <Separator Classes="vsep" />
             <local:ToolToggle Name="toolStrip_editBGs" IconName="shortcut_speed" ToolTipText="BG editing mode" Click="menuItem_editMode_Click" />
