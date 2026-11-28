@@ -58,7 +58,7 @@
       </Grid>
     </Border>
 
-    <Grid ColumnDefinitions="272,4,*">
+    <Grid ColumnDefinitions="292,4,*">
       <!-- ============================ left: controls ============================ -->
       <ScrollViewer Grid.Column="0" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="6,3,6,3" Spacing="6">
