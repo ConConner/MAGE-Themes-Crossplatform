@@ -394,6 +394,43 @@ reaches its window, `WithRom`, stub `FormMain` incl. `OpenROM` with the real ROM
 
 ## WP-Main
 
+**Status: done.** Branch `t3/wp-main-room-editor-resume` (continues `t3/wp-main-room-editor-3`). The main window, the room view and all dialogs / small windows of the package are real
+`.axaml` + code-behind ports; every public member of `docs/UI-API.md` is kept (`FormMain` also implements `Editor`, `IRoomViewOptions` (via `IRoomTestHost`)). No Core change.
+
+| Window | Notes |
+|---|---|
+| `FormMain` (`FormMain.axaml`, `.axaml.cs`, `FormMain.cs`, `.Menu.cs`, `.RoomLoad.cs`, `.Mouse.cs`, `FormMainControls.cs`) | Complete menu bar (every item, shortcut (`HotKeys`, shown in the menu and active window wide), recent files, default-view toggles), main tool strip, room tool strip (undo/redo split buttons with the 16 entry history, edit modes, fill, layer move, view/outline toggles, zoom), location / view / edit panels, tileset panel with clipdata list + zoom, status bar (coordinates, selection, clipdata, emulator + theme drop downs), error list, context menu, plain keys (W/A/S/D door resize, T test room, G go through door, Delete, `[` `]`, F fill), drag&drop of files, unsaved-changes prompt (open / close / drop), project load (`.proj`), periodic backups, settings load/save (`SaveSettings` on close), `IRoomViewOptions`/`IRoomTestHost`, `AppState.RoomRuleValidator`, `BackupService.BackupRequested` -> `CreateBackup` (via `CoreHooks`, UI thread), vibecoded / experimental menu entries. All 227 methods of the original `FormMain.cs` were compared one by one (scripted similarity check + manual review of everything that differs), see deviations. |
+| `RoomView` | `UserControl` with its own `ScrollViewer`; the room is rendered by the unchanged Core/`Redraw` code into a 15 bit bitmap and only the redrawn rectangle is converted to BGRA and uploaded (`Upload(rect)`); overlays (red cursor, marching-ants selection, pulsing rule warnings, highlighted warning) are drawn in `Render`. Pointer events are exposed as `RoomMouseDown/Move/Up/Leave/DoubleClick` + `Scrolled` (Ctrl+wheel zoom). `redRect` / `selRect` keep the WinForms semantics (view pixels). |
+| `FormEditDoor`, `FormEditEnemy` (preview via `SpriteGFX`), `FormEditScroll` | 1:1 ports, apply button starts disabled like the original, apply = `EditRoomObject` through `PerformAction`. |
+| `FormClipboard`, `FormShortcuts`, `FormAbout`, `Warnings/ErrorListPanel`, `Tools/RoomViewSettings`, `Tools/FormRoomOptions` | Ported (error list: `DataGrid`-less owner list with the same columns, collapsible, `ErrorActivated` highlights the tile; room options: resize / clear data with the screens/blocks boxes). |
+| `Dialogs/{FormEditDoorPresets, AreaImageExportDialog, RoomPixelImageExportDialog, BackgroundPropertyDialog, BG3ScrollDialog}` | Ported (`MageDialog`, `ShowDialogSync`). |
+
+### Deviations / PORT-NOTEs
+* The window / room view is split over several partial files; `Room` has a private setter (UI-API).
+* `FormMain.pfc` is an `Avalonia.Media.FontFamily` pointing at `Assets/Fonts/zm_digits.ttf` (new file, same font as the Core resource; the original used a `PrivateFontCollection`), `MonoFont(size)` returns a family list with "Input Mono" first.
+* Tooltips of the room / tile view: the WinForms `Timer` + `ToolTip` pair became an Avalonia `ToolTip` attached to the canvas (same caption texts, same 'disable tooltips' option).
+* **Avalonia combo boxes drop the selection when items are replaced / removed** (WinForms kept it): `comboBox_area_SelectedIndexChanged` and `UpdateRoomNumbers` set `skipEvents` and restore the selection (PORT-NOTE in the code; `UpdateRoomNumbers` was broken before this fix).
+* **`TextChanged` is asynchronous** in Avalonia: `FormRoomOptions` / `FormEditDoor` use the property-changed route like the other windows; tests pump the dispatcher after setting text.
+* `Program.LegacyEditors` branches dropped (only the *New* editors exist). `FormMain_DragEnter` -> `DragOver`. The splitter-moved repaint of the clipdata combo is not needed.
+* Original bug (PORT-NOTE): `FileMode.CreateNew` when overwriting an existing export file.
+* macOS: `NativeMenuHelper.AttachNativeMenu` mirrors the menu bar into the system menu bar.
+* `Import Rooms...` (hidden in the original) stays hidden and unwired.
+
+### Tests (`tests/Mage.Desktop.Tests/WP-Main/`, namespace `mage.Desktop.Tests.WPMain`)
+* `MainWindowTests`: open the ROM through `FormMain`, switch areas/rooms, toggle every view option, block edit via simulated pointer events + undo + redo + save == the same edit through Core (byte identical ROM).
+* `InteractionTests`: enemy drag and door drag via pointer events == the same move through Core (byte identical ROM, one undo step per drag), right-drag copy + left-click paste + fill, keyboard shortcuts (F1, Ctrl+2, Alt+2/4, Ctrl+= / Ctrl+-, Delete, Ctrl+Z/Y, `]`), context menu (opens only in object mode, enabled states, add sprite), unsaved-changes prompt (cancel keeps the window), recent files, settings saved on close and loaded by the next window, `UpdateRoomNumbers`, embedded digits font, Core hooks (`AppState.RoomRuleValidator`, `BackupService` -> backup file created on the UI thread, vibecoded menu entries).
+* `RoomViewTests`: partial redraw == full redraw for every overlay option; edit + render + upload of a big room (< 50 ms), huge room edit stays fast.
+* `WindowsTests`: edit door / enemy / scroll windows change the room like Core, door presets, shortcuts window selects clipdata, clipboard window, room options resize/clear, room view settings, export / BG dialogs, error list highlights.
+* `MainWindowScreenshotTests`: `/tmp/mage-screens/WP-Main/FormMain-{light,dark}-z{1,2}.png` (Brinstar room 0), plus a PNG of every window; all looked at (the door window was widened because its right column was clipped).
+
+### Not verified
+* Native file dialogs, real macOS menu bar / `Cmd` shortcuts, real GPU rendering (headless renders through Skia software), Fusion code paths (cannot be loaded here), starting emulators (`Test Room`).
+* Drag&drop of real files from the OS (tested through `OpenDroppedFile`).
+
+### Infrastructure notes
+* `RecordingUi` (tests) must stay installed while windows are closed after a failed assertion, otherwise the real "unsaved changes" message box blocks the test run.
+* Headless: `Window.MouseMove` needs `RawInputModifiers.LeftMouseButton` / `RightMouseButton` for drags; `ContextMenu.Open()` does not raise `Opening` (use a real right click).
+
 ## WP-Editors-Graphics
 
 ## WP-Editors-Sprites
