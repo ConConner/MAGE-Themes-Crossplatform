@@ -120,6 +120,16 @@ public static class ThemeSwitcher
         Properties.Settings.Default.selectedTheme = ProjectThemeName;
     }
 
+    /// <summary>
+    /// Stores the themes into the settings and writes settings.json right away. The original only saved on closing the main window, so
+    /// theme edits were lost whenever MAGE did not exit normally (killed by the IDE's stop button, crash, power loss).
+    /// </summary>
+    public static void Persist()
+    {
+        SaveToSettings();
+        Properties.Settings.Default.Save();
+    }
+
     // ---- WinForms leftovers (no-ops) ---------------------------------------------------------------------------------
 
     /// <summary>No-op (Avalonia styles are driven by <see cref="ThemeManager"/>). Kept so ported code compiles.</summary>

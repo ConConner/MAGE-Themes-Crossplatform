@@ -28,9 +28,26 @@ public sealed class Settings
         {
             string overrideDir = Environment.GetEnvironmentVariable("MAGE_CONFIG_DIR");
             if (!string.IsNullOrEmpty(overrideDir)) return overrideDir;
+            // macOS: ~/Library/Application Support (.NET's ApplicationData is the XDG ~/.config there, which some tools create owned by root)
+            if (OperatingSystem.IsMacOS())
+                return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Library", "Application Support", "MAGE-Themes");
             return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MAGE-Themes");
         }
     }
+
+    /// <summary>Where earlier builds stored the settings on macOS (read once if the new file does not exist yet).</summary>
+    private static string LegacyMacSettingsFile
+        => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MAGE-Themes", "settings.json");
+
+    /// <summary>The error of the last failed <see cref="Save"/> (null after a successful one).</summary>
+    [JsonIgnore]
+    public string LastSaveError { get; private set; }
+
+    /// <summary>
+    /// Raised when <see cref="Save"/> fails (argument: settings file path and error). The desktop shows it once per session -
+    /// a failing save used to be silent, so every change was lost at the next start without any hint.
+    /// </summary>
+    public static event Action<string> SaveFailed;
 
     public static string SettingsFilePath => Path.Combine(ConfigDirectory, "settings.json");
 
@@ -76,8 +93,8 @@ public sealed class Settings
     public string musiclistName { get; set; } = "";
     public string testRoomSramMF { get; set; } = "";
 
-    /// <summary>Writes the settings to disk. Errors (read-only profile ...) are swallowed like ApplicationSettingsBase does not throw for user scope.</summary>
-    public void Save()
+    /// <summary>Writes the settings to disk. Never throws (like ApplicationSettingsBase for user scope); a failure raises <see cref="SaveFailed"/>.</summary>
+    public bool Save()
     {
         try
         {
@@ -85,10 +102,15 @@ public sealed class Settings
             string tmp = SettingsFilePath + ".tmp";
             File.WriteAllText(tmp, JsonSerializer.Serialize(this, jsonOptions));
             File.Move(tmp, SettingsFilePath, true);
+            LastSaveError = null;
+            return true;
         }
         catch (Exception e)
         {
-            Console.Error.WriteLine("Could not save settings: " + e.Message);
+            LastSaveError = $"{SettingsFilePath}: {e.Message}";
+            Console.Error.WriteLine("Could not save settings to " + LastSaveError);
+            SaveFailed?.Invoke(LastSaveError);
+            return false;
         }
     }
 
@@ -111,6 +133,9 @@ public sealed class Settings
         try
         {
             string path = SettingsFilePath;
+            if (!File.Exists(path) && OperatingSystem.IsMacOS() && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("MAGE_CONFIG_DIR"))
+                && File.Exists(LegacyMacSettingsFile))
+                path = LegacyMacSettingsFile;
             if (File.Exists(path))
             {
                 Settings s = JsonSerializer.Deserialize<Settings>(File.ReadAllText(path), jsonOptions);

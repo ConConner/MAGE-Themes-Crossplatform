@@ -177,7 +177,8 @@ public partial class FormMain
         catch { MFGlobalBookmarks = new(); }
     }
 
-    private void SaveSettings()
+    /// <summary>Writes all settings (original <c>SaveSettings</c>, called on closing). Also used by App when the process is asked to terminate.</summary>
+    internal void SaveSettings()
     {
         Settings.Default.viewBG0 = menuItem_defaultBG0.IsChecked;
         Settings.Default.viewBG1 = menuItem_defaultBG1.IsChecked;
@@ -288,7 +289,7 @@ public partial class FormMain
         foreach (string name in ThemeSwitcher.Themes.Keys)
         {
             var i = new MenuItem { Header = name.Replace("_", "__") };
-            i.Click += (o, ev) => { ThemeSwitcher.ProjectThemeName = name; };
+            i.Click += (o, ev) => { ThemeSwitcher.ProjectThemeName = name; ThemeSwitcher.Persist(); };
             items.Add(i);
         }
 

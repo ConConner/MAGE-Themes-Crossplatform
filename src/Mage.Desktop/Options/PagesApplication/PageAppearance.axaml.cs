@@ -116,6 +116,7 @@ public partial class PageAppearance : UserControl, IReloadablePage
         string key = SelectedName;
         if (key == null) return;
         ThemeSwitcher.ProjectThemeName = key;
+        ThemeSwitcher.Persist();
         selectedTheme = ThemeSwitcher.ProjectTheme;
 
         init = true;
@@ -220,6 +221,7 @@ public partial class PageAppearance : UserControl, IReloadablePage
             ThemeSwitcher.ProjectThemeName = newName;
             parent?.PopulateThemeList(null, null);
         }
+        ThemeSwitcher.Persist();
     }
 
     private void btn_remove_Click(object sender, RoutedEventArgs e)
@@ -227,6 +229,7 @@ public partial class PageAppearance : UserControl, IReloadablePage
         string key = SelectedName;
         if (key == null) return;
         ThemeSwitcher.Themes.Remove(key);
+        ThemeSwitcher.Persist();
         int lastIndex = comboBox_theme.SelectedIndex;
         init = true;
         themeNames.RemoveAt(lastIndex);
@@ -249,6 +252,7 @@ public partial class PageAppearance : UserControl, IReloadablePage
         //Very inefficient way of creating a clone of the standard theme but I cant be bothered to implement a proper deep clone function now
         ColorTheme newStandardTheme = ThemeSwitcher.Deserialize<ColorTheme>(ThemeSwitcher.Serialize(ThemeSwitcher.StandardTheme));
         ThemeSwitcher.Themes.Add(name, newStandardTheme);
+        ThemeSwitcher.Persist();
 
         themeNames.Add(name);
         comboBox_theme.SelectedIndex = themeNames.IndexOf(name);
@@ -358,6 +362,7 @@ public partial class PageAppearance : UserControl, IReloadablePage
 
         //Adding theme to dictionary
         ThemeSwitcher.Themes.Add(name, pair.Value);
+        ThemeSwitcher.Persist();
         themeNames.Add(name);
         comboBox_theme.SelectedIndex = themeNames.IndexOf(name);
         parent?.PopulateThemeList(null, null);

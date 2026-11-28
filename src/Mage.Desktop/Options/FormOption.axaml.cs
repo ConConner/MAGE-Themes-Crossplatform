@@ -106,6 +106,8 @@ public partial class FormOption : MageDialog
         if (closed) return;
         closed = true;
         ClosePage(selectedPage);
+        // write the changed options to disk now instead of only when the main window closes
+        (WindowManager.MainWindow as FormMain)?.SaveSettings();
         // detach shared page instances so they can be shown by the next dialog
         contentHost.Content = null;
         statusHost.Content = null;

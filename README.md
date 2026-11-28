@@ -72,7 +72,7 @@ The `...-osx-*.zip` files without `.app` in the name are the bare executable wit
 
 ### Settings and data
 Settings are stored in `%APPDATA%\MAGE-Themes` on Windows, `~/.config/MAGE-Themes` on Linux and
-`~/Library/Application Support/MAGE-Themes` on macOS. Set `MAGE_CONFIG_DIR` to use another folder.
+`~/Library/Application Support/MAGE-Themes` on macOS (older builds: `~/.config/MAGE-Themes`, read once). Set `MAGE_CONFIG_DIR` to use another folder.
 
 ## Popular Projects made with MAGE
 Over the years, several large scale ROM-Hacks have been released that were created with MAGE.

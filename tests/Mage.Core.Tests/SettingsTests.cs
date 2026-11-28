@@ -80,6 +80,32 @@ public class SettingsTests : IDisposable
     }
 
     [Fact]
+    public void FailingSaveIsReported()
+    {
+        // the settings folder is a file -> the save must fail visibly (it used to be silent)
+        string blocker = Path.Combine(dir.Path, "blocked");
+        File.WriteAllText(blocker, "");
+        Environment.SetEnvironmentVariable("MAGE_CONFIG_DIR", blocker);
+        string reported = null;
+        Action<string> handler = e => reported = e;
+        Settings.SaveFailed += handler;
+        try
+        {
+            Assert.False(Settings.Default.Save());
+            Assert.NotNull(reported);
+            Assert.Contains("blocked", reported);
+            Assert.Equal(reported, Settings.Default.LastSaveError);
+        }
+        finally
+        {
+            Settings.SaveFailed -= handler;
+            Environment.SetEnvironmentVariable("MAGE_CONFIG_DIR", dir.Path);
+        }
+        Assert.True(Settings.Default.Save());
+        Assert.Null(Settings.Default.LastSaveError);
+    }
+
+    [Fact]
     public void CorruptFileYieldsDefaults()
     {
         File.WriteAllText(Path.Combine(dir.Path, "settings.json"), "{ this is not json");
