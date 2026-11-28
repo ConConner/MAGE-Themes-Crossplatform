@@ -243,8 +243,8 @@ namespace mage
 
         private static void RunEmulator(string romPath)
         {
-            // check for emulator path
-            string emuPath = AppState.Config.SelectedEmulatorPath;
+            // check for emulator path (paths picked on macOS by older builds end with "/": "Mesen.app/")
+            string emuPath = NormalizeEmulatorPath(AppState.Config.SelectedEmulatorPath);
             string error = null;
             if (string.IsNullOrEmpty(emuPath) && AppState.Config.EmulatorPaths.Count == 0)
             {
@@ -265,23 +265,7 @@ namespace mage
                 return;
             }
 
-            // Cross-platform launch: run the emulator executable directly (no shell). On macOS an .app bundle is
-            // started through "open -a <bundle> --args <rom>".
-            // PORT-NOTE: the original passed the (quoted) path string as the argument line; ArgumentList quotes for us.
-            ProcessStartInfo psi;
-            if (IsMacAppBundle(emuPath) && OperatingSystem.IsMacOS())
-            {
-                psi = new ProcessStartInfo("open") { UseShellExecute = false };
-                psi.ArgumentList.Add("-a");
-                psi.ArgumentList.Add(emuPath);
-                psi.ArgumentList.Add("--args");
-                psi.ArgumentList.Add(romPath);
-            }
-            else
-            {
-                psi = new ProcessStartInfo(emuPath) { UseShellExecute = false };
-                psi.ArgumentList.Add(romPath);
-            }
+            ProcessStartInfo psi = CreateEmulatorStartInfo(emuPath, romPath);
             try { Process.Start(psi); }
             catch (Exception ex)   // PORT-NOTE: e.g. a Windows .exe / a file without the executable bit on Linux or macOS (the original let the exception escape)
             {
@@ -289,11 +273,85 @@ namespace mage
             }
         }
 
-        private static bool IsMacAppBundle(string path)
+        /// <summary>
+        /// How the emulator is started (no shell; ArgumentList quotes the ROM path). A macOS .app bundle is started through the executable
+        /// inside it (<c>Contents/MacOS/&lt;CFBundleExecutable&gt;</c>), so that - like on Windows / Linux - a new emulator process gets the ROM
+        /// as its argument. (<c>open -a Mesen.app --args rom</c> drops the arguments when the emulator is already running.) If the
+        /// executable cannot be found: <c>open -n -a &lt;bundle&gt; --args &lt;rom&gt;</c> (-n: new instance, receives the arguments).
+        /// </summary>
+        public static ProcessStartInfo CreateEmulatorStartInfo(string emuPath, string romPath)
         {
-            return OperatingSystem.IsMacOS()
+            emuPath = NormalizeEmulatorPath(emuPath);
+            ProcessStartInfo psi;
+            if (IsMacAppBundle(emuPath))
+            {
+                string exe = GetBundleExecutable(emuPath);
+                if (exe != null)
+                {
+                    psi = new ProcessStartInfo(exe) { UseShellExecute = false };
+                }
+                else
+                {
+                    psi = new ProcessStartInfo("open") { UseShellExecute = false };
+                    psi.ArgumentList.Add("-n");
+                    psi.ArgumentList.Add("-a");
+                    psi.ArgumentList.Add(emuPath);
+                    psi.ArgumentList.Add("--args");
+                }
+            }
+            else
+            {
+                psi = new ProcessStartInfo(emuPath) { UseShellExecute = false };
+            }
+            psi.ArgumentList.Add(romPath);
+            return psi;
+        }
+
+        /// <summary>Removes a trailing path separator ("/Applications/Mesen.app/" from the macOS picker -> "/Applications/Mesen.app").</summary>
+        public static string NormalizeEmulatorPath(string path)
+        {
+            if (string.IsNullOrEmpty(path)) return path;
+            string trimmed = path.TrimEnd('/', '\\');
+            return trimmed.Length == 0 || trimmed.EndsWith(':') ? path : trimmed;
+        }
+
+        /// <summary>Full path of the main executable of a macOS .app bundle (CFBundleExecutable of Contents/Info.plist), or null.</summary>
+        public static string GetBundleExecutable(string bundlePath)
+        {
+            try
+            {
+                string macOS = Path.Combine(bundlePath, "Contents", "MacOS");
+                string plist = Path.Combine(bundlePath, "Contents", "Info.plist");
+                if (File.Exists(plist))
+                {
+                    // XML plist: <key>CFBundleExecutable</key> <string>Mesen</string>
+                    var m = System.Text.RegularExpressions.Regex.Match(File.ReadAllText(plist),
+                        @"<key>\s*CFBundleExecutable\s*</key>\s*<string>\s*([^<]+?)\s*</string>");
+                    if (m.Success)
+                    {
+                        string exe = Path.Combine(macOS, m.Groups[1].Value);
+                        if (File.Exists(exe)) return exe;
+                    }
+                }
+                // binary plist or no key: the executable named like the bundle, or the only file in Contents/MacOS
+                string byName = Path.Combine(macOS, Path.GetFileNameWithoutExtension(bundlePath));
+                if (File.Exists(byName)) return byName;
+                if (Directory.Exists(macOS))
+                {
+                    string[] files = Directory.GetFiles(macOS);
+                    if (files.Length == 1) return files[0];
+                }
+            }
+            catch (Exception) { }
+            return null;
+        }
+
+        /// <summary>A macOS application bundle: a "*.app" directory with a Contents folder.</summary>
+        public static bool IsMacAppBundle(string path)
+        {
+            return !string.IsNullOrEmpty(path)
                 && path.EndsWith(".app", StringComparison.OrdinalIgnoreCase)
-                && Directory.Exists(path);
+                && Directory.Exists(Path.Combine(path, "Contents"));
         }
 
         private static void AskForNewPath(string msg)

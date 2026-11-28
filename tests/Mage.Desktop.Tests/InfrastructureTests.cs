@@ -219,6 +219,15 @@ public class HotKeyTests
     }
 
     [Fact]
+    public void AppFilterMakesMacAppBundlesSelectable()
+    {
+        var types = mage.UI.FileDialogs.ParseFilter("GBA emulator (*.app)|*.app|All files (*.*)|*.*");
+        Assert.Equal(new[] { "com.apple.application-bundle" }, types[0].AppleUniformTypeIdentifiers);
+        Assert.Equal("/Applications/Mesen.app", mage.UI.FileDialogs.TrimTrailingSeparator("/Applications/Mesen.app/"));
+        Assert.Equal("/", mage.UI.FileDialogs.TrimTrailingSeparator("/"));
+    }
+
+    [Fact]
     public void XamlCtrlGestureLabelsBecomeCmdOnMac()
     {
         var ctrlX = KeyGesture.Parse("Ctrl+Shift+X");

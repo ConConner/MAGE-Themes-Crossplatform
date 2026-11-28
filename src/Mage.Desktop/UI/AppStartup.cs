@@ -81,6 +81,11 @@ public static class AppStartup
     /// <summary>The old single <c>emulatorPath</c> setting moves into <c>Config.EmulatorPaths</c> (FormMain.MigrateSettings).</summary>
     private static void MigrateEmulatorPath()
     {
+        // emulator .app bundles picked on macOS by earlier builds were stored as "/Applications/Mesen.app/" (empty name in the lists)
+        var paths = AppState.Config.EmulatorPaths;
+        for (int i = 0; i < paths.Count; i++) paths[i] = Test.NormalizeEmulatorPath(paths[i]);
+        AppState.Config.SelectedEmulatorPath = Test.NormalizeEmulatorPath(AppState.Config.SelectedEmulatorPath);
+
         Settings s = Settings.Default;
         if (string.IsNullOrEmpty(s.emulatorPath)) return;
         string path = s.emulatorPath;

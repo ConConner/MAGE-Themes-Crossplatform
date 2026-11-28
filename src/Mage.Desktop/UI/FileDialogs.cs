@@ -54,7 +54,11 @@ public static class FileDialogs
                 });
                 continue;
             }
-            result.Add(new FilePickerFileType(description) { Patterns = patterns });
+            var type = new FilePickerFileType(description) { Patterns = patterns };
+            // macOS: .app bundles are only selectable with their uniform type (the "app" extension alone greys them out)
+            if (patterns.Any(p => p.Equals("*.app", StringComparison.OrdinalIgnoreCase)))
+                type.AppleUniformTypeIdentifiers = new[] { "com.apple.application-bundle" };
+            result.Add(type);
         }
         if (parts.Length == 1)   // lone pattern without description
             result.Add(new FilePickerFileType(parts[0].Trim()) { Patterns = new[] { parts[0].Trim() } });
@@ -146,7 +150,18 @@ public static class FileDialogs
         var types = ParseFilter(filter);
         if (types.Count > 0) options.FileTypeFilter = types;
         var files = await sp.OpenFilePickerAsync(options);
-        return files.Select(f => f.TryGetLocalPath()).Where(p => p != null).ToArray();
+        return files.Select(f => TrimTrailingSeparator(f.TryGetLocalPath())).Where(p => p != null).ToArray();
+    }
+
+    /// <summary>
+    /// macOS returns a picked .app bundle (a directory) as "/Applications/Mesen.app/": the trailing separator makes
+    /// Path.GetFileName / GetExtension return "" (empty emulator name, ".app" not recognised).
+    /// </summary>
+    public static string TrimTrailingSeparator(string path)
+    {
+        if (string.IsNullOrEmpty(path)) return path;
+        string trimmed = path.TrimEnd('/', '\\');
+        return trimmed.Length == 0 || trimmed.EndsWith(':') ? path : trimmed;   // keep "/" and "C:\"
     }
 
     private static IStorageProvider GetStorage(Window owner)
