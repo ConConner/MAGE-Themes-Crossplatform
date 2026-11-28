@@ -63,18 +63,18 @@
     </Border>
 
     <!-- panel_input -->
-    <StackPanel x:Name="panel_input" DockPanel.Dock="Left" Width="190" Margin="6,6,0,6">
+    <StackPanel x:Name="panel_input" DockPanel.Dock="Left" Width="250" Margin="6,6,0,6">
       <HeaderedContentControl x:Name="groupBox_imageControl" Classes="group" Header="Image Control">
-        <Grid RowDefinitions="Auto,Auto,Auto,Auto" ColumnDefinitions="Auto,*,Auto,*" RowSpacing="6" ColumnSpacing="4">
+        <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="Auto,*,Auto,*" RowSpacing="6" ColumnSpacing="4">
           <TextBlock x:Name="label_imageOffset" Text="Graphics:" VerticalAlignment="Center" />
           <TextBox x:Name="textBox_imageOffset" Grid.Column="1" Grid.ColumnSpan="3" MaxLength="32767" />
           <TextBlock x:Name="label_paletteOffset" Grid.Row="1" Text="Palette:" VerticalAlignment="Center" />
           <TextBox x:Name="textBox_palOffset" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" MaxLength="32767" TextChanged="textBox_palOffset_TextChanged" />
-          <TextBlock x:Name="label_width" Grid.Row="2" Text="Size:" VerticalAlignment="Center" />
-          <NumericUpDown x:Name="numericUpDown_width" Grid.Row="2" Grid.Column="1" Minimum="1" Maximum="32" Value="32" FormatString="0" MinWidth="0" />
-          <TextBlock x:Name="label_height" Grid.Row="2" Grid.Column="2" Text="X" VerticalAlignment="Center" />
-          <NumericUpDown x:Name="numericUpDown_height" Grid.Row="2" Grid.Column="3" Minimum="1" Maximum="32" Value="32" FormatString="0" MinWidth="0" />
-          <CheckBox x:Name="checkBox_compressed" Grid.Row="3" Grid.ColumnSpan="4" Content="Compressed Graphics" IsCheckedChanged="checkBox_compressed_CheckedChanged" />
+          <TextBlock x:Name="label_width" Grid.Row="2" Grid.ColumnSpan="4" Text="Size (tiles):" VerticalAlignment="Center" />
+          <NumericUpDown x:Name="numericUpDown_width" Grid.Row="3" Grid.ColumnSpan="2" Minimum="1" Maximum="32" Value="32" FormatString="0" MinWidth="0" />
+          <TextBlock x:Name="label_height" Grid.Row="3" Grid.Column="2" Text="X" VerticalAlignment="Center" />
+          <NumericUpDown x:Name="numericUpDown_height" Grid.Row="3" Grid.Column="3" Minimum="1" Maximum="32" Value="32" FormatString="0" MinWidth="0" />
+          <CheckBox x:Name="checkBox_compressed" Grid.Row="4" Grid.ColumnSpan="4" Content="Compressed Graphics" IsCheckedChanged="checkBox_compressed_CheckedChanged" />
         </Grid>
       </HeaderedContentControl>
       <Button x:Name="button_load" Content="Load" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="button_load_Click" />

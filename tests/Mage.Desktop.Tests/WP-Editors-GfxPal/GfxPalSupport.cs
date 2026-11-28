@@ -31,6 +31,7 @@ internal static class GfxPalSupport
     }
 
     public static void Click(Button b) => b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+    public static void Click(SplitButton b) => b.RaiseEvent(new RoutedEventArgs(SplitButton.ClickEvent));
 
     public static void Down(PixelCanvas c, Window w, int x, int y, MouseButton b = MouseButton.Left, RawInputModifiers m = RawInputModifiers.None)
     {
