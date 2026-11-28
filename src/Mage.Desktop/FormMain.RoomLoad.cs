@@ -553,7 +553,11 @@ public partial class FormMain
             }
         }
 
-        roomView.RedrawAll();
+        // block edits (painting / pasting / filling, the hot path while dragging the mouse) only re-render the changed area
+        // (the original had this commented out and always redrew the whole room)
+        // (not with the clipdata values overlay: ClipTypes.DrawValues blends 2 extra tiles beyond the redrawn region a second time)
+        if (a is EditBlocks eb && !ViewValues && roomView.BackgroundImage != null) roomView.Redraw(eb.AffectedRegion);
+        else roomView.RedrawAll();
     }
 
     public void UpdateUiAfterClear()
