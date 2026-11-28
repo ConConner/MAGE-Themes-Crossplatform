@@ -63,9 +63,9 @@
           <TextBlock Classes="groupTitle" Text="Stats" />
           <Grid ColumnDefinitions="Auto,8,60" RowDefinitions="Auto,Auto" RowSpacing="4">
             <TextBlock Grid.Row="0" x:Name="label_health" Text="Health:" VerticalAlignment="Center" />
-            <TextBox Grid.Row="0" Grid.Column="2" x:Name="textBox_health" TextChanged="SpriteTextChanged" />
+            <ctl:HexTextBox Grid.Row="0" Grid.Column="2" x:Name="textBox_health" ValueChanged="SpriteValueChanged" />
             <TextBlock Grid.Row="1" x:Name="label_damage" Text="Damage:" VerticalAlignment="Center" />
-            <TextBox Grid.Row="1" Grid.Column="2" x:Name="textBox_damage" TextChanged="SpriteTextChanged" />
+            <ctl:HexTextBox Grid.Row="1" Grid.Column="2" x:Name="textBox_damage" ValueChanged="SpriteValueChanged" />
           </Grid>
           <TextBlock x:Name="label_reduction" Text="Suit reduction:" Margin="0,4,0,0" />
           <ComboBox x:Name="comboBox_reduction" HorizontalAlignment="Stretch" SelectedIndex="0" SelectionChanged="SpriteSelChanged">
@@ -86,32 +86,32 @@
             <TextBlock Grid.Row="0" Grid.Column="2" x:Name="label_totalProb" Text="400" HorizontalAlignment="Right" VerticalAlignment="Center" />
             <TextBlock Grid.Row="0" Grid.Column="4" x:Name="label_totalPercent" Text="100%" HorizontalAlignment="Right" VerticalAlignment="Center" />
           <TextBlock Grid.Row="1" Grid.Column="0" x:Name="label_healthX" Text="Health X:" VerticalAlignment="Center" />
-          <TextBox Grid.Row="1" Grid.Column="2" x:Name="textBox_healthX" Width="56" TextChanged="textBox_dropProb_TextChanged" />
-          <TextBox Grid.Row="1" Grid.Column="4" x:Name="textBox_healthXP" Width="56" TextChanged="textBox_dropPercent_TextChanged" />
+          <ctl:HexTextBox Grid.Row="1" Grid.Column="2" x:Name="textBox_healthX" Width="56" ValueChanged="textBox_dropProb_TextChanged" />
+          <TextBox Grid.Row="1" Grid.Column="4" x:Name="textBox_healthXP" Width="56" />
           <TextBlock Grid.Row="2" Grid.Column="0" x:Name="label_missileX" Text="Missile X:" VerticalAlignment="Center" />
-          <TextBox Grid.Row="2" Grid.Column="2" x:Name="textBox_missileX" Width="56" TextChanged="textBox_dropProb_TextChanged" />
-          <TextBox Grid.Row="2" Grid.Column="4" x:Name="textBox_missileXP" Width="56" TextChanged="textBox_dropPercent_TextChanged" />
+          <ctl:HexTextBox Grid.Row="2" Grid.Column="2" x:Name="textBox_missileX" Width="56" ValueChanged="textBox_dropProb_TextChanged" />
+          <TextBox Grid.Row="2" Grid.Column="4" x:Name="textBox_missileXP" Width="56" />
           <TextBlock Grid.Row="3" Grid.Column="0" x:Name="label_redX" Text="Red X:" VerticalAlignment="Center" />
-          <TextBox Grid.Row="3" Grid.Column="2" x:Name="textBox_redX" Width="56" TextChanged="textBox_dropProb_TextChanged" />
-          <TextBox Grid.Row="3" Grid.Column="4" x:Name="textBox_redXP" Width="56" TextChanged="textBox_dropPercent_TextChanged" />
+          <ctl:HexTextBox Grid.Row="3" Grid.Column="2" x:Name="textBox_redX" Width="56" ValueChanged="textBox_dropProb_TextChanged" />
+          <TextBox Grid.Row="3" Grid.Column="4" x:Name="textBox_redXP" Width="56" />
           <TextBlock Grid.Row="4" Grid.Column="0" x:Name="label_noDrop" Text="No drop:" VerticalAlignment="Center" />
-          <TextBox Grid.Row="4" Grid.Column="2" x:Name="textBox_noDrop" Width="56" TextChanged="textBox_dropProb_TextChanged" />
-          <TextBox Grid.Row="4" Grid.Column="4" x:Name="textBox_noDropP" Width="56" TextChanged="textBox_dropPercent_TextChanged" />
+          <ctl:HexTextBox Grid.Row="4" Grid.Column="2" x:Name="textBox_noDrop" Width="56" ValueChanged="textBox_dropProb_TextChanged" />
+          <TextBox Grid.Row="4" Grid.Column="4" x:Name="textBox_noDropP" Width="56" />
           <TextBlock Grid.Row="5" Grid.Column="0" x:Name="label_smallHealth" Text="Small health:" VerticalAlignment="Center" />
-          <TextBox Grid.Row="5" Grid.Column="2" x:Name="textBox_smallHealth" Width="56" TextChanged="textBox_dropProb_TextChanged" />
-          <TextBox Grid.Row="5" Grid.Column="4" x:Name="textBox_smallHealthP" Width="56" TextChanged="textBox_dropPercent_TextChanged" />
+          <ctl:HexTextBox Grid.Row="5" Grid.Column="2" x:Name="textBox_smallHealth" Width="56" ValueChanged="textBox_dropProb_TextChanged" />
+          <TextBox Grid.Row="5" Grid.Column="4" x:Name="textBox_smallHealthP" Width="56" />
           <TextBlock Grid.Row="6" Grid.Column="0" x:Name="label_largeHealth" Text="Large health:" VerticalAlignment="Center" />
-          <TextBox Grid.Row="6" Grid.Column="2" x:Name="textBox_largeHealth" Width="56" TextChanged="textBox_dropProb_TextChanged" />
-          <TextBox Grid.Row="6" Grid.Column="4" x:Name="textBox_largeHealthP" Width="56" TextChanged="textBox_dropPercent_TextChanged" />
+          <ctl:HexTextBox Grid.Row="6" Grid.Column="2" x:Name="textBox_largeHealth" Width="56" ValueChanged="textBox_dropProb_TextChanged" />
+          <TextBox Grid.Row="6" Grid.Column="4" x:Name="textBox_largeHealthP" Width="56" />
           <TextBlock Grid.Row="7" Grid.Column="0" x:Name="label_missile" Text="Missile:" VerticalAlignment="Center" />
-          <TextBox Grid.Row="7" Grid.Column="2" x:Name="textBox_missile" Width="56" TextChanged="textBox_dropProb_TextChanged" />
-          <TextBox Grid.Row="7" Grid.Column="4" x:Name="textBox_missileP" Width="56" TextChanged="textBox_dropPercent_TextChanged" />
+          <ctl:HexTextBox Grid.Row="7" Grid.Column="2" x:Name="textBox_missile" Width="56" ValueChanged="textBox_dropProb_TextChanged" />
+          <TextBox Grid.Row="7" Grid.Column="4" x:Name="textBox_missileP" Width="56" />
           <TextBlock Grid.Row="8" Grid.Column="0" x:Name="label_superMissile" Text="Super missile:" VerticalAlignment="Center" />
-          <TextBox Grid.Row="8" Grid.Column="2" x:Name="textBox_superMissile" Width="56" TextChanged="textBox_dropProb_TextChanged" />
-          <TextBox Grid.Row="8" Grid.Column="4" x:Name="textBox_superMissileP" Width="56" TextChanged="textBox_dropPercent_TextChanged" />
+          <ctl:HexTextBox Grid.Row="8" Grid.Column="2" x:Name="textBox_superMissile" Width="56" ValueChanged="textBox_dropProb_TextChanged" />
+          <TextBox Grid.Row="8" Grid.Column="4" x:Name="textBox_superMissileP" Width="56" />
           <TextBlock Grid.Row="9" Grid.Column="0" x:Name="label_powerBomb" Text="Power bomb:" VerticalAlignment="Center" />
-          <TextBox Grid.Row="9" Grid.Column="2" x:Name="textBox_powerBomb" Width="56" TextChanged="textBox_dropProb_TextChanged" />
-          <TextBox Grid.Row="9" Grid.Column="4" x:Name="textBox_powerBombP" Width="56" TextChanged="textBox_dropPercent_TextChanged" />
+          <ctl:HexTextBox Grid.Row="9" Grid.Column="2" x:Name="textBox_powerBomb" Width="56" ValueChanged="textBox_dropProb_TextChanged" />
+          <TextBox Grid.Row="9" Grid.Column="4" x:Name="textBox_powerBombP" Width="56" />
 
           </Grid>
         </StackPanel>
@@ -123,7 +123,7 @@
           <TextBlock Classes="groupTitle" Text="Graphics" />
           <TextBlock x:Name="label_gfxOffset" Text="GFX offset:" />
           <Grid ColumnDefinitions="80,6,Auto">
-            <TextBox x:Name="textBox_gfxOffsetVal" TextChanged="SpriteTextChanged" />
+            <ctl:HexTextBox x:Name="textBox_gfxOffsetVal" ValueChanged="SpriteValueChanged" />
             <Button Grid.Column="2" x:Name="button_editGFX" Content="Edit" Click="button_editGFX_Click" />
           </Grid>
           <StackPanel Orientation="Horizontal" Spacing="6">
@@ -132,7 +132,7 @@
           </StackPanel>
           <TextBlock x:Name="label_palOffset" Text="Palette offset:" />
           <Grid ColumnDefinitions="80,6,Auto">
-            <TextBox x:Name="textBox_palOffsetVal" TextChanged="SpriteTextChanged" />
+            <ctl:HexTextBox x:Name="textBox_palOffsetVal" ValueChanged="SpriteValueChanged" />
             <Button Grid.Column="2" x:Name="button_editPalette" Content="Edit" Click="button_editPalette_Click" />
           </Grid>
         </StackPanel>
@@ -154,7 +154,7 @@
             <CheckBox Grid.Row="3" Grid.Column="2" x:Name="checkBox_frozen" Content="Can be frozen" IsCheckedChanged="SpriteCheckChanged" />
           </Grid>
           <StackPanel Orientation="Horizontal" Spacing="6">
-            <TextBox x:Name="textBox_iceResistance" Width="56" TextChanged="textBox_iceResistance_TextChanged" />
+            <ctl:HexTextBox x:Name="textBox_iceResistance" Width="56" ValueChanged="textBox_iceResistance_ValueChanged" />
             <TextBlock x:Name="label_iceResistance" Text="Freezing Resistance" VerticalAlignment="Center" />
           </StackPanel>
         </StackPanel>
@@ -163,7 +163,7 @@
       <!-- AI offset -->
       <StackPanel Grid.Row="6" Grid.Column="0" Orientation="Horizontal" Spacing="6">
         <TextBlock x:Name="label_AI" Text="AI offset:" VerticalAlignment="Center" />
-        <TextBox x:Name="textBox_AIoffset" IsReadOnly="True" Width="90" />
+        <ctl:HexTextBox x:Name="textBox_AIoffset" IsReadOnly="True" Width="90" />
       </StackPanel>
     </Grid>
   </DockPanel>

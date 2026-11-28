@@ -1,5 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia;
+using mage.Controls;
 using mage.Editors.NewEditors;
 using mage.Platform;
 using mage.UI;
@@ -29,7 +31,7 @@ namespace mage
         private bool preventCheckUnsaved = false;
 
         // the drop probability / percentage boxes (the original enumerated the Controls of the group box / panel)
-        private TextBox[] dropProbBoxes;
+        private HexTextBox[] dropProbBoxes;
         private TextBox[] dropPercentBoxes;
 
         // Properties
@@ -80,11 +82,13 @@ namespace mage
             this.sprite2ID = 0;
             this.romStream = ROM.Stream;
 
-            dropProbBoxes = new TextBox[] { textBox_healthX, textBox_missileX, textBox_redX, textBox_noDrop, textBox_smallHealth,
+            dropProbBoxes = new HexTextBox[] { textBox_healthX, textBox_missileX, textBox_redX, textBox_noDrop, textBox_smallHealth,
                 textBox_largeHealth, textBox_missile, textBox_superMissile, textBox_powerBomb };
             dropPercentBoxes = new TextBox[] { textBox_healthXP, textBox_missileXP, textBox_redXP, textBox_noDropP, textBox_smallHealthP,
                 textBox_largeHealthP, textBox_missileP, textBox_superMissileP, textBox_powerBombP };
             Closing += FormSprite_FormClosing;
+            foreach (TextBox pb in dropPercentBoxes)
+                pb.GetObservable(TextBox.TextProperty).Subscribe(_ => textBox_dropPercent_TextChanged(pb, EventArgs.Empty));
 
             if (sprite1ID >= Version.NumOfSprites1) sprite1ID = 0;
 
@@ -341,7 +345,7 @@ namespace mage
 
             try
             {
-                foreach (TextBox ctrl in dropProbBoxes)
+                foreach (HexTextBox ctrl in dropProbBoxes)
                 {
                     if (ctrl.IsEnabled)
                     {
@@ -403,7 +407,7 @@ namespace mage
             }
         }
 
-        private void textBox_dropProb_TextChanged(object sender, TextChangedEventArgs e)
+        private void textBox_dropProb_TextChanged(object sender, EventArgs e)
         {
             if (status == null) { return; }
             UpdateDropTotal();
@@ -414,7 +418,7 @@ namespace mage
             try
             {
                 //update percentage text field
-                TextBox b = sender as TextBox;
+                HexTextBox b = sender as HexTextBox;
                 TextBox percentageBox = this.FindControl<TextBox>(b.Name + "P");
 
                 double percentage = Math.Round((double)Hex.ToInt(b.Text) / 0x400 * 100, 1);
@@ -427,7 +431,7 @@ namespace mage
             updatingValues = false;
         }
 
-        private void textBox_dropPercent_TextChanged(object sender, TextChangedEventArgs e)
+        private void textBox_dropPercent_TextChanged(object sender, EventArgs e)
         {
             if (status == null) { return; }
             UpdatePercentageTotal();
@@ -439,7 +443,7 @@ namespace mage
             {
                 //update prob text field
                 TextBox b = sender as TextBox;
-                TextBox probBox = this.FindControl<TextBox>(b.Name.Remove(b.Name.Length - 1));
+                HexTextBox probBox = this.FindControl<HexTextBox>(b.Name.Remove(b.Name.Length - 1));
 
                 int value = (int)Math.Round(0x400 * (Math.Round(Convert.ToDouble(b.Text, CultureInfo.CurrentCulture), 1) / 100), 0);
                 probBox.Text = Hex.ToString(value);
@@ -451,8 +455,7 @@ namespace mage
             updatingValues = false;
         }
 
-        private void SpriteTextChanged(object sender, TextChangedEventArgs e) => SpriteValueChanged(sender, e);
-        private void SpriteCheckChanged(object sender, RoutedEventArgs e) => SpriteValueChanged(sender, e);
+                private void SpriteCheckChanged(object sender, RoutedEventArgs e) => SpriteValueChanged(sender, e);
         private void SpriteNumChanged(object sender, NumericUpDownValueChangedEventArgs e) => SpriteValueChanged(sender, e);
         private void SpriteSelChanged(object sender, SelectionChangedEventArgs e) => SpriteValueChanged(sender, e);
 
@@ -542,7 +545,7 @@ namespace mage
             }
         }
 
-        private void textBox_iceResistance_TextChanged(object sender, TextChangedEventArgs e)
+        private void textBox_iceResistance_ValueChanged(object sender, EventArgs e)
         {
             if (status == null) { return; }
             if (!loading) { status.ChangeMade(); }
