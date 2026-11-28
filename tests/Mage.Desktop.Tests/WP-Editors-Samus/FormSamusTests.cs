@@ -410,4 +410,140 @@ public class FormSamusTests
             Assert.Equal(7, reloaded.Oam.Frames[0].duration);
         }));
     }
+
+    private static void Key(Control target, Key key, KeyModifiers modifiers = KeyModifiers.None)
+    {
+        target.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = key, KeyModifiers = modifiers });
+        HeadlessTestHelper.Pump();
+    }
+
+    [AvaloniaFact]
+    public void DraggingAPartWithTheMouseMovesItLikeTheCoreEdit()
+    {
+        byte[] ui = null, core = null;
+        int offset = 0;
+        bool snap = Program.Config.SamusEditorSnapParts;
+        Program.Config.SamusEditorSnapParts = false;          // the snapping to other parts would shift the target position
+        try
+        {
+            Assert.True(HeadlessTestHelper.WithRom(() =>
+            {
+                var form = Open();
+                offset = AnimOffset(form);
+                var oam = form.FindControl<PixelCanvas>("tileDisplay_oam");
+                var anim = new SamusAnimation(offset);
+                var part = anim.Oam.Frames[0].parts[0];
+
+                // the part's middle in canvas pixels
+                int cx = part.xPos + OAM.FrameOriginX + part.Dimensions.Width / 2;
+                int cy = part.yPos + OAM.FrameOriginY + part.Dimensions.Height / 2;
+                Point from = WindowPoint(form, oam, cx, cy);
+                form.MouseMove(from);
+                form.MouseDown(from, MouseButton.Left);
+                Assert.Equal(0, form.FindControl<ComboBox>("comboBox_part").SelectedIndex);   // the part under the mouse is selected
+                Point to = WindowPoint(form, oam, cx + 6, cy - 3);
+                form.MouseMove(to, RawInputModifiers.LeftMouseButton);
+                form.MouseUp(to, MouseButton.Left);
+                HeadlessTestHelper.Pump();
+
+                int selected = form.FindControl<ComboBox>("comboBox_part").SelectedIndex;
+                Assert.True(selected >= 0);
+                Assert.True(form.FindControl<Button>("button_save").IsEnabled);
+                form.FindControl<Button>("button_save").RaiseClick();
+                HeadlessTestHelper.Pump();
+                ui = SamusTestUtil.RomImage();
+                moved = selected;
+                form.Close();
+            }));
+
+            Assert.True(HeadlessTestHelper.WithRom(() =>
+            {
+                var anim = new SamusAnimation(offset);
+                var p = anim.Oam.Frames[0].parts[moved];
+                p.xPos += 6;
+                p.yPos -= 3;
+                anim.Oam.Frames[0].parts[moved] = p;
+                anim.Save(ROM.Stream);
+                core = SamusTestUtil.RomImage();
+            }));
+            Assert.True(core.SequenceEqual(ui), "ROM differs from the Core edit");
+        }
+        finally { Program.Config.SamusEditorSnapParts = snap; }
+    }
+    private static int moved;
+
+    [AvaloniaFact]
+    public void CopyAndPasteAddsThePartsAndUndoRemovesThem()
+    {
+        Assert.True(HeadlessTestHelper.WithRom(() =>
+        {
+            var form = Open();
+            var parts = form.FindControl<ComboBox>("comboBox_part");
+            var oam = form.FindControl<PixelCanvas>("tileDisplay_oam");
+            int count = parts.ItemCount;
+            parts.SelectedIndex = 1;
+            HeadlessTestHelper.Pump();
+            Assert.True(form.FindControl<Button>("button_copy").IsEnabled);
+
+            Key(oam, Avalonia.Input.Key.C, KeyModifiers.Control);
+            Key(oam, Avalonia.Input.Key.V, KeyModifiers.Control);
+            Assert.Equal(count + 1, parts.ItemCount);
+
+            Key(oam, Avalonia.Input.Key.Z, KeyModifiers.Control);
+            Assert.Equal(count, parts.ItemCount);
+            Key(oam, Avalonia.Input.Key.Z, KeyModifiers.Control | KeyModifiers.Shift);
+            Assert.Equal(count + 1, parts.ItemCount);
+
+            // cut (Ctrl+X) removes the selected part (redo does not select anything)
+            parts.SelectedIndex = count;
+            HeadlessTestHelper.Pump();
+            Key(oam, Avalonia.Input.Key.X, KeyModifiers.Control);
+            Assert.Equal(count, parts.ItemCount);
+
+            // H / Y flip the selected part
+            parts.SelectedIndex = 0;
+            HeadlessTestHelper.Pump();
+            var flipX = form.FindControl<CheckBox>("checkBox_xFlip");
+            bool was = flipX.IsChecked == true;
+            Key(oam, Avalonia.Input.Key.H);
+            Assert.Equal(!was, flipX.IsChecked == true);
+            Key(oam, Avalonia.Input.Key.Delete);
+            Assert.Equal(count - 1, parts.ItemCount);
+
+            // arrow keys move a part by one pixel: one undo step per key burst
+            parts.SelectedIndex = 0;
+            HeadlessTestHelper.Pump();
+            var x = form.FindControl<TextBox>("textBox_x");
+            int x0 = Hex.ToInt(x.Text);
+            Key(oam, Avalonia.Input.Key.Right);
+            Key(oam, Avalonia.Input.Key.Right);
+            Assert.Equal((x0 + 2) & 0x1FF, Hex.ToInt(x.Text));
+
+            form.FindControl<Button>("button_save").RaiseClick();     // Close() would ask about the unsaved changes
+            HeadlessTestHelper.Pump();
+            form.Close();
+        }));
+    }
+
+    [AvaloniaFact]
+    public void ScreenshotWithASelectedPartAndOutlines()
+    {
+        Assert.True(HeadlessTestHelper.WithRom(() =>
+        {
+            bool outlines = Program.Config.SamusEditorViewPartOutlines;
+            Program.Config.SamusEditorViewPartOutlines = true;
+            try
+            {
+                var form = Open();
+                form.FindControl<ComboBox>("comboBox_part").SelectedIndex = 1;
+                HeadlessTestHelper.Pump();
+                SamusTestUtil.Shot(form, "FormSamus-part-light");
+                SamusTestUtil.Dark();
+                SamusTestUtil.Shot(form, "FormSamus-part-dark");
+                SamusTestUtil.Light();
+                form.Close();
+            }
+            finally { Program.Config.SamusEditorViewPartOutlines = outlines; }
+        }));
+    }
 }
