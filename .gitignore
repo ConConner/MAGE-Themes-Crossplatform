@@ -366,3 +366,15 @@ FodyWeavers.xsd
 *.sav
 /artifacts/
 screenshots/
+# release packaging (build/package.sh)
+/publish/
+*.tar.gz
+# never commit ROMs, saves or savestates
+*.gb
+*.gbc
+*.srm
+*.sgm
+*.ss[0-9]
+# OS / editor noise
+.DS_Store
+Thumbs.db
