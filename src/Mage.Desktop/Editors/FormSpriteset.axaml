@@ -1,0 +1,151 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ctl="using:mage.Controls"
+        x:Class="mage.FormSpriteset"
+        Title="Spriteset Editor"
+        SizeToContent="WidthAndHeight" CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Icon="avares://MAGE/Assets/mage.ico">
+  <Window.Styles>
+    <Style Selector="Border.group">
+      <Setter Property="BorderBrush" Value="{DynamicResource MagePrimaryOutlineBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="3" />
+      <Setter Property="Padding" Value="8,4,8,8" />
+    </Style>
+    <Style Selector="TextBlock.groupTitle">
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Margin" Value="0,0,0,4" />
+    </Style>
+    <Style Selector="TextBlock.rowLabel">
+      <Setter Property="Height" Value="16" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="VerticalAlignment" Value="Top" />
+    </Style>
+    <Style Selector="Button.tool">
+      <Setter Property="Padding" Value="6,2" />
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+  </Window.Styles>
+
+  <DockPanel>
+    <!-- status strip -->
+    <Border DockPanel.Dock="Bottom" Padding="8,3" Background="{DynamicResource MagePanelBackgroundBrush}">
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+        <TextBlock Grid.Column="0" x:Name="statusLabel_changes" Text="-" VerticalAlignment="Center" MinHeight="16" />
+        <DropDownButton Grid.Column="1" x:Name="statusStrip_import" Classes="tool" Content="Import">
+          <DropDownButton.Flyout>
+            <MenuFlyout Placement="TopEdgeAlignedRight">
+              <MenuItem x:Name="statusStrip_importRaw" Header="Raw..." Click="statusStrip_importRaw_Click" />
+            </MenuFlyout>
+          </DropDownButton.Flyout>
+        </DropDownButton>
+        <DropDownButton Grid.Column="2" x:Name="statusStrip_export" Classes="tool" Content="Export">
+          <DropDownButton.Flyout>
+            <MenuFlyout Placement="TopEdgeAlignedRight">
+              <MenuItem x:Name="statusStrip_exportRaw" Header="Raw..." Click="statusStrip_exportRaw_Click" />
+            </MenuFlyout>
+          </DropDownButton.Flyout>
+        </DropDownButton>
+      </Grid>
+    </Border>
+
+    <Grid Margin="12" ColumnDefinitions="Auto,12,Auto" RowDefinitions="Auto,12,Auto">
+      <!-- left: graphics + palette -->
+      <StackPanel Grid.Column="0" Grid.RowSpan="3" Spacing="12">
+        <Border Classes="group" x:Name="groupBox_gfx">
+          <StackPanel>
+            <TextBlock Classes="groupTitle" Text="Graphics" />
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <StackPanel Width="14">
+                <TextBlock Classes="rowLabel" x:Name="label_gfx0" Text="0" />
+                <TextBlock Classes="rowLabel" x:Name="label_gfx1" Text="1" />
+                <TextBlock Classes="rowLabel" x:Name="label_gfx2" Text="2" />
+                <TextBlock Classes="rowLabel" x:Name="label_gfx3" Text="3" />
+                <TextBlock Classes="rowLabel" x:Name="label_gfx4" Text="4" />
+                <TextBlock Classes="rowLabel" x:Name="label_gfx5" Text="5" />
+                <TextBlock Classes="rowLabel" x:Name="label_gfx6" Text="6" />
+                <TextBlock Classes="rowLabel" x:Name="label_gfx7" Text="7" />
+              </StackPanel>
+              <Border Width="258" Height="130" BorderBrush="{DynamicResource MageSecondaryOutlineBrush}" BorderThickness="1" Background="{DynamicResource MageCanvasBackgroundBrush}">
+                <ctl:PixelCanvas x:Name="pictureBox_tiles" Zoom="1" HorizontalAlignment="Left" VerticalAlignment="Top" />
+              </Border>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+        <Border Classes="group" x:Name="groupBox_palette">
+          <StackPanel>
+            <TextBlock Classes="groupTitle" Text="Palette" />
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <StackPanel Width="14">
+                <TextBlock Classes="rowLabel" x:Name="label_pal0" Text="0" />
+                <TextBlock Classes="rowLabel" x:Name="label_pal1" Text="1" />
+                <TextBlock Classes="rowLabel" x:Name="label_pal2" Text="2" />
+                <TextBlock Classes="rowLabel" x:Name="label_pal3" Text="3" />
+                <TextBlock Classes="rowLabel" x:Name="label_pal4" Text="4" />
+                <TextBlock Classes="rowLabel" x:Name="label_pal5" Text="5" />
+                <TextBlock Classes="rowLabel" x:Name="label_pal6" Text="6" />
+                <TextBlock Classes="rowLabel" x:Name="label_pal7" Text="7" />
+              </StackPanel>
+              <Border Width="259" Height="131" BorderBrush="{DynamicResource MageSecondaryOutlineBrush}" BorderThickness="1" Background="{DynamicResource MageCanvasBackgroundBrush}">
+                <ctl:PixelCanvas x:Name="pictureBox_palette" Zoom="1" HorizontalAlignment="Left" VerticalAlignment="Top" />
+              </Border>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+      <!-- right top: preview -->
+      <Border Grid.Column="2" Grid.Row="0" Classes="group" x:Name="groupBox_preview" Width="290" Height="170">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Top" Classes="groupTitle" Text="Preview" />
+          <ctl:ExtendedPanel x:Name="panel1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                             Background="{DynamicResource MageCanvasBackgroundBrush}">
+            <ctl:PixelCanvas x:Name="pictureBox_preview" Zoom="1" HorizontalAlignment="Left" VerticalAlignment="Top" />
+          </ctl:ExtendedPanel>
+        </DockPanel>
+      </Border>
+
+      <!-- right bottom -->
+      <Grid Grid.Column="2" Grid.Row="2" ColumnDefinitions="*,8,*" RowDefinitions="Auto,Auto,*">
+        <Border Grid.Column="0" Classes="group" x:Name="groupBox_select">
+          <StackPanel Spacing="6">
+            <TextBlock Classes="groupTitle" Text="Select" />
+            <Grid ColumnDefinitions="Auto,6,*" RowDefinitions="Auto,Auto" RowSpacing="6">
+              <TextBlock Grid.Row="0" x:Name="label_spriteset" Text="Spriteset:" VerticalAlignment="Center" />
+              <ComboBox Grid.Row="0" Grid.Column="2" x:Name="comboBox_spriteset" MinWidth="60" SelectionChanged="comboBox_spriteset_SelectedIndexChanged" />
+              <TextBlock Grid.Row="1" x:Name="label_slot" Text="Slot:" VerticalAlignment="Center" />
+              <ComboBox Grid.Row="1" Grid.Column="2" x:Name="comboBox_slot" MinWidth="60" SelectionChanged="comboBox_slot_SelectedIndexChanged" />
+            </Grid>
+            <Button x:Name="button_addSlot" Content="Add slot" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="button_addSlot_Click" />
+            <Button x:Name="button_removeSlot" Content="Remove slot" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="button_removeSlot_Click" />
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="2" Classes="group" x:Name="groupBox_edit">
+          <StackPanel Spacing="6">
+            <TextBlock Classes="groupTitle" Text="Edit" />
+            <Grid ColumnDefinitions="Auto,6,*" RowDefinitions="Auto,Auto" RowSpacing="6">
+              <TextBlock Grid.Row="0" x:Name="label_sprite" Text="Sprite:" VerticalAlignment="Center" />
+              <ComboBox Grid.Row="0" Grid.Column="2" x:Name="comboBox_sprite" MinWidth="60" SelectionChanged="comboBox_sprite_SelectedIndexChanged" />
+              <TextBlock Grid.Row="1" x:Name="label_gfxRow" Text="GFX row:" VerticalAlignment="Center" />
+              <ComboBox Grid.Row="1" Grid.Column="2" x:Name="comboBox_gfxRow" MinWidth="60" SelectionChanged="comboBox_gfxRow_SelectedIndexChanged">
+                <ComboBoxItem>0</ComboBoxItem><ComboBoxItem>1</ComboBoxItem><ComboBoxItem>2</ComboBoxItem>
+                <ComboBoxItem>3</ComboBoxItem><ComboBoxItem>4</ComboBoxItem><ComboBoxItem>5</ComboBoxItem>
+                <ComboBoxItem>6</ComboBoxItem><ComboBoxItem>7</ComboBoxItem><ComboBoxItem>8</ComboBoxItem>
+              </ComboBox>
+            </Grid>
+            <Button x:Name="button_editSprite" Content="Edit sprite" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="button_editSprite_Click" />
+          </StackPanel>
+        </Border>
+        <StackPanel Grid.Row="2" Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Bottom" Margin="0,8,0,0">
+          <TextBlock x:Name="label_offset" Text="Offset:" VerticalAlignment="Center" />
+          <TextBox x:Name="textBox_spritesetOffsetVal" IsReadOnly="True" Width="80" />
+        </StackPanel>
+        <StackPanel Grid.Row="2" Grid.Column="2" Spacing="6" Margin="0,8,0,0">
+          <Button x:Name="button_apply" Content="Apply" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" IsEnabled="False" Click="button_apply_Click" />
+          <Button x:Name="button_close" Content="Close" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="button_close_Click" />
+        </StackPanel>
+      </Grid>
+    </Grid>
+  </DockPanel>
+</Window>
