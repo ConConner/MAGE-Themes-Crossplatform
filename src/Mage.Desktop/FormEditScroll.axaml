@@ -1,0 +1,30 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="mage.FormEditScroll"
+        Title="Edit Scroll"
+        Width="320" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Icon="avares://MAGE/Assets/mage.ico">
+  <DockPanel>
+    <Border DockPanel.Dock="Bottom" Padding="8,3" Background="{DynamicResource MagePanelBackgroundBrush}" BorderBrush="{DynamicResource MageSecondaryOutlineBrush}" BorderThickness="0,1,0,0">
+      <TextBlock Name="statusLabel_changes" Text="-" />
+    </Border>
+    <StackPanel Margin="12" Spacing="10">
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+        <TextBlock Name="label_direction" Text="Extended bounds:" VerticalAlignment="Center" />
+        <ComboBox Grid.Column="1" Name="comboBox_direction" HorizontalAlignment="Stretch" SelectionChanged="comboBox_direction_SelectedIndexChanged">
+          <ComboBoxItem>None</ComboBoxItem>
+          <ComboBoxItem>Left</ComboBoxItem>
+          <ComboBoxItem>Right</ComboBoxItem>
+          <ComboBoxItem>Top</ComboBoxItem>
+          <ComboBoxItem>Bottom</ComboBoxItem>
+        </ComboBox>
+      </Grid>
+      <CheckBox Name="checkBox_breakable" Content="Triggered by breakable block" IsCheckedChanged="checkBox_breakable_CheckedChanged" />
+      <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Left">
+        <Button Name="button_apply" Content="Apply" MinWidth="75" Click="button_apply_Click" />
+        <Button Name="button_close" Content="Close" MinWidth="75" Click="button_close_Click" />
+      </StackPanel>
+    </StackPanel>
+  </DockPanel>
+</Window>

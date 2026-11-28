@@ -1,0 +1,40 @@
+<ui:MageDialog xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:mage.UI"
+        xmlns:local="using:mage"
+        x:Class="mage.Tools.BackgroundPropertyDialog"
+        Title="Background Properties"
+        Width="380" SizeToContent="Height" CanResize="False">
+  <StackPanel Margin="12" Spacing="8">
+    <local:GroupPanel Header="Metroid: Zero Mission" Name="grp_zm">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+        <StackPanel Spacing="6">
+        <Button Name="btn_31" Tag="49" Content="Moving BG2 (Kraid, Chozo pillar)" Click="buttonClicked" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" />
+        <Button Name="btn_40" Tag="64" Content="Normal LZ77, water, rain, etc." Click="buttonClicked" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" />
+        <Button Name="btn_45" Tag="69" Content="Dark around Samus" Click="buttonClicked" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" />
+        <Button Name="btn_46" Tag="70" Content="BG starts from bottom" Click="buttonClicked" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" />
+        </StackPanel>
+        <Button Grid.Column="1" Name="btn_10" Tag="16" Content="Normal RLE" VerticalAlignment="Top" Click="buttonClicked" />
+      </Grid>
+    </local:GroupPanel>
+    <local:GroupPanel Header="Metroid: Fusion" Name="grp_fusion">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+        <StackPanel Spacing="6">
+        <Button Name="btn_12" Tag="18" Content="Dark when power is out" Click="buttonClicked" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" />
+        <Button Name="btn_14" Tag="20" Content="Unknown" Click="buttonClicked" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" />
+        <Button Name="btn_40f" Tag="64" Content="Normal LZ77, water, snow, etc." Click="buttonClicked" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" />
+        <Button Name="btn_41" Tag="65" Content="Nightmare's room" Click="buttonClicked" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" />
+        <Button Name="btn_43" Tag="67" Content="Always dark" Click="buttonClicked" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" />
+        <Button Name="btn_44" Tag="68" Content="SA-X room" Click="buttonClicked" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" />
+        <Button Name="btn_45f" Tag="69" Content="Dark at beginning of game" Click="buttonClicked" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" />
+        <Button Name="btn_46f" Tag="70" Content="Water drain room" Click="buttonClicked" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" />
+        <Button Name="btn_47" Tag="71" Content="Fog" Click="buttonClicked" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" />
+        <Button Name="btn_48" Tag="72" Content="Meltdown" Click="buttonClicked" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" />
+        <Button Name="btn_49" Tag="73" Content="Nightmare shadow" Click="buttonClicked" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" />
+        <Button Name="btn_4A" Tag="74" Content="SR388 (Omega fight)" Click="buttonClicked" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" />
+        </StackPanel>
+        <Button Grid.Column="1" Name="btn_10f" Tag="16" Content="Normal RLE" VerticalAlignment="Top" Click="buttonClicked" />
+      </Grid>
+    </local:GroupPanel>
+  </StackPanel>
+</ui:MageDialog>

@@ -1,0 +1,11 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ctl="using:mage.Controls"
+        x:Class="mage.FormClipboard"
+        Title="Clipboard"
+        Width="320" Height="330"
+        Icon="avares://MAGE/Assets/mage.ico">
+  <ScrollViewer Name="panel_clipboard" Margin="12" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+    <ctl:PixelCanvas Name="pictureBox_clipboard" HorizontalAlignment="Left" VerticalAlignment="Top" />
+  </ScrollViewer>
+</Window>

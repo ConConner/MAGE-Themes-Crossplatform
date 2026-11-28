@@ -1,0 +1,13 @@
+<ui:MageDialog xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:mage.UI"
+        x:Class="mage.Dialogs.AreaImageExportDialog"
+        Title="Export Area Image"
+        Width="230" SizeToContent="Height" CanResize="False">
+  <StackPanel Margin="12" Spacing="6">
+    <TextBlock Name="label_excluded" Text="Excluded Rooms" />
+    <ListBox Name="listbox_excludedRooms" SelectionMode="Multiple,Toggle" Height="170" />
+    <CheckBox Name="checkBox_roomRequireDoors" Content="Exclude rooms without doors" IsChecked="True" />
+    <Button Name="button_save" Content="Save Area Image" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="button_save_Click" />
+  </StackPanel>
+</ui:MageDialog>
