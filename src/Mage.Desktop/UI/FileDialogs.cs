@@ -54,11 +54,7 @@ public static class FileDialogs
                 });
                 continue;
             }
-            var type = new FilePickerFileType(description) { Patterns = patterns };
-            // macOS: .app bundles are only selectable with their uniform type (the "app" extension alone greys them out)
-            if (patterns.Any(p => p.Equals("*.app", StringComparison.OrdinalIgnoreCase)))
-                type.AppleUniformTypeIdentifiers = new[] { "com.apple.application-bundle" };
-            result.Add(type);
+            result.Add(new FilePickerFileType(description) { Patterns = patterns });
         }
         if (parts.Length == 1)   // lone pattern without description
             result.Add(new FilePickerFileType(parts[0].Trim()) { Patterns = new[] { parts[0].Trim() } });

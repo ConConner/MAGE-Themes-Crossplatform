@@ -219,10 +219,24 @@ public class HotKeyTests
     }
 
     [Fact]
-    public void AppFilterMakesMacAppBundlesSelectable()
+    public void ObjCBridgeMarshalsStringsAndArraysOnMac()
     {
-        var types = mage.UI.FileDialogs.ParseFilter("GBA emulator (*.app)|*.app|All files (*.*)|*.*");
-        Assert.Equal(new[] { "com.apple.application-bundle" }, types[0].AppleUniformTypeIdentifiers);
+        // used by the native emulator picker (NSOpenPanel) and the Dock icon; Foundation calls are safe off the main thread
+        if (!OperatingSystem.IsMacOS()) return;
+        string result = mage.UI.ObjC.WithPool(() =>
+        {
+            IntPtr a = mage.UI.ObjC.NSString("app"), b = mage.UI.ObjC.NSString("public.unix-executable ü");
+            IntPtr array = mage.UI.ObjC.NSArray(a, b);
+            nint count = mage.UI.ObjC.SendReturnNInt(array, mage.UI.ObjC.Sel("count"));
+            IntPtr last = mage.UI.ObjC.Send(array, mage.UI.ObjC.Sel("lastObject"));
+            return count + ":" + mage.UI.ObjC.ToManagedString(last);
+        });
+        Assert.Equal("2:public.unix-executable ü", result);
+    }
+
+    [Fact]
+    public void PickedPathsLoseTheTrailingSeparator()
+    {
         Assert.Equal("/Applications/Mesen.app", mage.UI.FileDialogs.TrimTrailingSeparator("/Applications/Mesen.app/"));
         Assert.Equal("/", mage.UI.FileDialogs.TrimTrailingSeparator("/"));
     }

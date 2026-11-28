@@ -91,12 +91,12 @@ public partial class PageRom : UserControl, IReloadablePage
 
     private async void button_add_Click(object sender, RoutedEventArgs e)
     {
-        // macOS emulators are .app bundles (a directory the picker returns like a file)
-        // (Linux executables have no extension: no filter there)
-        string filter = OperatingSystem.IsWindows() ? "GBA emulator (*.exe)|*.exe|All files (*.*)|*.*"
-            : OperatingSystem.IsMacOS() ? "GBA emulator (*.app)|*.app|All files (*.*)|*.*"
-            : "All files (*.*)|*.*";
-        string file = OpenFileOverride != null ? OpenFileOverride() : await FileDialogs.OpenFileAsync(OptionsUtil.OwnerOf(this), "Select emulator", filter);
+        // Linux executables have no extension: no filter there. macOS emulators are .app bundles, which Avalonia's picker cannot
+        // return (see MacAppPicker): the native NSOpenPanel is used there.
+        string filter = OperatingSystem.IsWindows() ? "GBA emulator (*.exe)|*.exe|All files (*.*)|*.*" : "All files (*.*)|*.*";
+        string file = OpenFileOverride != null ? OpenFileOverride()
+            : OperatingSystem.IsMacOS() ? MacAppPicker.PickApplication("Select emulator")
+            : await FileDialogs.OpenFileAsync(OptionsUtil.OwnerOf(this), "Select emulator", filter);
         if (file == null) return;
         string name = Path.GetFileNameWithoutExtension(file);
 
