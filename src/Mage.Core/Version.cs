@@ -369,7 +369,7 @@ namespace mage
                         patches = Resources.ZM_U_patches;
                         break;
                 }
-                return patches.Split(new string[] { "\r\n" }, StringSplitOptions.RemoveEmptyEntries);
+                return patches.Split(new string[] { "\r\n", "\r", "\n" }, StringSplitOptions.RemoveEmptyEntries); // WP-Tools: embedded list uses LF
             }
         }
         #endregion
