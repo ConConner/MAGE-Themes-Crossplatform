@@ -218,6 +218,17 @@ public class HotKeyTests
         Assert.Throws<FormatException>(() => HotKeys.Parse(text ?? ""));
     }
 
+    [Fact]
+    public void XamlCtrlGestureLabelsBecomeCmdOnMac()
+    {
+        var ctrlX = KeyGesture.Parse("Ctrl+Shift+X");
+        Assert.Equal(new KeyGesture(Key.X, KeyModifiers.Meta | KeyModifiers.Shift), HotKeys.ToPlatform(ctrlX, mac: true));
+        Assert.Same(ctrlX, HotKeys.ToPlatform(ctrlX, mac: false));
+        var f5 = KeyGesture.Parse("F5");
+        Assert.Same(f5, HotKeys.ToPlatform(f5, mac: true));
+        Assert.Null(HotKeys.ToPlatform(null, mac: true));
+    }
+
     [AvaloniaFact]
     public void BoundHotKeyRunsTheAction()
     {
@@ -226,7 +237,7 @@ public class HotKeyTests
         w.BindHotKey("Ctrl+K", () => count++);
         w.Show();
         HeadlessTestHelper.Pump();
-        w.KeyPress(Key.K, RawInputModifiers.Control, PhysicalKey.K, null);
+        w.KeyPress(Key.K, TestUtil.Primary, PhysicalKey.K, null);
         Assert.Equal(1, count);
         w.Close();
     }

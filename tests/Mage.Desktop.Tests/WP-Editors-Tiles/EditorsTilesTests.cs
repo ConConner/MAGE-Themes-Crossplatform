@@ -202,7 +202,7 @@ public class EditorsTilesTests
                 Assert.True(redo.IsEnabled);
                 Assert.Equal(orig[TilesetIndex(12, 5)], tt[TilesetIndex(12, 5)]);   // whole stroke reverted
                 Assert.Equal(orig[TilesetIndex(10, 5)], tt[TilesetIndex(10, 5)]);
-                w.KeyPress(Key.Z, RawInputModifiers.Control | RawInputModifiers.Shift, PhysicalKey.Z, "z");   // redo
+                w.KeyPress(Key.Z, TestUtil.Primary | RawInputModifiers.Shift, PhysicalKey.Z, "z");   // redo
                 HeadlessTestHelper.Pump();
                 Assert.Equal(exp[TilesetIndex(12, 5)], tt[TilesetIndex(12, 5)]);
                 Assert.True(apply.IsEnabled);
@@ -267,12 +267,12 @@ public class EditorsTilesTests
                 foreach (int i in idx) Assert.Equal((exp[i] >> 12) + 15 & 0xF, tt[i] >> 12);
 
                 // undo the three palette / flip steps: back to the original
-                for (int i = 0; i < 4; i++) w.KeyPress(Key.Z, RawInputModifiers.Control, PhysicalKey.Z, "z");
+                for (int i = 0; i < 4; i++) w.KeyPress(Key.Z, TestUtil.Primary, PhysicalKey.Z, "z");
                 HeadlessTestHelper.Pump();
                 for (int i = 0; i < orig.Length; i++) Assert.Equal(orig[i], tt[i]);
 
                 // select all (Ctrl+A) selects the whole table
-                w.KeyPress(Key.A, RawInputModifiers.Control, PhysicalKey.A, "a");
+                w.KeyPress(Key.A, TestUtil.Primary, PhysicalKey.A, "a");
                 Assert.Equal(new System.Drawing.Rectangle(0, 0, table.Image.Width, table.Image.Height), table.SelectionRect);
 
                 ui.Answer = DialogResult.No;

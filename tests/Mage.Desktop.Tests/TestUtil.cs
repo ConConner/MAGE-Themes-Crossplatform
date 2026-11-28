@@ -8,6 +8,10 @@ namespace mage.Desktop.Tests;
 
 internal static class TestUtil
 {
+    /// <summary>The raw modifier of <see cref="HotKeys.Primary"/>: Control, or Command (Meta) on macOS. Use it for shortcuts and Ctrl+wheel/click gestures.</summary>
+    public static Avalonia.Input.RawInputModifiers Primary { get; } =
+        OperatingSystem.IsMacOS() ? Avalonia.Input.RawInputModifiers.Meta : Avalonia.Input.RawInputModifiers.Control;
+
     /// <summary>
     /// Posts a job that waits (re-posting itself) until a window of type <typeparamref name="T"/> is open, then runs
     /// <paramref name="action"/> on it. Used to "click" a dialog that is shown by a call that blocks in a nested loop.

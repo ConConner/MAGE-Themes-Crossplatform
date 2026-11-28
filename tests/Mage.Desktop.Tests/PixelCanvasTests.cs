@@ -77,7 +77,7 @@ public class PixelCanvasTests
         PixelPointerEventArgs got = null;
         bool captured = false;
         c.PixelPointerPressed += (_, e) => { got = e; captured = e.OriginalEvent.Pointer.Captured == c; };
-        w.MouseDown(new Point(9, 13), MouseButton.Left, RawInputModifiers.Control);
+        w.MouseDown(new Point(9, 13), MouseButton.Left, TestUtil.Primary);
         Assert.NotNull(got);
         Assert.Equal(2, got.X);
         Assert.Equal(3, got.Y);
@@ -133,7 +133,7 @@ public class PixelCanvasTests
         var (w, c) = Host(2);
         PixelPointerEventArgs got = null;
         c.PixelPointerWheelChanged += (_, e) => { got = e; e.Handled = true; };
-        w.MouseWheel(new Point(10, 6), new Vector(0, 1), RawInputModifiers.Control);
+        w.MouseWheel(new Point(10, 6), new Vector(0, 1), TestUtil.Primary);
         Assert.NotNull(got);
         Assert.Equal(5, got.X);
         Assert.Equal(3, got.Y);

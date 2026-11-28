@@ -224,7 +224,7 @@ public class InteractionTests
             bool bg1 = main.Find<OptionCheckBox>("checkBox_viewBG1").Checked;
             if (main.Find<OptionCheckBox>("checkBox_viewBG1").IsEnabled)
             {
-                Key(main, Avalonia.Input.Key.D2, RawInputModifiers.Control);
+                Key(main, Avalonia.Input.Key.D2, TestUtil.Primary);
                 Assert.Equal(!bg1, main.Find<OptionCheckBox>("checkBox_viewBG1").Checked);
             }
             // Alt+1..4 toggles the edit BGs
@@ -233,9 +233,9 @@ public class InteractionTests
             Key(main, Avalonia.Input.Key.D4, RawInputModifiers.Alt);
             Assert.True(main.Find<OptionCheckBox>("checkBox_editCLP").Checked);
             // Ctrl+= / Ctrl+- zoom
-            Key(main, Avalonia.Input.Key.OemPlus, RawInputModifiers.Control);
+            Key(main, Avalonia.Input.Key.OemPlus, TestUtil.Primary);
             Assert.Equal(1, main.Find<RoomView>("roomView").Zoom);
-            Key(main, Avalonia.Input.Key.OemMinus, RawInputModifiers.Control);
+            Key(main, Avalonia.Input.Key.OemMinus, TestUtil.Primary);
             Assert.Equal(0, main.Find<RoomView>("roomView").Zoom);
 
             // object mode: Delete removes the enemy under the cursor, Ctrl+Z brings it back
@@ -247,11 +247,11 @@ public class InteractionTests
             main.Move(surface, first.xPos * 16 + 8, first.yPos * 16 + 8);
             Key(main, Avalonia.Input.Key.Delete);
             Assert.Equal(count - 1, main.Room.enemyList.Count);
-            Key(main, Avalonia.Input.Key.Z, RawInputModifiers.Control);
+            Key(main, Avalonia.Input.Key.Z, TestUtil.Primary);
             Assert.Equal(count, main.Room.enemyList.Count);
-            Key(main, Avalonia.Input.Key.Y, RawInputModifiers.Control);
+            Key(main, Avalonia.Input.Key.Y, TestUtil.Primary);
             Assert.Equal(count - 1, main.Room.enemyList.Count);
-            Key(main, Avalonia.Input.Key.Z, RawInputModifiers.Control);
+            Key(main, Avalonia.Input.Key.Z, TestUtil.Primary);
 
             // [ ] change the enemy property
             main.Move(surface, first.xPos * 16 + 8, first.yPos * 16 + 12);
@@ -259,7 +259,7 @@ public class InteractionTests
             byte prop = main.Room.enemyList[0].prop;
             Key(main, Avalonia.Input.Key.OemCloseBrackets);
             Assert.NotEqual(prop, main.Room.enemyList[0].prop);
-            Key(main, Avalonia.Input.Key.Z, RawInputModifiers.Control);
+            Key(main, Avalonia.Input.Key.Z, TestUtil.Primary);
             Assert.Equal(prop, main.Room.enemyList[0].prop);
 
             main.Close();

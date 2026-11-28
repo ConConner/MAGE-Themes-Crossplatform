@@ -55,7 +55,7 @@ public class PaletteEditorTests
             Assert.False(apply.IsEnabled);
 
             // the whole stroke is one undo step; undo + apply restores the original palette
-            GfxPalSupport.Key(w, Key.Z, RawInputModifiers.Control);
+            GfxPalSupport.Key(w, Key.Z, TestUtil.Primary);
             GfxPalSupport.Click(apply);
             Palette restored = new Palette(ROM.Stream, ts.palette.Offset, 14);
             for (int r = 0; r < 14; r++)
@@ -63,7 +63,7 @@ public class PaletteEditorTests
                     Assert.Equal(ts.palette.GetARGB(r, c), restored.GetARGB(r, c));
 
             // redo
-            GfxPalSupport.Key(w, Key.Z, RawInputModifiers.Control | RawInputModifiers.Shift);
+            GfxPalSupport.Key(w, Key.Z, TestUtil.Primary | RawInputModifiers.Shift);
             GfxPalSupport.Click(apply);
             Assert.Equal(expected, new Palette(ROM.Stream, ts.palette.Offset, 14).GetARGB(2, 4));
             w.Close();
@@ -90,7 +90,7 @@ public class PaletteEditorTests
             Assert.True(Find<Button>(w, "button_copy").IsEnabled);
 
             // cut (Ctrl+X) fills with black and puts the colours on the clipboard
-            GfxPalSupport.Key(w, Key.X, RawInputModifiers.Control);
+            GfxPalSupport.Key(w, Key.X, TestUtil.Primary);
             var apply = Find<Button>(w, "button_apply");
             Assert.True(apply.IsEnabled);
             GfxPalSupport.Click(apply);

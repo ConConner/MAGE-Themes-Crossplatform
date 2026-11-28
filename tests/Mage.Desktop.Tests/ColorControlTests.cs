@@ -358,7 +358,7 @@ public class ColorControlTests
         var w = new Window { Width = 200, Height = 200, Content = panel };
         w.Show();
         HeadlessTestHelper.Pump();
-        w.MouseWheel(new Point(50, 50), new Vector(0, -1), RawInputModifiers.Control);
+        w.MouseWheel(new Point(50, 50), new Vector(0, -1), TestUtil.Primary);
         HeadlessTestHelper.Pump();
         Assert.Equal(0, panel.Offset.Y);
         w.MouseWheel(new Point(50, 50), new Vector(0, -1));

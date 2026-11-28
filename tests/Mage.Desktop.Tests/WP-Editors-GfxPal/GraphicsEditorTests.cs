@@ -88,8 +88,8 @@ public class GraphicsEditorTests
             Assert.False(apply.IsEnabled);
 
             // undo steps: the right stroke, then the left stroke, one action each
-            GfxPalSupport.Key(w, Key.Z, RawInputModifiers.Control);
-            GfxPalSupport.Key(w, Key.Z, RawInputModifiers.Control);
+            GfxPalSupport.Key(w, Key.Z, TestUtil.Primary);
+            GfxPalSupport.Key(w, Key.Z, TestUtil.Primary);
             GfxPalSupport.Click(apply);
             GFX undone = Reload(off);
             for (int y = 0; y < 32; y++)
@@ -182,7 +182,7 @@ public class GraphicsEditorTests
                     Assert.Equal(before.GetPixel(15 - x, y), flipped.GetPixel(x, y));
 
             // cut: the area becomes palette index 0
-            GfxPalSupport.Key(w, Key.X, RawInputModifiers.Control);
+            GfxPalSupport.Key(w, Key.X, TestUtil.Primary);
             GfxPalSupport.Click(Find<Button>(w, "button_apply"));
             GFX cut = Reload(off);
             for (int y = 4; y < 12; y++)

@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "main", "crossplatform" ]
   pull_request:
-    branches: [ "main" ]
+    branches: [ "main", "crossplatform" ]
   workflow_dispatch:
 
 concurrency:

@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using System;
@@ -18,6 +19,28 @@ public static class HotKeys
 {
     /// <summary>Control, or Meta (Command) on macOS.</summary>
     public static KeyModifiers Primary { get; } = OperatingSystem.IsMacOS() ? KeyModifiers.Meta : KeyModifiers.Control;
+
+    /// <summary>
+    /// On macOS: rewrites every <see cref="MenuItem.InputGesture"/> that uses Control (e.g. <c>InputGesture="Ctrl+X"</c> written in XAML) to
+    /// Command, so menu labels match the real shortcuts (which are bound with <see cref="Primary"/>). No-op elsewhere. Called once by App.
+    /// </summary>
+    public static void InstallPlatformGestureLabels() => InstallPlatformGestureLabels(OperatingSystem.IsMacOS());
+
+    internal static void InstallPlatformGestureLabels(bool mac)
+    {
+        if (!mac || installed) return;
+        installed = true;
+        MenuItem.InputGestureProperty.Changed.AddClassHandler<MenuItem>((item, _) => item.InputGesture = ToPlatform(item.InputGesture, mac));
+    }
+
+    private static bool installed;
+
+    /// <summary>Control → Meta when <paramref name="mac"/>; other gestures are returned unchanged.</summary>
+    internal static KeyGesture ToPlatform(KeyGesture g, bool mac)
+    {
+        if (!mac || g == null || (g.KeyModifiers & KeyModifiers.Control) == 0) return g;
+        return new KeyGesture(g.Key, (g.KeyModifiers & ~KeyModifiers.Control) | KeyModifiers.Meta);
+    }
 
     /// <summary>True if the primary modifier is down (other modifiers are ignored).</summary>
     public static bool IsPrimary(KeyModifiers modifiers) => (modifiers & Primary) != 0;

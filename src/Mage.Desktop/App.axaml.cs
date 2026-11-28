@@ -18,6 +18,7 @@ public partial class App : Application
         AvaloniaXamlLoader.Load(this);
         ThemeManager.Initialize(this);
         WindowManager.Initialize();
+        HotKeys.InstallPlatformGestureLabels();   // macOS: "Ctrl+X" menu labels written in XAML show Cmd
     }
 
     public override void OnFrameworkInitializationCompleted()

@@ -60,6 +60,6 @@ public class FormMainTests
         int clicks = 0;
         ((MenuItem)menu.Items.OfType<MenuItem>().First().Items.OfType<MenuItem>().First()).Click += (_, _) => clicks++;
         // (click forwarding is exercised on macOS only)
-        Assert.False(NativeMenuHelper.AttachNativeMenu(new Window(), menu));   // no-op on non-mac
+        Assert.Equal(System.OperatingSystem.IsMacOS(), NativeMenuHelper.AttachNativeMenu(new Window(), menu));   // no-op on non-mac
     }
 }
