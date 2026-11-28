@@ -398,6 +398,36 @@ reaches its window, `WithRom`, stub `FormMain` incl. `OpenROM` with the real ROM
 
 ## WP-Editors-Sprites
 
+**Status: done.** Branch `t3/oam-sprite-editors-resume`. `FormOam`, `FormSprite`, `FormSpriteset` are real `.axaml` + code-behind ports (stubs removed); the public members of
+`docs/UI-API.md` are kept (`FormOam(FormMain, int?, int?, int?, bool)`, `FormSprite(FormMain, byte)` + `UpdateEditor()`, `FormSpriteset(FormMain, byte)` + `UpdateEditor()`).
+All three code-behinds were diffed method by method against the originals (every original method exists in the port; the differences are the Avalonia API translation only).
+No Core / Drawing change. `0 errors`, no warnings in the owned files.
+
+| Window | Notes |
+|---|---|
+| `FormOam` | Data/OAM/Part control groups, frame + part combos, hex part properties, size combo, flips, palette + graphics (VRAM) views, OAM frame canvas with part outlines (hovered / selected / all), origin lines, multi selection rectangle, dragging with snap (Shift = axis lock, Alt = no snap), arrow-key movement with the 600 ms undo-group debounce, cut/copy/paste (+ "paste here"), layer reorder, frame add/duplicate/remove/move, animation preview (`DispatcherTimer`, per-frame duration), undo/redo split buttons with history flyouts (`Actions/OamEditor/*`), import/export `.mgo` (`OamSerializer`), `.asm` and `.gif`, Ctrl+wheel zoom, edit palette (stub `FormPaletteNew.OpenPaletteEditor`). |
+| `FormSprite` | Stats, vulnerability, drop probability (hex) + percentage boxes kept in sync, graphics / palette pointers, AI offset, preview (`PixelCanvas`), launching `FormGraphicsNew` / `FormPaletteNew` through their stub API, apply identical to the original. |
+| `FormSpriteset` | Slots, sprite / GFX row combos, graphics + palette views with the bold GFX/palette row labels, preview, add/remove slot, apply (+ `main.ReloadRoom`), raw import/export. |
+
+### Deviations
+* **TileDisplay + Drawable** -> `PixelCanvas` + a private `Drawable` class drawn from the canvas `Overlay` event (pens are Avalonia `IPen`s; the dashed selection pens are the original 2/3 dash pattern). Zoom values stay shifts (`maxZoom 4`, `Zoom = 1 << shift`).
+* **Clipboard**: custom clipboard formats are not portable; the parts are stored as the original JSON, as text with the prefix `MageOamParts:` (`ClipboardService`). `Copy`/`Paste` otherwise identical.
+* Context menu: `ContextRequested` on the OAM canvas picks the selection / no-selection menu like the two `Opening` events did. "Paste here" uses the position of the right click.
+* Mouse position for "paste at cursor" comes from the last pointer position over the canvas instead of `Cursor.Position`.
+* `PORT-NOTE`s: clicking the grid line below the last palette row can no longer select the non-existing row 16; the key-debounce timer stops after its first tick (the WinForms timer kept firing every 600 ms, which also kept `KeyDebounceWindowActive` true forever); `FormSprite` ignores the -1 selection reported while the sprite list is rebuilt.
+* The percentage total of `FormSprite` shows e.g. `100.10000000000002%` like the original (floating point sum, original behaviour, not changed).
+* Test hooks: `FormOam.OpenFileOverride/SaveFileOverride`, `FormSpriteset.OpenFileOverride/SaveFileOverride` replace the native file dialogs; `FormOam.AnimationTimer_Tick` is public.
+* OAM view is centred on the scrollable canvas (like `AutoScrollPosition` of the original), not on the frame origin.
+
+### Tests (`tests/Mage.Desktop.Tests/WP-Editors-Sprites/EditorsSpritesTests.cs`, 11 tests, ROM based)
+Spriteset: opens + renders (graphics / palette / preview, light + dark screenshots), slot edit/add/remove + apply compared with the Core `Spriteset` write, raw import/export.
+Sprite: opens + renders, stats / drops / vulnerability edit + apply compared with `SpriteStats`. Oam: renders (screenshots light + dark + empty editor, `/tmp/mage-screens/WP-Editors-Sprites/`, looked at),
+part edit through the property controls + save compared with the same edit through Core types (serialised OAM identical), part drag with simulated pointer events, animation preview advances
+frames, add/reorder/copy/paste/cut/undo/delete parts and frame operations, import/export (`.mgo`, `.asm`), graphics/palette offset controls, empty editor + invalid offsets.
+
+### Not verified
+* Native file dialogs, GIF export content, Fusion paths (`!Version.IsMF` branches), the real `FormGraphicsNew`/`FormPaletteNew` launched from the editors (other packages' windows), clipboard on a real desktop (headless clipboard only).
+
 ## WP-Editors-Misc
 
 **Status: done.** Branch `t3/wp-editors-misc-port-2` (continues the interrupted `t3/wp-editors-misc-port`). All eight windows are real `.axaml` + code-behind
