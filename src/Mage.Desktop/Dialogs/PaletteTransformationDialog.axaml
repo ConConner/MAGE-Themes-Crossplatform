@@ -1,0 +1,93 @@
+<ui:MageDialog xmlns="https://github.com/avaloniaui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:ui="using:mage.UI"
+               x:Class="mage.Dialogs.PaletteTransformationDialog"
+               Title="Transform Colors"
+               SizeToContent="WidthAndHeight">
+  <!-- port of mage/Dialogs/PaletteTransformationDialog.cs: Oklab based transformations of the selected palette colours with live preview -->
+  <DockPanel Margin="10" Width="360">
+    <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto,Auto" Margin="0,10,0,0">
+      <CheckBox x:Name="checkBox_preview" Content="Preview" IsChecked="True" VerticalAlignment="Center" IsCheckedChanged="checkBox_preview_CheckedChanged" />
+      <Button x:Name="button_apply" Grid.Column="1" Content="Apply" Width="75" Margin="0,0,8,0" Click="button_apply_Click" />
+      <Button x:Name="button_cancel" Grid.Column="2" Content="Cancel" Width="75" Click="button_cancel_Click" />
+    </Grid>
+    <TabControl x:Name="tabControl" SelectedIndex="0" SelectionChanged="tabControl_TabIndexChanged">
+      <TabItem x:Name="tab_hue" Header="Shift">
+        <Grid Margin="6" RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="Auto,*,Auto,Auto" RowSpacing="4" ColumnSpacing="6">
+          <TextBlock x:Name="lbl_hue" Text="Hue:" VerticalAlignment="Center" MinWidth="64" />
+          <Slider x:Name="trackBar_hue" Grid.Column="1" Minimum="-180" Maximum="180" Value="0" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="trackBar_lightness_ValueChanged" />
+          <NumericUpDown x:Name="num_hue" Grid.Column="2" Minimum="-180" Maximum="180" Value="0" FormatString="0" Width="90" ValueChanged="num_hue_ValueChanged" />
+          <Button x:Name="button_resetHue" Grid.Column="3" IsEnabled="False" Click="button_resetHue_Click" ToolTip.Tip="Reset"><Image Source="{ui:Icon toolbar_undo}" Width="16" Height="16" /></Button>
+
+          <TextBlock x:Name="lbl_chroma" Grid.Row="1" Text="Chroma:" VerticalAlignment="Center" />
+          <Slider x:Name="trackBar_chroma" Grid.Row="1" Grid.Column="1" Minimum="-100" Maximum="100" Value="0" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="trackBar_lightness_ValueChanged" />
+          <NumericUpDown x:Name="num_chroma" Grid.Row="1" Grid.Column="2" Minimum="-100" Maximum="100" Value="0" FormatString="0" Width="90" ValueChanged="num_hue_ValueChanged" />
+          <Button x:Name="button_resetChroma" Grid.Row="1" Grid.Column="3" IsEnabled="False" Click="button_resetChroma_Click" ToolTip.Tip="Reset"><Image Source="{ui:Icon toolbar_undo}" Width="16" Height="16" /></Button>
+
+          <TextBlock x:Name="lbl_lightness" Grid.Row="2" Text="Lightness:" VerticalAlignment="Center" />
+          <Slider x:Name="trackBar_lightness" Grid.Row="2" Grid.Column="1" Minimum="-100" Maximum="100" Value="0" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="trackBar_lightness_ValueChanged" />
+          <NumericUpDown x:Name="num_lightness" Grid.Row="2" Grid.Column="2" Minimum="-100" Maximum="100" Value="0" FormatString="0" Width="90" ValueChanged="num_hue_ValueChanged" />
+          <Button x:Name="button_resetLightness" Grid.Row="2" Grid.Column="3" IsEnabled="False" Click="button_resetLightness_Click" ToolTip.Tip="Reset"><Image Source="{ui:Icon toolbar_undo}" Width="16" Height="16" /></Button>
+        </Grid>
+      </TabItem>
+
+      <TabItem x:Name="tab_gradient" Header="Gradient">
+        <StackPanel Margin="6" Spacing="6">
+          <RadioButton x:Name="radio_gradientHorizontal" GroupName="gradient" Content="Horizontal" IsChecked="True" IsCheckedChanged="radio_gradientVertical_CheckedChanged" />
+          <RadioButton x:Name="radio_gradientVertical" GroupName="gradient" Content="Vertical" IsCheckedChanged="radio_gradientVertical_CheckedChanged" />
+        </StackPanel>
+      </TabItem>
+
+      <TabItem x:Name="tab_inversion" Header="Invert">
+        <StackPanel Margin="6" Spacing="6">
+          <CheckBox x:Name="check_inversionPreserveLightness" Content="Preserve Lightness" IsCheckedChanged="check_invertR_CheckedChanged" />
+          <StackPanel x:Name="pnl_inversionChannels" Spacing="4">
+            <CheckBox x:Name="check_invertR" Content="Red Channel" IsChecked="True" IsCheckedChanged="check_invertR_CheckedChanged" />
+            <CheckBox x:Name="check_invertG" Content="Green Channel" IsChecked="True" IsCheckedChanged="check_invertR_CheckedChanged" />
+            <CheckBox x:Name="check_invertB" Content="Blue Channel" IsChecked="True" IsCheckedChanged="check_invertR_CheckedChanged" />
+          </StackPanel>
+        </StackPanel>
+      </TabItem>
+
+      <TabItem x:Name="tab_swap" Header="Swap">
+        <Grid Margin="6" RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="Auto,Auto,Auto" RowSpacing="6" ColumnSpacing="6">
+          <TextBlock x:Name="lbl_swapR" Text="Swap Red Channel with" VerticalAlignment="Center" />
+          <ComboBox x:Name="cbb_swapR" Grid.Column="1" MinWidth="80" SelectionChanged="cbb_swapR_SelectedIndexChanged" />
+          <TextBlock x:Name="lbl_swapRChannel" Grid.Column="2" Text="Channel." VerticalAlignment="Center" />
+          <TextBlock x:Name="lbl_swapG" Grid.Row="1" Text="Swap Green Channel with" VerticalAlignment="Center" />
+          <ComboBox x:Name="cbb_swapG" Grid.Row="1" Grid.Column="1" MinWidth="80" SelectionChanged="cbb_swapR_SelectedIndexChanged" />
+          <TextBlock x:Name="lbl_swapGChannel" Grid.Row="1" Grid.Column="2" Text="Channel." VerticalAlignment="Center" />
+          <TextBlock x:Name="lbl_swapB" Grid.Row="2" Text="Swap Blue Channel with" VerticalAlignment="Center" />
+          <ComboBox x:Name="cbb_swapB" Grid.Row="2" Grid.Column="1" MinWidth="80" SelectionChanged="cbb_swapR_SelectedIndexChanged" />
+          <TextBlock x:Name="lbl_swapBChannel" Grid.Row="2" Grid.Column="2" Text="Channel." VerticalAlignment="Center" />
+        </Grid>
+      </TabItem>
+
+      <TabItem x:Name="tab_posterize" Header="Posterize">
+        <Grid Margin="6" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="6">
+          <TextBlock x:Name="lbl_posterize" Text="Bits per Channel:" VerticalAlignment="Center" />
+          <Slider x:Name="trackBar_posterize" Grid.Column="1" Minimum="1" Maximum="5" Value="5" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="trackBar_posterize_ValueChanged" />
+          <NumericUpDown x:Name="num_posterize" Grid.Column="2" Minimum="1" Maximum="5" Value="5" FormatString="0" Width="90" ValueChanged="num_posterize_ValueChanged" />
+          <Button x:Name="button_posterizeReset" Grid.Column="3" IsEnabled="False" Click="button_posterizeReset_Click" ToolTip.Tip="Reset"><Image Source="{ui:Icon toolbar_undo}" Width="16" Height="16" /></Button>
+        </Grid>
+      </TabItem>
+
+      <TabItem x:Name="tab_tint" Header="Tint">
+        <Grid Margin="6" RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="Auto,*,Auto,Auto" RowSpacing="6" ColumnSpacing="6">
+          <TextBlock x:Name="lbl_tintColor" Text="Color:" VerticalAlignment="Center" />
+          <Border x:Name="pnl_colorPicker" Grid.Column="1" Width="23" Height="23" HorizontalAlignment="Left" BorderThickness="1" Cursor="Hand"
+                  BorderBrush="{DynamicResource MagePrimaryOutlineBrush}" PointerPressed="pnl_colorPicker_Click" />
+          <TextBlock x:Name="lbl_tintBlend" Grid.Row="1" Text="Blend Strength:" VerticalAlignment="Center" />
+          <Slider x:Name="trackBar_tintBlend" Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="100" Value="50" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="trackBar_tintBlend_ValueChanged" />
+          <NumericUpDown x:Name="num_tintBlend" Grid.Row="1" Grid.Column="2" Minimum="0" Maximum="100" Value="50" FormatString="0" Width="90" ValueChanged="num_tintBlend_ValueChanged" />
+          <Button x:Name="button_tintBlendReset" Grid.Row="1" Grid.Column="3" IsEnabled="False" Click="button_tintBlendReset_Click" ToolTip.Tip="Reset"><Image Source="{ui:Icon toolbar_undo}" Width="16" Height="16" /></Button>
+          <TextBlock x:Name="lbl_tintMode" Grid.Row="2" Text="Blend Mode:" VerticalAlignment="Center" />
+          <StackPanel Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="3" Orientation="Horizontal" Spacing="12">
+            <RadioButton x:Name="radio_tintBlendOklab" GroupName="tintBlend" Content="OKLAB Perceptual" IsChecked="True" IsCheckedChanged="radio_tintBlendRgb_CheckedChanged" />
+            <RadioButton x:Name="radio_tintBlendRgb" GroupName="tintBlend" Content="RGB Linearly" IsCheckedChanged="radio_tintBlendRgb_CheckedChanged" />
+          </StackPanel>
+        </Grid>
+      </TabItem>
+    </TabControl>
+  </DockPanel>
+</ui:MageDialog>
