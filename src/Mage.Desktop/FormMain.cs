@@ -29,7 +29,7 @@ public partial class FormMain : Window, Editor, IRoomTestHost
     public Room Room
     {
         get { return room; }
-        private set { room = value; }
+        set { room = value; }
     }
     public int EnemySet { get { return enemySet; } }
     public int SpritesetNum { get { return room.spritesets[enemySet].number; } }

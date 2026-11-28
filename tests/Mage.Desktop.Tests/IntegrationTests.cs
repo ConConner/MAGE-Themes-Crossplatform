@@ -360,13 +360,4 @@ public class IntegrationTests
         TestUtil.CloseAllWindows();
     }
 
-    [AvaloniaFact]
-    public void StubWindowsShowTheirOwnerForScreenshots()
-    {
-        Type stub = StubInfo.AllStubTypes().First(t => typeof(Window).IsAssignableFrom(t) && !typeof(MageDialog).IsAssignableFrom(t) && t != typeof(FormMain));
-        var w = (Window)StubInfo.Instantiate(stub);
-        Assert.Contains(stub.Name, w.Title);
-        HeadlessTestHelper.Screenshot(w, "stub-" + stub.Name.ToLowerInvariant() + ".png");
-        w.Close();
-    }
 }

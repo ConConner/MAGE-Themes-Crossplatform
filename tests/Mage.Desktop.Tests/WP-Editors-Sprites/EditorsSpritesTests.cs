@@ -194,7 +194,8 @@ public class EditorsSpritesTests
                 ss = FindSpriteset(2);
                 Spriteset orig = ROM.LoadSpriteset(ss);
                 byte newSprite = (byte)(orig.spriteIDs[0] == 0x13 ? 0x14 : 0x13);
-                var w = new FormSpriteset(new FormMain(), ss);
+                var main = new FormMain { Room = new Room(0, 0) };   // the real FormMain always has a room when editors are open
+                var w = new FormSpriteset(main, ss);
                 w.Show();
                 HeadlessTestHelper.Pump();
                 var apply = Get<Button>(w, "button_apply");
