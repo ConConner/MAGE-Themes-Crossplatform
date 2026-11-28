@@ -78,7 +78,9 @@ namespace mage
 
         // transparency related
         private int layerUnderBG0;
+#pragma warning disable CS0414 // PORT-NOTE: only read by commented-out code in the original (kept for fidelity)
         private bool BG0overSprites;
+#pragma warning restore CS0414
         private byte alphaHigh;
         private byte alphaLow;
 

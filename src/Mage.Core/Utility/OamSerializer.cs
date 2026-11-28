@@ -26,7 +26,7 @@ public static class OamSerializer
             OAM? result = JsonSerializer.Deserialize<OAM>(json, SerializerOptions);
             return result;
         }
-        catch (Exception e)
+        catch (Exception)
         {
             MessageBox.Show("File did not contain OAM Data or it was corrupted.", "Invalid OAM", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return null;

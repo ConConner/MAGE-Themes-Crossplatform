@@ -120,7 +120,7 @@ public class FormPhysicsTests
             var grid = form.FindControl<DataGrid>("listView_physics");
             var items = (IList<FormPhysics.PhysicsItem>)grid.ItemsSource;
             Assert.True(items.Count > 10);
-            Assert.True(items.Any(i => i.IsSection));
+            Assert.Contains(items, i => i.IsSection);
             var leaf = items.First(i => !i.IsSection);
             int offset = Hex.ToInt(leaf.Offset.Split(',')[0].Trim());
             string value = leaf.Bytes == "1" ? Hex.ToString(ROM.Stream.Read8(offset)) : Hex.ToString(ROM.Stream.Read16(offset));

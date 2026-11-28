@@ -14,9 +14,6 @@ namespace mage
         public Palette BGpalette;
         private Bitmap image;
 
-        private AnimGFX[] animTanks;
-        private int numTanks;
-
         private Tileset tileset;
 
         public VramBG(Tileset tileset, bool draw)
