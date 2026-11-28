@@ -28,6 +28,8 @@ internal static class MiscTestUtil
     public static void RaiseClick(this Window w, Control c)
     {
         if (c is MenuItem) c.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
+        else if (c is SplitButton sb) sb.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(SplitButton.ClickEvent));
+        else if (c is Avalonia.Controls.Primitives.ToggleButton tb && c is not null) { tb.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); }
         else c.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
     }
 }
