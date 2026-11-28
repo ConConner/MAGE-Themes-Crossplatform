@@ -1723,11 +1723,13 @@ public partial class FormSamus : Window
     // to the canvas whose items of both menus are shown depending on the selection when it opens.
     private void contextMenu_oam_Opening(object sender, CancelEventArgs e)
     {
-        if (anim == null || CurrentTool != Tool.Select)
-        {
-            e.Cancel = true;
-            return;
-        }
+        if (!PrepareContextMenu()) e.Cancel = true;
+    }
+
+    /// <summary>Shows the items that fit the selection; false = no menu (no animation / pencil tool).</summary>
+    private bool PrepareContextMenu()
+    {
+        if (anim == null || CurrentTool != Tool.Select) return false;
 
         bool selected = SelectedParts;
         foreach (Control item in new Control[] { button_cutCtx, button_copyCtx, button_pasteCtx, toolStripSeparator6, button_toFront, button_layerUp, button_layerDown, button_toBack, toolStripSeparator3, button_removePartCtx })
@@ -1738,7 +1740,7 @@ public partial class FormSamus : Window
         if (!selected)
         {
             button_pasteHere.IsEnabled = ContainsPartsOnClipboard();
-            return;
+            return true;
         }
 
         button_pasteCtx.IsEnabled = ContainsPartsOnClipboard();
@@ -1750,6 +1752,7 @@ public partial class FormSamus : Window
         button_toBack.IsEnabled = SelectedPartIndex != parts - 1 && !multi;
         button_layerDown.IsEnabled = SelectedPartIndex != parts - 1 && parts > 1 && !multi;
         button_layerUp.IsEnabled = SelectedPartIndex != 0 && parts > 1 && !multi;
+        return true;
     }
     private void button_toFront_Click(object sender, RoutedEventArgs e)
     {
@@ -2625,6 +2628,17 @@ public partial class FormSamus : Window
         MouseStartLocation = null;
         PartsStartLocation = null;
         FinishModifyingActionGroup();
+
+        // PORT-NOTE (infrastructure): PixelCanvas marks the press as handled, so Avalonia never raises ContextRequested for it and the
+        // attached ContextMenu does not open on a right click. Open it here (WinForms opened the menu on the mouse up as well).
+        if (e.IsRight && !contextMenu_oam.IsOpen && oam != null && !PlayingAnimation)
+        {
+            // (posted: opened inside the release event the popup would be light-dismissed by that same event)
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (!contextMenu_oam.IsOpen && PrepareContextMenu()) contextMenu_oam.Open(tileDisplay_oam);
+            }, DispatcherPriority.Input);
+        }
     }
     #endregion
 

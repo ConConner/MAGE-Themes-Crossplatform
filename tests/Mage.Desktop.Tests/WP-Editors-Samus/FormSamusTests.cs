@@ -411,6 +411,13 @@ public class FormSamusTests
         }));
     }
 
+    /// <summary>Opens the canvas context menu like a right click does (ContextMenu.Open itself skips the Opening event).</summary>
+    private static void OpenContextMenu(Control target)
+    {
+        target.RaiseEvent(new ContextRequestedEventArgs { RoutedEvent = Control.ContextRequestedEvent });
+        HeadlessTestHelper.Pump();
+    }
+
     private static void Key(Control target, Key key, KeyModifiers modifiers = KeyModifiers.None)
     {
         target.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = key, KeyModifiers = modifiers });
@@ -544,6 +551,85 @@ public class FormSamusTests
                 form.Close();
             }
             finally { Program.Config.SamusEditorViewPartOutlines = outlines; }
+        }));
+    }
+
+    [AvaloniaFact]
+    public void ContextMenuShowsTheItemsOfTheSelectionState()
+    {
+        Assert.True(HeadlessTestHelper.WithRom(() =>
+        {
+            var form = Open();
+            var oam = form.FindControl<PixelCanvas>("tileDisplay_oam");
+            var menu = form.FindControl<ContextMenu>("contextMenu_oam");
+            Assert.Same(menu, oam.ContextMenu);
+            var parts = form.FindControl<ComboBox>("comboBox_part");
+
+            // nothing selected: add / paste here
+            OpenContextMenu(oam);
+            HeadlessTestHelper.Pump();
+            Assert.True(form.FindControl<MenuItem>("button_addPartHere").IsVisible);
+            Assert.True(form.FindControl<MenuItem>("button_pasteHere").IsVisible);
+            Assert.False(form.FindControl<MenuItem>("button_cutCtx").IsVisible);
+            menu.Close();
+
+            // a part in the middle selected: layer items enabled, "bring to front" disabled for the front part
+            parts.SelectedIndex = 1;
+            HeadlessTestHelper.Pump();
+            OpenContextMenu(oam);
+            HeadlessTestHelper.Pump();
+            Assert.False(form.FindControl<MenuItem>("button_addPartHere").IsVisible);
+            Assert.True(form.FindControl<MenuItem>("button_cutCtx").IsVisible);
+            Assert.True(form.FindControl<MenuItem>("button_toFront").IsEnabled);
+            Assert.True(form.FindControl<MenuItem>("button_layerDown").IsEnabled);
+            menu.Close();
+            parts.SelectedIndex = 0;
+            HeadlessTestHelper.Pump();
+            OpenContextMenu(oam);
+            HeadlessTestHelper.Pump();
+            Assert.False(form.FindControl<MenuItem>("button_toFront").IsEnabled);
+            Assert.False(form.FindControl<MenuItem>("button_layerUp").IsEnabled);
+            menu.Close();
+
+            // the pencil tool has no context menu
+            form.FindControl<ToggleButton>("button_toolPencil").RaiseClick();
+            OpenContextMenu(oam);
+            HeadlessTestHelper.Pump();
+            Assert.False(menu.IsOpen);
+            form.Close();
+        }));
+    }
+
+    [AvaloniaFact]
+    public void RightClickOpensTheContextMenuAndAddsAPartAtThatPosition()
+    {
+        Assert.True(HeadlessTestHelper.WithRom(() =>
+        {
+            var form = Open();
+            var oam = form.FindControl<PixelCanvas>("tileDisplay_oam");
+            var menu = form.FindControl<ContextMenu>("contextMenu_oam");
+            var parts = form.FindControl<ComboBox>("comboBox_part");
+            int count = parts.ItemCount;
+
+            // right click on an empty spot (far from every part)
+            Point p = WindowPoint(form, oam, OAM.FrameOriginX + 40, OAM.FrameOriginY - 20);
+            form.MouseMove(p);
+            form.MouseDown(p, MouseButton.Right);
+            form.MouseUp(p, MouseButton.Right);
+            HeadlessTestHelper.Pump();
+            Assert.True(menu.IsOpen);
+            Assert.True(form.FindControl<MenuItem>("button_addPartHere").IsVisible);
+
+            form.FindControl<MenuItem>("button_addPartHere").RaiseClick();
+            HeadlessTestHelper.Pump();
+            menu.Close();
+            Assert.Equal(count + 1, parts.ItemCount);
+            Assert.Equal("28", form.FindControl<TextBox>("textBox_x").Text);    // 0x28 = 40: the click position relative to the origin
+            Assert.Equal("EC", form.FindControl<TextBox>("textBox_y").Text);          // -20
+
+            form.FindControl<Button>("button_save").RaiseClick();
+            HeadlessTestHelper.Pump();
+            form.Close();
         }));
     }
 }
