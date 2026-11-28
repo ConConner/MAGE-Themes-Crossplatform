@@ -1,0 +1,12 @@
+<ui:MageDialog xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:mage.UI"
+        x:Class="mage.Tools.RoomViewSettings"
+        Title="Room View Settings"
+        SizeToContent="WidthAndHeight" CanResize="False">
+  <StackPanel Orientation="Horizontal" Spacing="8" Margin="12">
+    <TextBlock Name="lbl_color" Text="Color behind BG3:" VerticalAlignment="Center" />
+    <Border Name="pnl_color" Width="23" Height="23" BorderThickness="1" BorderBrush="{DynamicResource MagePrimaryOutlineBrush}" Cursor="Hand"
+            PointerPressed="pnl_color_Click" ToolTip.Tip="Click to change" />
+  </StackPanel>
+</ui:MageDialog>

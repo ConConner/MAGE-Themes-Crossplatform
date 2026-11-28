@@ -1,0 +1,70 @@
+<ui:MageDialog xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:mage.UI"
+        xmlns:local="using:mage"
+        x:Class="mage.Dialogs.RoomPixelImageExportDialog"
+        Title="Pixel Image Colors"
+        SizeToContent="WidthAndHeight" CanResize="False">
+  <Window.Styles>
+    <Style Selector="Border.swatch">
+      <Setter Property="Width" Value="23" />
+      <Setter Property="Height" Value="23" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="{DynamicResource MagePrimaryOutlineBrush}" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+  </Window.Styles>
+  <StackPanel Margin="12" Spacing="10">
+    <StackPanel Orientation="Horizontal" Spacing="8">
+      <StackPanel Spacing="8" VerticalAlignment="Top">
+      <local:GroupPanel Name="grp_general" Header="General">
+        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="16" RowSpacing="6" MinWidth="100">
+        <TextBlock Grid.Row="0" Name="lbl_colBackground" Text="Background" VerticalAlignment="Center" />
+        <Border Grid.Row="0" Grid.Column="1" Name="pnl_colBackground" Classes="swatch" PointerPressed="pnl_color_Click" />
+        <TextBlock Grid.Row="1" Name="lbl_colSolid" Text="Solid" VerticalAlignment="Center" />
+        <Border Grid.Row="1" Grid.Column="1" Name="pnl_colSolid" Classes="swatch" PointerPressed="pnl_color_Click" />
+        </Grid>
+      </local:GroupPanel>
+      <local:GroupPanel Name="grp_colors" Header="Hatches">
+        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="6" MinWidth="100">
+        <TextBlock Grid.Row="0" Name="lbl_colGrayHatch" Text="Gray" VerticalAlignment="Center" />
+        <Border Grid.Row="0" Grid.Column="1" Name="pnl_colGrayHatch" Classes="swatch" PointerPressed="pnl_color_Click" />
+        <TextBlock Grid.Row="1" Name="lbl_colBlueHatch" Text="Blue" VerticalAlignment="Center" />
+        <Border Grid.Row="1" Grid.Column="1" Name="pnl_colBlueHatch" Classes="swatch" PointerPressed="pnl_color_Click" />
+        <TextBlock Grid.Row="2" Name="lbl_colRedHatch" Text="Red" VerticalAlignment="Center" />
+        <Border Grid.Row="2" Grid.Column="1" Name="pnl_colRedHatch" Classes="swatch" PointerPressed="pnl_color_Click" />
+        <TextBlock Grid.Row="3" Name="lbl_colGreenHatch" Text="Green" VerticalAlignment="Center" />
+        <Border Grid.Row="3" Grid.Column="1" Name="pnl_colGreenHatch" Classes="swatch" PointerPressed="pnl_color_Click" />
+        <TextBlock Grid.Row="4" Name="lbl_colYellowHatch" Text="Yellow" VerticalAlignment="Center" />
+        <Border Grid.Row="4" Grid.Column="1" Name="pnl_colYellowHatch" Classes="swatch" PointerPressed="pnl_color_Click" />
+        </Grid>
+      </local:GroupPanel>
+      </StackPanel>
+      <local:GroupPanel Name="grp_blocks" Header="Blocks">
+        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="6" MinWidth="100">
+        <TextBlock Grid.Row="0" Name="lbl_colShot" Text="Shot" VerticalAlignment="Center" />
+        <Border Grid.Row="0" Grid.Column="1" Name="pnl_colShot" Classes="swatch" PointerPressed="pnl_color_Click" />
+        <TextBlock Grid.Row="1" Name="lbl_colBomb" Text="Bomb" VerticalAlignment="Center" />
+        <Border Grid.Row="1" Grid.Column="1" Name="pnl_colBombs" Classes="swatch" PointerPressed="pnl_color_Click" />
+        <TextBlock Grid.Row="2" Name="lbl_colPowerBombs" Text="Power Bomb" VerticalAlignment="Center" />
+        <Border Grid.Row="2" Grid.Column="1" Name="pnl_colPowerBombs" Classes="swatch" PointerPressed="pnl_color_Click" />
+        <TextBlock Grid.Row="3" Name="lbl_colMissiles" Text="Missile" VerticalAlignment="Center" />
+        <Border Grid.Row="3" Grid.Column="1" Name="pnl_colMissile" Classes="swatch" PointerPressed="pnl_color_Click" />
+        <TextBlock Grid.Row="4" Name="lbl_colSuper" Text="Super Missile" VerticalAlignment="Center" />
+        <Border Grid.Row="4" Grid.Column="1" Name="pnl_colSuper" Classes="swatch" PointerPressed="pnl_color_Click" />
+        <TextBlock Grid.Row="5" Name="lbl_colSpeed" Text="Speed Booster" VerticalAlignment="Center" />
+        <Border Grid.Row="5" Grid.Column="1" Name="pnl_colSpeed" Classes="swatch" PointerPressed="pnl_color_Click" />
+        <TextBlock Grid.Row="6" Name="lbl_colScrew" Text="Screw Attack" VerticalAlignment="Center" />
+        <Border Grid.Row="6" Grid.Column="1" Name="pnl_colScrew" Classes="swatch" PointerPressed="pnl_color_Click" />
+        <TextBlock Grid.Row="7" Name="lbl_colCrumble" Text="Crumble" VerticalAlignment="Center" />
+        <Border Grid.Row="7" Grid.Column="1" Name="pnl_colCrumble" Classes="swatch" PointerPressed="pnl_color_Click" />
+        </Grid>
+      </local:GroupPanel>
+    </StackPanel>
+    <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
+      <Button Name="btn_reset" Content="Reset" Click="btn_reset_Click" />
+      <Button Grid.Column="2" Name="btn_cancel" Content="Cancel" MinWidth="75" Click="btn_cancel_Click" />
+      <Button Grid.Column="3" Name="btn_ok" Content="OK" MinWidth="75" Click="btn_ok_Click" />
+    </Grid>
+  </StackPanel>
+</ui:MageDialog>
