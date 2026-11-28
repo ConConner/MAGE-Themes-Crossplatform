@@ -1,0 +1,55 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:mage.UI"
+        xmlns:local="using:mage"
+        x:Class="mage.FormCredits"
+        Title="Credits Editor"
+        Width="480" Height="560" MinWidth="360" MinHeight="260"
+        Icon="avares://MAGE/Assets/mage.ico">
+  <DockPanel Margin="6,6,6,3">
+    <!-- status strip -->
+    <Grid DockPanel.Dock="Bottom" Margin="0,4,0,0" ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto">
+      <TextBlock Grid.Column="0" Name="statusLabel_changes" Text="-" VerticalAlignment="Center" Margin="0,0,6,0" />
+      <Button Grid.Column="2" Name="statusButton_import" Content="Import" Margin="0,0,4,0" Click="statusButton_import_Click" />
+      <Button Grid.Column="3" Name="statusButton_export" Content="Export" Margin="0,0,4,0" Click="statusButton_export_Click" />
+      <Button Grid.Column="4" Name="button_testCredits" Margin="0,0,4,0" Click="button_testCredits_Click">
+        <StackPanel Orientation="Horizontal" Spacing="4">
+          <Image Source="{ui:Icon control_play_blue}" Width="16" Height="16" />
+          <TextBlock Text="Test Credits" />
+        </StackPanel>
+      </Button>
+      <Button Grid.Column="5" Name="button_apply" IsEnabled="False" Click="button_apply_Click">
+        <StackPanel Orientation="Horizontal" Spacing="4">
+          <Image Source="{ui:Icon toolbar_save}" Width="16" Height="16" />
+          <TextBlock Text="Apply" />
+        </StackPanel>
+      </Button>
+    </Grid>
+    <!-- row buttons (the WinForms grid had a "new row" at its end and Delete key support) -->
+    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="4" Margin="0,0,0,4">
+      <Button Name="button_addLine" Content="Add line" Click="button_addLine_Click" ToolTip.Tip="Append a new line at the end" />
+      <Button Name="button_deleteLine" Content="Delete line" Click="button_deleteLine_Click" ToolTip.Tip="Delete the selected line (Del)" />
+    </StackPanel>
+    <DataGrid Name="dataGrid_credits" AutoGenerateColumns="False" SelectionMode="Single" CanUserResizeColumns="False"
+              CanUserSortColumns="False" CanUserReorderColumns="False" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+              KeyDown="dataGrid_credits_KeyDown" CellEditEnding="dataGrid_credits_CellEditEnding"
+              PreparingCellForEdit="dataGrid_credits_PreparingCellForEdit">
+      <DataGrid.Columns>
+        <DataGridTemplateColumn Name="colType" Header="Line Type" Width="130">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate>
+              <TextBlock Text="{Binding Type}" VerticalAlignment="Center" Margin="8,0" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+          <DataGridTemplateColumn.CellEditingTemplate>
+            <DataTemplate>
+              <ComboBox ItemsSource="{x:Static local:FormCredits.EntryTypes}" SelectedItem="{Binding Type, Mode=TwoWay}"
+                        HorizontalAlignment="Stretch" SelectionChanged="comboBox_type_SelectionChanged" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellEditingTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTextColumn Name="colText" Header="Line Text" Binding="{Binding Text}" Width="*" />
+      </DataGrid.Columns>
+    </DataGrid>
+  </DockPanel>
+</Window>

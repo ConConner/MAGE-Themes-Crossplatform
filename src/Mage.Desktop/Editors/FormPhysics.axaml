@@ -1,0 +1,25 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="mage.FormPhysics"
+        Title="Physics Editor"
+        Width="420" Height="460" MinWidth="340" MinHeight="300"
+        Icon="avares://MAGE/Assets/mage.ico">
+  <DockPanel Margin="12">
+    <Grid DockPanel.Dock="Bottom" Margin="0,8,0,0" ColumnDefinitions="Auto,Auto,*,Auto,Auto">
+      <TextBlock Grid.Column="0" Name="label_value" Text="Value:" VerticalAlignment="Center" Margin="0,0,6,0" />
+      <TextBox Grid.Column="1" Name="textBox_value" Width="70" IsEnabled="False" />
+      <Button Grid.Column="3" Name="button_apply" Content="Apply" Width="75" IsEnabled="False" Margin="0,0,6,0" Click="button_apply_Click" />
+      <Button Grid.Column="4" Name="button_close" Content="Close" Width="75" Click="button_close_Click" />
+    </Grid>
+    <DataGrid Name="listView_physics" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"
+              CanUserResizeColumns="True" CanUserSortColumns="False" GridLinesVisibility="None"
+              SelectionChanged="listView_physics_SelectedIndexChanged" LoadingRow="listView_physics_LoadingRow">
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="Description" Binding="{Binding Description}" Width="*" />
+        <DataGridTextColumn Header="Offset" Binding="{Binding Offset}" Width="100" />
+        <DataGridTextColumn Header="Bytes" Binding="{Binding Bytes}" Width="50" />
+        <DataGridTextColumn Header="Value" Binding="{Binding Value}" Width="70" />
+      </DataGrid.Columns>
+    </DataGrid>
+  </DockPanel>
+</Window>
