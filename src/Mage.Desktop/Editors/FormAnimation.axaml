@@ -1,0 +1,106 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:mage.Controls"
+        x:Class="mage.FormAnimation"
+        Title="Animation Editor"
+        Width="560" Height="390" MinWidth="520" MinHeight="300"
+        WindowStartupLocation="CenterOwner">
+  <DockPanel>
+    <!-- status strip -->
+    <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource MageSecondaryOutlineBrush}" BorderThickness="0,1,0,0" Padding="6,2">
+      <TextBlock Name="statusLabel_changes" Text="-" VerticalAlignment="Center" />
+    </Border>
+
+    <TabControl Name="tabControl" Margin="10" SelectionChanged="tabControl_SelectedIndexChanged">
+      <!-- tileset -->
+      <TabItem Name="tabPage_tileset" Header="Tileset">
+        <Grid Margin="6" RowDefinitions="Auto,12,*" ColumnDefinitions="Auto,Auto,*">
+          <Border Grid.Row="0" Grid.ColumnSpan="3" HorizontalAlignment="Left" BorderBrush="{DynamicResource MageSecondaryOutlineBrush}" BorderThickness="1">
+            <c:PixelCanvas Name="pictureBox_tileset" Zoom="2" />
+          </Border>
+          <Grid Grid.Row="2" Grid.Column="0" ColumnDefinitions="Auto,8,Auto" RowDefinitions="Auto,8,Auto,8,Auto" VerticalAlignment="Top">
+            <TextBlock Name="label_tilesetNum" Grid.Row="0" Grid.Column="0" Text="Tileset:" VerticalAlignment="Center" />
+            <ComboBox Name="comboBox_tilesetNum" Grid.Row="0" Grid.Column="2" Width="80" SelectionChanged="comboBox_tilesetNum_SelectedIndexChanged" />
+            <TextBlock Name="label_tilesetSlot" Grid.Row="2" Grid.Column="0" Text="Slot:" VerticalAlignment="Center" />
+            <ComboBox Name="comboBox_tilesetSlot" Grid.Row="2" Grid.Column="2" Width="80" SelectionChanged="comboBox_tilesetSlot_SelectedIndexChanged" />
+            <TextBlock Name="label_tilesetGfx" Grid.Row="4" Grid.Column="0" Text="Graphics:" VerticalAlignment="Center" />
+            <ComboBox Name="comboBox_tilesetGfxNum" Grid.Row="4" Grid.Column="2" Width="80" SelectionChanged="comboBox_tilesetGfxNum_SelectedIndexChanged" />
+          </Grid>
+          <StackPanel Grid.Row="2" Grid.Column="1" Margin="40,0,0,0" Spacing="8" VerticalAlignment="Top">
+            <Button Name="button_tilesetApply" Content="Apply" Width="88" IsEnabled="False" HorizontalContentAlignment="Center" Click="button_tilesetApply_Click" />
+            <Button Name="button_tilesetClose" Content="Close" Width="88" HorizontalContentAlignment="Center" Click="button_tilesetClose_Click" />
+          </StackPanel>
+        </Grid>
+      </TabItem>
+
+      <!-- graphics -->
+      <TabItem Name="tabPage_graphics" Header="Graphics">
+        <Grid Margin="6" ColumnDefinitions="Auto,8,Auto,40,Auto" RowDefinitions="Auto,8,Auto,8,Auto,8,Auto,8,Auto,8,Auto">
+          <!-- preview + view/palette -->
+          <Border Grid.Row="0" Grid.RowSpan="3" Grid.Column="0" Grid.ColumnSpan="3" HorizontalAlignment="Left" VerticalAlignment="Top"
+                  BorderBrush="{DynamicResource MageSecondaryOutlineBrush}" BorderThickness="1" MinWidth="130" MinHeight="66">
+            <c:PixelCanvas Name="gfxView_gfx" Zoom="4" HorizontalAlignment="Left" VerticalAlignment="Top" />
+          </Border>
+          <StackPanel Grid.Row="0" Grid.RowSpan="3" Grid.Column="4" Spacing="8">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Name="label_gfxView" Text="View:" VerticalAlignment="Center" Width="50" />
+              <ComboBox Name="comboBox_gfxView" Width="90" SelectionChanged="comboBox_gfxView_SelectedIndexChanged">
+                <ComboBoxItem Content="2 x 2" />
+                <ComboBoxItem Content="4 x 1" />
+              </ComboBox>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Name="label_gfxPal" Text="Palette:" VerticalAlignment="Center" Width="50" />
+              <c:HexTextBox Name="textBox_gfxPalOffset" Width="90" />
+            </StackPanel>
+          </StackPanel>
+
+          <TextBlock Name="label_gfxNum" Grid.Row="4" Grid.Column="0" Text="Graphics:" VerticalAlignment="Center" />
+          <ComboBox Name="comboBox_gfxNum" Grid.Row="4" Grid.Column="2" Width="80" SelectionChanged="comboBox_gfxNum_SelectedIndexChanged" />
+          <TextBlock Name="label_gfxDirection" Grid.Row="6" Grid.Column="0" Text="Direction:" VerticalAlignment="Center" />
+          <ComboBox Name="comboBox_gfxDirection" Grid.Row="6" Grid.Column="2" Width="110" SelectedIndex="0">
+            <ComboBoxItem Content="None" />
+            <ComboBoxItem Content="Normal" />
+            <ComboBoxItem Content="Alternate" />
+          </ComboBox>
+          <TextBlock Name="label_gfxDelay" Grid.Row="8" Grid.Column="0" Text="Delay:" VerticalAlignment="Center" />
+          <c:HexTextBox Name="textBox_gfxDelay" Grid.Row="8" Grid.Column="2" Width="80" HorizontalAlignment="Left" />
+          <TextBlock Name="label_gfxStates" Grid.Row="10" Grid.Column="0" Text="States:" VerticalAlignment="Center" />
+          <c:HexTextBox Name="textBox_gfxStates" Grid.Row="10" Grid.Column="2" Width="80" HorizontalAlignment="Left" />
+
+          <StackPanel Grid.Row="4" Grid.RowSpan="7" Grid.Column="4" Spacing="8" VerticalAlignment="Bottom" HorizontalAlignment="Left">
+            <Button Name="button_gfxEdit" Content="Edit" Width="88" HorizontalContentAlignment="Center" Click="button_gfxEdit_Click" />
+            <Button Name="button_gfxApply" Content="Apply" Width="88" IsEnabled="False" HorizontalContentAlignment="Center" Click="button_gfxApply_Click" />
+            <Button Name="button_gfxClose" Content="Close" Width="88" HorizontalContentAlignment="Center" Click="button_gfxClose_Click" />
+          </StackPanel>
+        </Grid>
+      </TabItem>
+
+      <!-- palette -->
+      <TabItem Name="tabPage_palette" Header="Palette">
+        <Grid Margin="6" ColumnDefinitions="Auto,8,Auto,40,Auto" RowDefinitions="Auto,12,Auto,8,Auto,8,Auto,8,Auto">
+          <Border Grid.Row="0" Grid.ColumnSpan="5" HorizontalAlignment="Left" BorderBrush="{DynamicResource MageSecondaryOutlineBrush}" BorderThickness="1">
+            <c:PixelCanvas Name="pictureBox_pal" Zoom="2" />
+          </Border>
+          <TextBlock Name="label_palNum" Grid.Row="2" Grid.Column="0" Text="Palette:" VerticalAlignment="Center" />
+          <ComboBox Name="comboBox_palNum" Grid.Row="2" Grid.Column="2" Width="80" SelectionChanged="comboBox_paletteNum_SelectedIndexChanged" />
+          <TextBlock Name="label_palDirection" Grid.Row="4" Grid.Column="0" Text="Direction:" VerticalAlignment="Center" />
+          <ComboBox Name="comboBox_palDirection" Grid.Row="4" Grid.Column="2" Width="110" SelectedIndex="0">
+            <ComboBoxItem Content="None" />
+            <ComboBoxItem Content="Normal" />
+            <ComboBoxItem Content="Alternate" />
+          </ComboBox>
+          <TextBlock Name="label_palDelay" Grid.Row="6" Grid.Column="0" Text="Delay:" VerticalAlignment="Center" />
+          <c:HexTextBox Name="textBox_palDelay" Grid.Row="6" Grid.Column="2" Width="80" HorizontalAlignment="Left" />
+          <TextBlock Name="label_palStates" Grid.Row="8" Grid.Column="0" Text="States:" VerticalAlignment="Center" />
+          <c:HexTextBox Name="textBox_palStates" Grid.Row="8" Grid.Column="2" Width="80" HorizontalAlignment="Left" />
+          <StackPanel Grid.Row="2" Grid.RowSpan="7" Grid.Column="4" Spacing="8" VerticalAlignment="Top">
+            <Button Name="button_palEdit" Content="Edit" Width="88" HorizontalContentAlignment="Center" Click="button_palEdit_Click" />
+            <Button Name="button_palApply" Content="Apply" Width="88" IsEnabled="False" HorizontalContentAlignment="Center" Click="button_palApply_Click" />
+            <Button Name="button_palClose" Content="Close" Width="88" HorizontalContentAlignment="Center" Click="button_palClose_Click" />
+          </StackPanel>
+        </Grid>
+      </TabItem>
+    </TabControl>
+  </DockPanel>
+</Window>

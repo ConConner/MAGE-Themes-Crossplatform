@@ -1,0 +1,30 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ctl="using:mage.Controls"
+        x:Class="mage.FormWeapon"
+        Title="Weapon Editor" Width="420" Height="400" MinWidth="360" MinHeight="300"
+        WindowStartupLocation="CenterOwner">
+  <DockPanel>
+    <Border DockPanel.Dock="Bottom" Background="{DynamicResource MagePanelBackgroundBrush}" Padding="8,3">
+      <TextBlock Name="statusLabel_changes" Text="" />
+    </Border>
+    <Grid Margin="14" ColumnDefinitions="*,14,Auto">
+      <TreeView Name="treeView" Grid.Column="0" />
+      <Grid Grid.Column="2" Width="150" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,*,Auto" ColumnDefinitions="Auto,*">
+        <TextBox Name="textBox_gfx" Grid.Row="0" Grid.ColumnSpan="2" Text="" IsReadOnly="True" Focusable="False" />
+        <Button Name="button_gfx" Grid.Row="1" Grid.ColumnSpan="2" Margin="0,6,0,0" Content="Edit GFX" IsEnabled="False"
+                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="button_gfx_Click" />
+        <TextBox Name="textBox_palette" Grid.Row="2" Grid.ColumnSpan="2" Margin="0,16,0,0" Text="" IsReadOnly="True" Focusable="False" />
+        <Button Name="button_palette" Grid.Row="3" Grid.ColumnSpan="2" Margin="0,6,0,0" Content="Edit palette" IsEnabled="False"
+                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="button_palette_Click" />
+        <TextBox Name="textBox_valOffset" Grid.Row="4" Grid.ColumnSpan="2" Margin="0,16,0,0" Text="" IsReadOnly="True" Focusable="False" />
+        <TextBlock Name="label_value" Grid.Row="5" Grid.Column="0" Text="Value:" Margin="0,10,8,0" VerticalAlignment="Center" />
+        <ctl:HexTextBox Name="textBox_value" Grid.Row="5" Grid.Column="1" Margin="0,6,0,0" IsEnabled="False" MaxLength="8" />
+        <Button Name="button_apply" Grid.Row="6" Grid.ColumnSpan="2" Margin="0,6,0,0" Content="Apply" IsEnabled="False"
+                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="button_apply_Click" />
+        <Button Name="button_close" Grid.Row="9" Grid.ColumnSpan="2" Content="Close"
+                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="button_close_Click" />
+      </Grid>
+    </Grid>
+  </DockPanel>
+</Window>
