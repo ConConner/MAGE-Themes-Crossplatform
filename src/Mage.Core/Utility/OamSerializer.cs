@@ -26,7 +26,7 @@ public static class OamSerializer
             OAM? result = JsonSerializer.Deserialize<OAM>(json, SerializerOptions);
             return result;
         }
-        catch (Exception e)
+        catch (Exception)
         {
             MessageBox.Show("File did not contain OAM Data or it was corrupted.", "Invalid OAM", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return null;
@@ -68,7 +68,7 @@ public static class OamSerializer
     public static OAM? FromASM(string asmText)
     {
         var lines = new List<string>();
-        foreach (var raw in asmText.Split('\n'))
+        foreach (var raw in asmText.Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.None))   // PORT-NOTE: line-ending agnostic (.asm files from any OS)
         {
             string cleaned = CleanLine(raw);
             if (!string.IsNullOrWhiteSpace(cleaned))

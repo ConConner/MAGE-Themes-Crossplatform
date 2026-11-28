@@ -114,7 +114,7 @@ namespace mage
             // update current room if necessary
             if (room.AreaID == areaID && room.RoomID == roomID)
             {
-                ToolsUi.SetMainRoom(main, rm);
+                main.Room = rm;
                 main.ReloadRoom(true);
             }
 

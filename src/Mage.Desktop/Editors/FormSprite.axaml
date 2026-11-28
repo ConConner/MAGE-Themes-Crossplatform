@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:rom="using:mage.Bookmarks"
         xmlns:ctl="using:mage.Controls"
         x:Class="mage.FormSprite"
         Title="Sprite Editor"
@@ -123,7 +124,7 @@
           <TextBlock Classes="groupTitle" Text="Graphics" />
           <TextBlock x:Name="label_gfxOffset" Text="GFX offset:" />
           <Grid ColumnDefinitions="80,6,Auto">
-            <ctl:HexTextBox x:Name="textBox_gfxOffsetVal" ValueChanged="SpriteValueChanged" />
+            <ctl:HexTextBox x:Name="textBox_gfxOffsetVal" ValueChanged="SpriteValueChanged" rom:RecentOffsetsMenu.ValueBox="True" />
             <Button Grid.Column="2" x:Name="button_editGFX" Content="Edit" Click="button_editGFX_Click" />
           </Grid>
           <StackPanel Orientation="Horizontal" Spacing="6">
@@ -132,7 +133,7 @@
           </StackPanel>
           <TextBlock x:Name="label_palOffset" Text="Palette offset:" />
           <Grid ColumnDefinitions="80,6,Auto">
-            <ctl:HexTextBox x:Name="textBox_palOffsetVal" ValueChanged="SpriteValueChanged" />
+            <ctl:HexTextBox x:Name="textBox_palOffsetVal" ValueChanged="SpriteValueChanged" rom:RecentOffsetsMenu.ValueBox="True" />
             <Button Grid.Column="2" x:Name="button_editPalette" Content="Edit" Click="button_editPalette_Click" />
           </Grid>
         </StackPanel>

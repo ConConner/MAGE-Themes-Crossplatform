@@ -880,7 +880,7 @@ public partial class FormMain
 
     private void roomView_Scrolled(object sender, PointerWheelEventArgs e)
     {
-        if ((e.KeyModifiers & KeyModifiers.Control) == KeyModifiers.Control)
+        if (HotKeys.IsPrimary(e.KeyModifiers))   // Ctrl (Command on macOS)
         {
             if (e.Delta.Y > 0) UpdateZoom(zoom + 1);
             if (e.Delta.Y < 0) UpdateZoom(zoom - 1);

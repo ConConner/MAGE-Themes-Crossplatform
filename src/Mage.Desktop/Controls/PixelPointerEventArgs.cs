@@ -34,7 +34,8 @@ public class PixelPointerEventArgs : EventArgs
     public bool IsLeft => Button == MouseButton.Left;
     public bool IsRight => Button == MouseButton.Right;
     public bool IsMiddle => Button == MouseButton.Middle;
-    public bool Ctrl => (Modifiers & KeyModifiers.Control) != 0;
+    /// <summary>The primary shortcut modifier (WinForms Ctrl; Command on macOS, see <see cref="mage.UI.HotKeys.Primary"/>).</summary>
+    public bool Ctrl => mage.UI.HotKeys.IsPrimary(Modifiers);
     public bool Shift => (Modifiers & KeyModifiers.Shift) != 0;
     public bool Alt => (Modifiers & KeyModifiers.Alt) != 0;
 }

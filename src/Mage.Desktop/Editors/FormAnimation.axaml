@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:rom="using:mage.Bookmarks"
         xmlns:c="using:mage.Controls"
         x:Class="mage.FormAnimation"
         Title="Animation Editor"
@@ -51,7 +52,7 @@
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="8">
               <TextBlock Name="label_gfxPal" Text="Palette:" VerticalAlignment="Center" Width="50" />
-              <c:HexTextBox Name="textBox_gfxPalOffset" Width="90" />
+              <c:HexTextBox Name="textBox_gfxPalOffset" Width="90" rom:RecentOffsetsMenu.ValueBox="True" />
             </StackPanel>
           </StackPanel>
 

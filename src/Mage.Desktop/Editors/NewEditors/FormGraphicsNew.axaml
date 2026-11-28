@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:rom="using:mage.Bookmarks"
         xmlns:ui="using:mage.UI"
         xmlns:ctl="using:mage.Controls"
         x:Class="mage.Editors.NewEditors.FormGraphicsNew"
@@ -67,9 +68,9 @@
       <HeaderedContentControl x:Name="groupBox_imageControl" Classes="group" Header="Image Control">
         <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="Auto,*,Auto,*" RowSpacing="6" ColumnSpacing="4">
           <TextBlock x:Name="label_imageOffset" Text="Graphics:" VerticalAlignment="Center" />
-          <TextBox x:Name="textBox_imageOffset" Grid.Column="1" Grid.ColumnSpan="3" MaxLength="32767" />
+          <TextBox x:Name="textBox_imageOffset" Grid.Column="1" Grid.ColumnSpan="3" MaxLength="32767" rom:RecentOffsetsMenu.ValueBox="True" />
           <TextBlock x:Name="label_paletteOffset" Grid.Row="1" Text="Palette:" VerticalAlignment="Center" />
-          <TextBox x:Name="textBox_palOffset" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" MaxLength="32767" TextChanged="textBox_palOffset_TextChanged" />
+          <TextBox x:Name="textBox_palOffset" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" MaxLength="32767" TextChanged="textBox_palOffset_TextChanged" rom:RecentOffsetsMenu.ValueBox="True" />
           <TextBlock x:Name="label_width" Grid.Row="2" Grid.ColumnSpan="4" Text="Size (tiles):" VerticalAlignment="Center" />
           <Grid Grid.Row="3" Grid.ColumnSpan="4" ColumnDefinitions="*,Auto,*" ColumnSpacing="4">
             <NumericUpDown x:Name="numericUpDown_width" Minimum="1" Maximum="32" Value="32" FormatString="0" MinWidth="0" />

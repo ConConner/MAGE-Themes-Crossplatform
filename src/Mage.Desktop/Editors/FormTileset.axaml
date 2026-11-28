@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:rom="using:mage.Bookmarks"
         xmlns:ctl="using:mage.Controls"
         x:Class="mage.FormTileset"
         Title="Tileset Editor"
@@ -17,19 +18,19 @@
           <TextBlock Grid.Row="0" Grid.ColumnSpan="3" Text="Data" FontWeight="SemiBold" />
 
           <TextBlock Grid.Row="1" Grid.Column="0" x:Name="label_rleGfx" Text="RLE GFX:" VerticalAlignment="Center" />
-          <ctl:HexTextBox Grid.Row="1" Grid.Column="1" x:Name="textBox_rleGfx" Width="90" ValueChanged="textBox_TextChanged" />
+          <ctl:HexTextBox Grid.Row="1" Grid.Column="1" x:Name="textBox_rleGfx" Width="90" ValueChanged="textBox_TextChanged" rom:RecentOffsetsMenu.ValueBox="True" />
           <Button Grid.Row="1" Grid.Column="2" x:Name="button_editRLE" Content="Edit" MinWidth="76" HorizontalContentAlignment="Center" Click="button_editRLE_Click" />
 
           <TextBlock Grid.Row="2" Grid.Column="0" x:Name="label_palette" Text="Palette:" VerticalAlignment="Center" />
-          <ctl:HexTextBox Grid.Row="2" Grid.Column="1" x:Name="textBox_palette" Width="90" ValueChanged="textBox_TextChanged" />
+          <ctl:HexTextBox Grid.Row="2" Grid.Column="1" x:Name="textBox_palette" Width="90" ValueChanged="textBox_TextChanged" rom:RecentOffsetsMenu.ValueBox="True" />
           <Button Grid.Row="2" Grid.Column="2" x:Name="button_editPalette" Content="Edit" MinWidth="76" HorizontalContentAlignment="Center" Click="button_editPalette_Click" />
 
           <TextBlock Grid.Row="3" Grid.Column="0" x:Name="label_lz77gfx" Text="LZ77 GFX:" VerticalAlignment="Center" />
-          <ctl:HexTextBox Grid.Row="3" Grid.Column="1" x:Name="textBox_lz77gfx" Width="90" ValueChanged="textBox_TextChanged" />
+          <ctl:HexTextBox Grid.Row="3" Grid.Column="1" x:Name="textBox_lz77gfx" Width="90" ValueChanged="textBox_TextChanged" rom:RecentOffsetsMenu.ValueBox="True" />
           <Button Grid.Row="3" Grid.Column="2" x:Name="button_editLZ77" Content="Edit" MinWidth="76" HorizontalContentAlignment="Center" Click="button_editLZ77_Click" />
 
           <TextBlock Grid.Row="4" Grid.Column="0" x:Name="label_tileTable" Text="Tile table:" VerticalAlignment="Center" />
-          <ctl:HexTextBox Grid.Row="4" Grid.Column="1" x:Name="textBox_tileTable" Width="90" ValueChanged="textBox_TextChanged" />
+          <ctl:HexTextBox Grid.Row="4" Grid.Column="1" x:Name="textBox_tileTable" Width="90" ValueChanged="textBox_TextChanged" rom:RecentOffsetsMenu.ValueBox="True" />
           <Button Grid.Row="4" Grid.Column="2" x:Name="button_editTileTable" Content="Edit" MinWidth="76" HorizontalContentAlignment="Center" Click="button_editTileTable_Click" />
 
           <TextBlock Grid.Row="5" Grid.Column="0" x:Name="label_animTileset" Text="Animated tileset:" VerticalAlignment="Center" />

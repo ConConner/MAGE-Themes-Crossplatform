@@ -13,11 +13,5 @@ namespace mage.UI
         {
             try { Dispatcher.UIThread.RunJobs(); } catch { /* not on the UI thread / no dispatcher: nothing to flush */ }
         }
-
-        /// <summary><c>main.Room = room</c> (kept as a helper for existing callers).</summary>
-        public static void SetMainRoom(FormMain main, Room room)
-        {
-            main.Room = room;
-        }
     }
 }

@@ -435,7 +435,7 @@ public class FormOptionTests
     {
         TestUtil.CloseAllWindows();
         bool saved = Hex.ToHex;
-        var main = new FormMain();   // (stub window) the page mirrors its check items
+        var main = new FormMain();   // the page mirrors the check items of the main window
         try
         {
             foreach (bool start in new[] { true, false })

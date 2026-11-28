@@ -178,7 +178,7 @@ namespace mage
                 string clip;
                 if (IsMF) { clip = Resources.MF_clipFromZM; }
                 else { clip = Resources.ZM_clipFromMF; }
-                return clip.Split(new string[] { "\r\n" }, StringSplitOptions.RemoveEmptyEntries);
+                return clip.Split(new string[] { "\r\n", "\r", "\n" }, StringSplitOptions.RemoveEmptyEntries);   // PORT-NOTE: line-ending agnostic (embedded resources have LF)
             }
         }
         public static string[] CharacterList

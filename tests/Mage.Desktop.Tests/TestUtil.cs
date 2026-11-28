@@ -14,13 +14,14 @@ internal static class TestUtil
     /// </summary>
     public static void WhenShown<T>(Action<T> action) where T : Window
     {
-        int attempts = 0;
+        // time based deadline (a count of re-posts can run out in microseconds when the window appears after a thread pool hop)
+        var clock = System.Diagnostics.Stopwatch.StartNew();
         void Try()
         {
             T w = WindowManager.GetOpen<T>().LastOrDefault();
             if (w == null)
             {
-                if (++attempts > 500) throw new TimeoutException("window " + typeof(T).Name + " never appeared");
+                if (clock.Elapsed > TimeSpan.FromSeconds(20)) throw new TimeoutException("window " + typeof(T).Name + " never appeared");
                 Dispatcher.UIThread.Post(Try, DispatcherPriority.Background);
                 return;
             }
@@ -29,10 +30,50 @@ internal static class TestUtil
         Dispatcher.UIThread.Post(Try, DispatcherPriority.Background);
     }
 
+    /// <summary>
+    /// Closes every open window. Editors that think they have unsaved changes ask "save changes?" when they are closed; with the real message box that
+    /// would block the whole test run forever (nobody clicks it), so while the windows are closed every question is answered with "No" (= discard; "Yes" would write
+    /// the leftovers of an earlier test into the ROM of the current one) and recorded in <see cref="UnexpectedPrompts"/> / on stderr so a window that is dirty without
+    /// the test having edited it does not go unnoticed.
+    /// </summary>
     public static void CloseAllWindows()
     {
-        foreach (Window w in WindowManager.OpenWindows.ToList()) w.Close();
-        HeadlessTestHelper.Pump();
+        var guard = new DiscardingUi();
+        try
+        {
+            foreach (Window w in WindowManager.OpenWindows.ToList())
+            {
+                guard.Current = w.GetType().Name;
+                w.Close();
+            }
+            HeadlessTestHelper.Pump();
+        }
+        finally { guard.Dispose(); }
+    }
+
+    /// <summary>Questions that were asked while the test harness closed windows ("window: message").</summary>
+    public static readonly System.Collections.Generic.List<string> UnexpectedPrompts = new();
+
+    private sealed class DiscardingUi : mage.Platform.IUiServices, IDisposable
+    {
+        private readonly mage.Platform.IUiServices previous = mage.Platform.Ui.Services;
+        public string Current = "?";
+        public DiscardingUi() { mage.Platform.Ui.Services = this; }
+        public void Dispose() => mage.Platform.Ui.Services = previous;
+        public void Post(Action action) => previous.Post(action);
+        public mage.Platform.DialogResult ShowMessage(string text, string caption, mage.Platform.MessageBoxButtons buttons, mage.Platform.MessageBoxIcon icon, mage.Platform.MessageBoxDefaultButton defaultButton)
+        {
+            // a test that installed its own fake (RecordingUi / FakeUi) keeps answering the questions
+            if (previous is not mage.UI.AvaloniaUiServices) return previous.ShowMessage(text, caption, buttons, icon, defaultButton);
+            string caller = new System.Diagnostics.StackTrace().GetFrames()
+                .Select(f => f.GetMethod()).FirstOrDefault(m => m?.DeclaringType != null && m.DeclaringType.FullName.StartsWith("mage.Desktop.Tests") && m.Name != "CloseAllWindows" && m.Name != "ShowMessage")
+                ?.DeclaringType?.FullName ?? "?";
+            string line = $"{Current} asked '{caption}: {text}' while the test harness closed it (called from {caller})";
+            lock (UnexpectedPrompts) UnexpectedPrompts.Add(line);
+            Console.Error.WriteLine("[CloseAllWindows] " + line);
+            try { System.IO.File.AppendAllText(System.IO.Path.Combine(HeadlessTestHelper.ScreenshotDirectory, "closeall-prompts.log"), DateTime.Now.ToString("s") + " " + line + "\n"); } catch { }
+            return buttons is mage.Platform.MessageBoxButtons.YesNo or mage.Platform.MessageBoxButtons.YesNoCancel ? mage.Platform.DialogResult.No : mage.Platform.DialogResult.OK;
+        }
     }
 }
 

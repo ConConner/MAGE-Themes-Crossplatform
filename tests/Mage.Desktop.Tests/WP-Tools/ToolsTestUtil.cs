@@ -18,11 +18,11 @@ internal static class ToolsTestUtil
     public static void Light() => ThemeManager.Apply(ThemeColors.StandardLight);
     public static void Dark() => ThemeManager.Apply(ThemeColors.StandardDark);
 
-    /// <summary>The window stub of FormMain never loads a room: give it one (what the real FormMain does after opening a ROM).</summary>
+    /// <summary>A main window that has not loaded a ROM itself but has a current room (the tools only need <c>main.Room</c>); the room setter is public like in the original.</summary>
     public static FormMain MainWithRoom(int area, int room)
     {
         var main = new FormMain();
-        typeof(FormMain).GetProperty("Room").GetSetMethod(true).Invoke(main, new object[] { new Room(area, room) });
+        main.Room = new Room(area, room);
         return main;
     }
 

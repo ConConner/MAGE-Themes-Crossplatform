@@ -431,17 +431,25 @@ public class InteractionTests
 
             // the periodic backup of Core ends up in FormMain.CreateBackup on the UI thread
             string dir = Path.GetDirectoryName(romUi);
+            // (Deterministic: wait for the timer thread to raise the event, stop the timer, and only then let the UI thread run the queued
+            // CreateBackup jobs. Pumping while the timer is still running can livelock: Dispatcher.RunJobs() runs until the queue is empty, and every job
+            // writes the 16 MB ROM twice - as soon as one takes longer than the 50 ms interval the timer refills the queue faster than it drains.)
+            int fired = 0;
+            Action counter = () => System.Threading.Interlocked.Increment(ref fired);
+            BackupService.BackupRequested += counter;
             var service = new BackupService(50);
             service.Start();
             try
             {
-                for (int i = 0; i < 100 && Directory.GetFiles(dir, "*.gba", SearchOption.AllDirectories).Length < 2; i++)
-                {
-                    System.Threading.Thread.Sleep(50);
-                    HeadlessTestHelper.Pump();
-                }
+                for (int i = 0; i < 400 && System.Threading.Volatile.Read(ref fired) == 0; i++) System.Threading.Thread.Sleep(10);
             }
-            finally { service.Stop(); }
+            finally
+            {
+                service.Stop();
+                BackupService.BackupRequested -= counter;
+            }
+            Assert.True(fired > 0, "the backup timer did not fire");
+            HeadlessTestHelper.Pump();   // the queued requests end up in FormMain.CreateBackup on the UI thread (finite: the timer is stopped)
             Assert.True(Directory.GetFiles(dir, "*.gba", SearchOption.AllDirectories).Length >= 2, "no backup was created");
 
             // vibecoded features menu entries

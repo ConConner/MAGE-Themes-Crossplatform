@@ -131,7 +131,7 @@ public class GifWriter : IDisposable
     {
         SourceGif.Position = 13; // Locating the image color table
         var colorTable = new byte[768];
-        SourceGif.Read(colorTable, 0, colorTable.Length);
+        SourceGif.ReadExactly(colorTable, 0, colorTable.Length);
         Writer.Write(colorTable, 0, colorTable.Length);
     }
 
@@ -139,7 +139,7 @@ public class GifWriter : IDisposable
     {
         SourceGif.Position = 781; // Locating the source GCE
         var blockhead = new byte[8];
-        SourceGif.Read(blockhead, 0, blockhead.Length); // Reading source GCE
+        SourceGif.ReadExactly(blockhead, 0, blockhead.Length); // Reading source GCE
 
         Writer.Write(unchecked((short)0xf921)); // Identifier
         Writer.Write((byte)0x04); // Block Size
@@ -153,7 +153,7 @@ public class GifWriter : IDisposable
     {
         SourceGif.Position = SourceImageBlockPosition; // Locating the image block
         var header = new byte[11];
-        SourceGif.Read(header, 0, header.Length);
+        SourceGif.ReadExactly(header, 0, header.Length);
         Writer.Write(header[0]); // Separator
         Writer.Write((short)X); // Position X
         Writer.Write((short)Y); // Position Y
@@ -177,7 +177,7 @@ public class GifWriter : IDisposable
         while (dataLength > 0)
         {
             var imgData = new byte[dataLength];
-            SourceGif.Read(imgData, 0, dataLength);
+            SourceGif.ReadExactly(imgData, 0, dataLength);
 
             Writer.Write((byte)dataLength);
             Writer.Write(imgData, 0, dataLength);

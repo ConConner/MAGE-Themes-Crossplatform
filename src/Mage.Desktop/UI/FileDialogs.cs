@@ -18,6 +18,17 @@ namespace mage.UI;
 /// </summary>
 public static class FileDialogs
 {
+    /// <summary>What kind of picker a <see cref="TestHandler"/> call stands for.</summary>
+    public enum PickKind { OpenFile, OpenFiles, SaveFile, Folder }
+
+    /// <summary>
+    /// Test hook (null in the real application): when set, every picker is answered by this callback instead of the native dialog
+    /// (arguments: kind, title, filter; return the chosen path(s) or null / empty = cancelled). The headless test platform has no file picker.
+    /// </summary>
+    public static Func<PickKind, string, string, string[]> TestHandler { get; set; }
+
+    private static string[] Handle(PickKind kind, string title, string filter) => TestHandler(kind, title, filter) ?? Array.Empty<string>();
+
     // ---- filter parser ------------------------------------------------------------------------
 
     /// <summary>Parses a WinForms filter string. "*.*" / "*" patterns become <see cref="FilePickerFileTypes.All"/>.</summary>
@@ -64,15 +75,17 @@ public static class FileDialogs
 
     public static async Task<string> OpenFileAsync(Window owner, string title, string filter = null, string initialDirectory = null)
     {
+        if (TestHandler != null) return Handle(PickKind.OpenFile, title, filter).FirstOrDefault();
         var files = await PickOpenAsync(owner, title, filter, initialDirectory, false);
         return files.Length > 0 ? files[0] : null;
     }
 
     public static Task<string[]> OpenFilesAsync(Window owner, string title, string filter = null, string initialDirectory = null)
-        => PickOpenAsync(owner, title, filter, initialDirectory, true);
+        => TestHandler != null ? Task.FromResult(Handle(PickKind.OpenFiles, title, filter)) : PickOpenAsync(owner, title, filter, initialDirectory, true);
 
     public static async Task<string> SaveFileAsync(Window owner, string title, string filter = null, string defaultName = null, string initialDirectory = null)
     {
+        if (TestHandler != null) return Handle(PickKind.SaveFile, title, filter).FirstOrDefault();
         IStorageProvider sp = GetStorage(owner);
         if (sp == null) return null;
         var options = new FilePickerSaveOptions
@@ -92,6 +105,7 @@ public static class FileDialogs
 
     public static async Task<string> PickFolderAsync(Window owner, string title, string initialDirectory = null)
     {
+        if (TestHandler != null) return Handle(PickKind.Folder, title, null).FirstOrDefault();
         IStorageProvider sp = GetStorage(owner);
         if (sp == null) return null;
         var folders = await sp.OpenFolderPickerAsync(new FolderPickerOpenOptions

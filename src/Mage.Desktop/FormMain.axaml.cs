@@ -535,7 +535,7 @@ public partial class FormMain
     {
         bool romLoaded = ROM.Stream != null;
 
-        switch (Path.GetExtension(path))
+        switch (Path.GetExtension(path).ToLowerInvariant())   // PORT-NOTE: case-insensitive (photo.PNG), the original compared the extension as is
         {
             case ".mgt":
                 if (!romLoaded) break;

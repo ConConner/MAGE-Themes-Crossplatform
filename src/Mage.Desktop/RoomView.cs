@@ -33,7 +33,7 @@ public class RoomMouseEventArgs : EventArgs
     public KeyModifiers Modifiers { get; init; }
     public int Clicks { get; init; }
     public bool Shift => (Modifiers & KeyModifiers.Shift) != 0;
-    public bool Control => (Modifiers & KeyModifiers.Control) != 0;
+    public bool Control => mage.UI.HotKeys.IsPrimary(Modifiers);   // Command on macOS
 }
 
 /// <summary>
@@ -522,7 +522,7 @@ public class RoomView : UserControl
             base.OnPointerWheelChanged(e);
             view.RaiseScrolled(e);
             // Ctrl+wheel zooms: never scroll the view with it
-            if ((e.KeyModifiers & KeyModifiers.Control) != 0) e.Handled = true;
+            if (mage.UI.HotKeys.IsPrimary(e.KeyModifiers)) e.Handled = true;
         }
 
         protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)

@@ -92,8 +92,11 @@ public partial class PageRom : UserControl, IReloadablePage
     private async void button_add_Click(object sender, RoutedEventArgs e)
     {
         // macOS emulators are .app bundles (a directory the picker returns like a file)
-        string file = OpenFileOverride != null ? OpenFileOverride() : await FileDialogs.OpenFileAsync(OptionsUtil.OwnerOf(this), "Select emulator",
-            "GBA emulator (*.exe;*.app)|*.exe;*.app|All files (*.*)|*.*");
+        // (Linux executables have no extension: no filter there)
+        string filter = OperatingSystem.IsWindows() ? "GBA emulator (*.exe)|*.exe|All files (*.*)|*.*"
+            : OperatingSystem.IsMacOS() ? "GBA emulator (*.app)|*.app|All files (*.*)|*.*"
+            : "All files (*.*)|*.*";
+        string file = OpenFileOverride != null ? OpenFileOverride() : await FileDialogs.OpenFileAsync(OptionsUtil.OwnerOf(this), "Select emulator", filter);
         if (file == null) return;
         string name = Path.GetFileNameWithoutExtension(file);
 
