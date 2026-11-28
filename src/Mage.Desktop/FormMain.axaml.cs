@@ -371,8 +371,13 @@ public partial class FormMain
         Sound.PlaySound("save.wav");
     }
 
+    /// <summary>Test hook: windows of tests that edit the ROM directly (without opening it through the window) close without the
+    /// "Do you want to save changes?" prompt.</summary>
+    public bool SkipUnsavedChangesPrompt { get; set; }
+
     private bool CheckUnsaved()
     {
+        if (SkipUnsavedChangesPrompt) return true;
         if (ROM.Stream != null && room != null)
         {
             if (room.IsEdited() || ROM.IsEdited())

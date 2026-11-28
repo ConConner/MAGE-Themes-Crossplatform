@@ -14,7 +14,7 @@ public class FormHeaderTests
     /// <summary>The window stub of FormMain never loads a room: give it one (what the real FormMain does after opening a ROM).</summary>
     internal static FormMain MainWithRoom(int area, int room)
     {
-        var main = new FormMain();
+        var main = new FormMain { SkipUnsavedChangesPrompt = true };   // (the real window would ask to save the ROM edited by the test when it is closed)
         typeof(FormMain).GetProperty("Room").GetSetMethod(true).Invoke(main, new object[] { new Room(area, room) });
         return main;
     }

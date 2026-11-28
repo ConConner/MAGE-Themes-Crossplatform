@@ -189,7 +189,7 @@ public class MainWindowTests
             // select tile (2, 1) of the tileset with the mouse
             int tx = 2, ty = 1;
             main.Click(tileView, tx * 16 + 8, ty * 16 + 8);
-            Assert.True(main.Find<TextBlock>("statusLabel_sel").Text.StartsWith("1 x 1"));
+            Assert.StartsWith("1 x 1", main.Find<TextBlock>("statusLabel_sel").Text);
 
             // click block (6, 6) of the room
             int bx = 6, by = 6;
