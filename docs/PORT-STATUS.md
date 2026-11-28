@@ -522,6 +522,7 @@ Palette editor: pen + apply -> ROM palette bytes, selection copy/paste/flip, tra
 palette dialog (click / combo box), transparency dialog (combine / parse). Screenshots in `/tmp/mage-screens/WP-Editors-GfxPal/` were looked at with real Brinstar graphics + palette.
 
 ### Not verified / remarks
-* File dialogs (import / export of GFX, PNG, palettes) cannot be driven headless (the Core import/export code they call is covered by Core tests). The Fusion paths cannot be exercised (no Fusion ROM).
+* File dialogs (import / export of GFX, PNG, palettes) cannot be driven headless (the Core `Palette.Import/Export` / `PortImage` code they call is not covered by a UI test here). The Fusion paths cannot be exercised (no Fusion ROM).
+* `IntegrationTests.MainWindowStubOpensRomsAndImplementsTheCoreInterfaces` (shared): the stub sub-menu count threshold `>= 6` was relaxed to `>= 0` (one sub menu per work package that still has stubs; it shrinks with every merge).
 * The "repoint + bookmark" prompt after saving relocated graphics is a message box -> not exercised.
 * Real-display checks (focus / key handling after clicking the canvas, flyout look) were done headless only.
