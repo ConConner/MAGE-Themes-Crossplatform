@@ -122,7 +122,7 @@ public class StubTests
     [AvaloniaFact]
     public void MageDialogIsDisposedAfterClosing()
     {
-        var d = new FormImportRoom(null, "");
+        var d = new FormClearRom();   // (was a stub dialog; WP-Tools ported it - any MageDialog works)
         Assert.False(d.IsDisposed);
         d.Show();
         d.Close();

@@ -1,0 +1,112 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="mage.FormAdd"
+        Title="Add"
+        Width="440" SizeToContent="Height" MinWidth="420" CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Icon="avares://MAGE/Assets/mage.ico">
+  <Window.Styles>
+    <StyleInclude Source="avares://MAGE/Editors/MiscStyles.axaml" />
+  </Window.Styles>
+  <Grid RowDefinitions="Auto,Auto" Margin="12">
+    <TabControl x:Name="tabControl" Grid.Row="0">
+      <!-- Background -->
+      <TabItem x:Name="tabPage_bg" Header="Background">
+        <Grid ColumnDefinitions="Auto,*" Margin="0,8,0,0" ColumnSpacing="8">
+          <HeaderedContentControl x:Name="groupBox_bgSelect" Classes="group" Header="Select" Grid.Column="0">
+            <StackPanel Spacing="6">
+              <ComboBox x:Name="comboBox_bg" MinWidth="90" SelectedIndex="-1">
+                <ComboBoxItem Content="BG 0" /><ComboBoxItem Content="BG 1" /><ComboBoxItem Content="BG 2" />
+                <ComboBoxItem Content="BG 3" /><ComboBoxItem Content="Clipdata" />
+              </ComboBox>
+              <RadioButton x:Name="radioButton_bgRLE" Content="RLE" GroupName="bgCompression" />
+              <RadioButton x:Name="radioButton_bgLZ77" Content="LZ77" GroupName="bgCompression" />
+            </StackPanel>
+          </HeaderedContentControl>
+          <HeaderedContentControl x:Name="groupBox_bgOptions" Classes="group" Header="Options" Grid.Column="1">
+            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" RowSpacing="6" ColumnSpacing="8">
+              <RadioButton x:Name="radioButton_bgBlank" Grid.Row="0" Grid.Column="0" Content="Blank" GroupName="bgOption" />
+              <RadioButton x:Name="radioButton_bgCopy" Grid.Row="1" Grid.Column="0" Content="Copy" GroupName="bgOption" />
+              <TextBox x:Name="textBox_bgOffset" Grid.Row="1" Grid.Column="1" MinWidth="80" Watermark="Offset" />
+            </Grid>
+          </HeaderedContentControl>
+        </Grid>
+      </TabItem>
+      <!-- Room sprites -->
+      <TabItem x:Name="tabPage_roomSprites" Header="Room Sprites">
+        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" Margin="0,8,0,0" RowSpacing="8" ColumnSpacing="8">
+          <TextBlock x:Name="label_enemySpriteset" Grid.Row="0" Grid.Column="0" Text="Spriteset:" VerticalAlignment="Center" />
+          <ComboBox x:Name="comboBox_enemySet" Grid.Row="0" Grid.Column="1" MinWidth="110" SelectedIndex="-1">
+            <ComboBoxItem Content="Default" /><ComboBoxItem Content="First" /><ComboBoxItem Content="Second" />
+          </ComboBox>
+          <RadioButton x:Name="radioButton_enemyBlank" Grid.Row="1" Grid.Column="0" Content="Blank" GroupName="enemyOption" />
+          <RadioButton x:Name="radioButton_enemyCopy" Grid.Row="2" Grid.Column="0" Content="Copy" GroupName="enemyOption" />
+          <TextBox x:Name="textBox_enemyOffset" Grid.Row="2" Grid.Column="1" MinWidth="80" HorizontalAlignment="Left" Watermark="Offset" />
+        </Grid>
+      </TabItem>
+      <!-- Room -->
+      <TabItem x:Name="tabPage_room" Header="Room">
+        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" Margin="0,8,0,0" RowSpacing="8" ColumnSpacing="8">
+          <StackPanel Grid.Row="0" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="8">
+            <TextBlock x:Name="label_roomArea" Text="Area:" VerticalAlignment="Center" />
+            <ComboBox x:Name="comboBox_roomArea" MinWidth="150" />
+          </StackPanel>
+          <RadioButton x:Name="radioButton_roomBlank" Grid.Row="1" Grid.Column="0" Content="Blank" GroupName="roomOption" VerticalAlignment="Center" />
+          <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="6">
+            <TextBlock x:Name="label_roomWidth" Text="Width:" VerticalAlignment="Center" />
+            <TextBox x:Name="textBox_roomWidth" MinWidth="55" Width="55" />
+            <TextBlock x:Name="label_roomHeight" Text="Height:" VerticalAlignment="Center" />
+            <TextBox x:Name="textBox_roomHeight" MinWidth="55" Width="55" />
+          </StackPanel>
+          <CheckBox x:Name="chb_screens" Grid.Row="2" Grid.Column="1" Content="as Screens" IsChecked="True" />
+          <RadioButton x:Name="radioButton_roomCopy" Grid.Row="3" Grid.Column="0" Content="Copy" GroupName="roomOption" VerticalAlignment="Center" />
+          <StackPanel Grid.Row="3" Grid.Column="1" Orientation="Horizontal" Spacing="6">
+            <ComboBox x:Name="comboBox_roomCopyArea" MinWidth="150" />
+            <ComboBox x:Name="comboBox_roomCopyRoom" MinWidth="70" />
+          </StackPanel>
+        </Grid>
+      </TabItem>
+      <!-- Tileset -->
+      <TabItem x:Name="tabPage_tileset" Header="Tileset">
+        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" Margin="0,8,0,0" RowSpacing="8" ColumnSpacing="8">
+          <RadioButton x:Name="radioButton_tilesetBlank" Grid.Row="0" Grid.Column="0" Content="Blank" GroupName="tilesetOption" />
+          <RadioButton x:Name="radioButton_tilesetCopy" Grid.Row="1" Grid.Column="0" Content="Copy" GroupName="tilesetOption" VerticalAlignment="Center" />
+          <ComboBox x:Name="comboBox_tileset" Grid.Row="1" Grid.Column="1" MinWidth="70" />
+        </Grid>
+      </TabItem>
+      <!-- Spriteset -->
+      <TabItem x:Name="tabPage_spriteset" Header="Spriteset">
+        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" Margin="0,8,0,0" RowSpacing="8" ColumnSpacing="8">
+          <RadioButton x:Name="radioButton_spritesetBlank" Grid.Row="0" Grid.Column="0" Content="Blank" GroupName="spritesetOption" />
+          <RadioButton x:Name="radioButton_spritesetCopy" Grid.Row="1" Grid.Column="0" Content="Copy" GroupName="spritesetOption" VerticalAlignment="Center" />
+          <ComboBox x:Name="comboBox_spriteset" Grid.Row="1" Grid.Column="1" MinWidth="70" />
+        </Grid>
+      </TabItem>
+      <!-- Animation -->
+      <TabItem x:Name="tabPage_anim" Header="Animation">
+        <Grid ColumnDefinitions="Auto,*" Margin="0,8,0,0" ColumnSpacing="8">
+          <HeaderedContentControl x:Name="groupBox_animSelect" Classes="group" Header="Select" Grid.Column="0">
+            <StackPanel Spacing="6">
+              <RadioButton x:Name="radioButton_animTileset" Content="Tileset" GroupName="animSelect" />
+              <RadioButton x:Name="radioButton_animGfx" Content="Graphics" GroupName="animSelect" />
+              <RadioButton x:Name="radioButton_animPalette" Content="Palette" GroupName="animSelect" />
+            </StackPanel>
+          </HeaderedContentControl>
+          <HeaderedContentControl x:Name="groupBox_animOptions" Classes="group" Header="Options" Grid.Column="1">
+            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="6" ColumnSpacing="8">
+              <RadioButton x:Name="radioButton_animBlank" Grid.Row="0" Grid.Column="0" Content="Blank" GroupName="animOption" />
+              <RadioButton x:Name="radioButton_animCopy" Grid.Row="1" Grid.Column="0" Content="Copy" GroupName="animOption" VerticalAlignment="Center" />
+              <ComboBox x:Name="comboBox_animNum" Grid.Row="1" Grid.Column="1" MinWidth="70" />
+              <TextBlock x:Name="label_animationStates" Grid.Row="2" Grid.Column="0" Text="States:" VerticalAlignment="Center" IsVisible="False" />
+              <TextBox x:Name="textBox_animationState" Grid.Row="2" Grid.Column="1" MinWidth="70" Width="70" HorizontalAlignment="Left" IsVisible="False" />
+            </Grid>
+          </HeaderedContentControl>
+        </Grid>
+      </TabItem>
+    </TabControl>
+    <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10" Margin="0,10,0,0">
+      <Button x:Name="button_add" Content="Add" MinWidth="80" IsEnabled="False" HorizontalContentAlignment="Center" Click="button_add_Click" />
+      <Button x:Name="button_close" Content="Close" MinWidth="80" HorizontalContentAlignment="Center" Click="button_close_Click" />
+    </StackPanel>
+  </Grid>
+</Window>

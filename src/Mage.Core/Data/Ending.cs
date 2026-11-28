@@ -37,7 +37,7 @@ namespace mage
         {
             // get pointers from list
             string gameCode = Version.GameCode;
-            string[] lines = Properties.Resources.endings.Split(new string[] { "\r\n" }, StringSplitOptions.RemoveEmptyEntries);
+            string[] lines = Properties.Resources.endings.Split(new string[] { "\r\n", "\r", "\n" }, StringSplitOptions.RemoveEmptyEntries); // WP-Tools: embedded list uses LF
             
             int index = 0;
             while (!lines[index].Contains(gameCode))

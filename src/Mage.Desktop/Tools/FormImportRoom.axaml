@@ -1,0 +1,33 @@
+<ui:MageDialog xmlns="https://github.com/avaloniaui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:ui="using:mage.UI"
+               x:Class="mage.FormImportRoom"
+               Title="Import Room"
+               SizeToContent="WidthAndHeight" CanResize="False"
+               WindowStartupLocation="CenterOwner">
+  <Window.Styles>
+    <StyleInclude Source="avares://MAGE/Editors/MiscStyles.axaml" />
+  </Window.Styles>
+  <Grid ColumnDefinitions="Auto,Auto,Auto" RowDefinitions="Auto,Auto,Auto" Margin="12" ColumnSpacing="8" RowSpacing="8">
+    <HeaderedContentControl x:Name="groupBox_replace" Classes="group" Header="Replace" Grid.Row="0" Grid.Column="0">
+      <StackPanel Spacing="4">
+        <RadioButton x:Name="radioButton_current" Content="Current room" GroupName="replace" />
+        <RadioButton x:Name="radioButton_original" Content="Original room" GroupName="replace" />
+      </StackPanel>
+    </HeaderedContentControl>
+    <HeaderedContentControl x:Name="groupBox_import" Classes="group" Header="Import" Grid.Row="0" Grid.Column="1">
+      <Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="4">
+        <CheckBox x:Name="checkBox_BGs" Grid.Row="0" Grid.Column="0" Content="Backgrounds" />
+        <CheckBox x:Name="checkBox_scrolls" Grid.Row="0" Grid.Column="1" Content="Scrolls" />
+        <CheckBox x:Name="checkBox_sprites" Grid.Row="1" Grid.Column="0" Content="Sprites" />
+        <CheckBox x:Name="checkBox_doors" Grid.Row="1" Grid.Column="1" Content="Doors" />
+      </Grid>
+    </HeaderedContentControl>
+    <StackPanel Grid.Row="0" Grid.Column="2" Spacing="6" VerticalAlignment="Bottom">
+      <Button x:Name="button_ok" Content="OK" MinWidth="75" HorizontalContentAlignment="Center" Click="button_ok_Click" />
+      <Button x:Name="button_cancel" Content="Cancel" MinWidth="75" HorizontalContentAlignment="Center" Click="button_cancel_Click" />
+    </StackPanel>
+    <CheckBox x:Name="checkBox_convertClip" Grid.Row="1" Grid.ColumnSpan="3" Content="Convert clipdata" />
+    <CheckBox x:Name="checkBox_preserveData" Grid.Row="2" Grid.ColumnSpan="3" Content="Preserve existing data&#10;(if used by other BGs)" />
+  </Grid>
+</ui:MageDialog>

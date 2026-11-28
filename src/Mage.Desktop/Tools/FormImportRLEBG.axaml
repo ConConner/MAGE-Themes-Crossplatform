@@ -1,0 +1,43 @@
+<ui:MageDialog xmlns="https://github.com/avaloniaui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:ui="using:mage.UI"
+               x:Class="mage.FormImportRLEBG"
+               Title="Import Tileset"
+               SizeToContent="WidthAndHeight" CanResize="False"
+               WindowStartupLocation="CenterOwner">
+  <Window.Styles>
+    <StyleInclude Source="avares://MAGE/Editors/MiscStyles.axaml" />
+  </Window.Styles>
+  <Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto" Margin="12" ColumnSpacing="10" RowSpacing="8">
+    <StackPanel Grid.Row="0" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="10">
+      <Button x:Name="button_open" Content="Open" MinWidth="75" HorizontalContentAlignment="Center" Click="button_open_Click" />
+      <TextBlock x:Name="label_image" VerticalAlignment="Center" Text="Image must be 32 bpp, have a width of 256,&#10;and have a height divisible by 16." />
+    </StackPanel>
+    <HeaderedContentControl x:Name="groupBox_select" Classes="group" Header="Select" Grid.Row="1" Grid.Column="0" IsEnabled="False">
+      <StackPanel Spacing="6">
+        <RadioButton x:Name="radioButton_current" Content="Current room's tileset" GroupName="tileset" IsChecked="True" />
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <RadioButton x:Name="radioButton_choose" Content="Tileset:" GroupName="tileset" />
+          <ComboBox x:Name="comboBox_tileset" MinWidth="70" VerticalAlignment="Center" />
+        </StackPanel>
+      </StackPanel>
+    </HeaderedContentControl>
+    <HeaderedContentControl x:Name="groupBox_palette" Classes="group" Header="Palette" Grid.Row="1" Grid.Column="1" IsEnabled="False">
+      <StackPanel Spacing="4" Width="150">
+        <CheckBox x:Name="checkBox_autoRows" Content="Automatically select rows" IsChecked="True" IsCheckedChanged="checkBox_autoRows_CheckedChanged" />
+        <ListBox x:Name="listBox_rows" Height="120" SelectionMode="Multiple,Toggle" IsEnabled="False">
+          <ListBoxItem Content="Row 1" /><ListBoxItem Content="Row 2" /><ListBoxItem Content="Row 3" />
+          <ListBoxItem Content="Row 4" /><ListBoxItem Content="Row 5" /><ListBoxItem Content="Row 6" />
+          <ListBoxItem Content="Row 7" /><ListBoxItem Content="Row 8" /><ListBoxItem Content="Row 9" />
+          <ListBoxItem Content="Row A" /><ListBoxItem Content="Row B" /><ListBoxItem Content="Row C" />
+          <ListBoxItem Content="Row D" />
+        </ListBox>
+      </StackPanel>
+    </HeaderedContentControl>
+    <CheckBox x:Name="checkBox_preserveData" Grid.Row="2" Grid.ColumnSpan="2" IsEnabled="False" Content="Preserve existing data (if used by other tilesets)" />
+    <StackPanel Grid.Row="3" Grid.Column="1" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
+      <Button x:Name="button_ok" Content="OK" MinWidth="75" IsEnabled="False" HorizontalContentAlignment="Center" Click="button_ok_Click" />
+      <Button x:Name="button_cancel" Content="Cancel" MinWidth="75" HorizontalContentAlignment="Center" Click="button_cancel_Click" />
+    </StackPanel>
+  </Grid>
+</ui:MageDialog>

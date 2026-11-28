@@ -475,6 +475,42 @@ map tile draw + undo/redo, selection flip). `StubTests`/`IntegrationTests` were 
 
 ## WP-Tools
 
+**Status: done.** Branch `t3/port-tool-windows`. All eleven windows + `PictureBoxInterpolation` are real `.axaml` + code-behind ports (stubs removed), the public members of
+`docs/UI-API.md` are kept (`FormAdd(FormMain, int)`, `FormClearRom()` + `CreateBackup`/`Selection`, `FormImportEnding()`, `FormImportLZ77BG(FormMain)`, `FormImportRLEBG(FormMain, string = "")`,
+`FormImportRoom(FormMain, string)`, `FormPatches()`, `FormPortBG(FormMain, int, string = "")`, `FormTestRoom(FormMain, sRamZm = null)`, `FormTestRoomFusion(FormMain, sRamMf = null)`,
+`mage.Tools.HelpViewer(string page = null, string fragment = null)`). Every code-behind was ported method by method from the original. `0 errors`, no warnings in the owned files,
+`dotnet test tests/Mage.Desktop.Tests` = 208 passed (ROM `MAGE_TEST_ROM_ZM` set), Core tests 59 passed.
+
+| Window | Notes |
+|---|---|
+| `FormClearRom` (dialog) | Four group boxes with the 15 asset check boxes (+ the tool tips of the original), dependency locking (`RomClearer.WithDependencies`), notes label, backup check box, Select All / None, Clear. The actual clearing stays in `FormMain` (as in the original). |
+| `FormPatches` | `DataGrid` (Patches / Author / Applied) instead of the `ListView`; Apply writes the IPS patch via Core `Patch`, the row switches to "Yes". |
+| `FormImportEnding` | Ending combo, requirements, image in a `PixelCanvas` (scrollable), Open (PNG/BMP/GIF/JPEG/TIFF) → Go (`Quantize.Kmeans`, preview) → Apply (`Ending.SaveEnding`), status bar text of the original. |
+| `FormImportRoom` | Replace (current / original room) + Import (BGs, sprites, doors, scrolls) + convert clipdata + preserve data; a wrong file closes the dialog from the constructor (`Abort()`, callers check `IsDisposed`). |
+| `FormImportLZ77BG`, `FormImportRLEBG` | Open image → options / palette rows (auto or `ListBox` multi select) → `PortImage` → writes palette / graphics / tile table; `FormImportRLEBG(main, file)` opens the image directly. |
+| `FormPortBG` | Import RLE / LZ77 background (file dialog in the constructor, cancelled → `Abort()`), export background. |
+| `FormTestRoom`, `FormTestRoomFusion` | The status-screen artwork windows: all item / beam / suit pictures are `PictureBoxInterpolation` (toggle by click), numeric boxes in the game colours, suit combo / lock level combo, Play → Core `Test.Room` (writes `test.gba` into the configured test folder and starts the configured emulator), Cancel. |
+| `PictureBoxInterpolation` | Now in its own file `Tools/PictureBoxInterpolation.cs`: an Avalonia `Image` with `Checked`, `InterpolationMode` (`BitmapInterpolationMode`, default none = nearest neighbour), `Picture` (a Core `mage.Drawing.Bitmap`, stretched) and a `Click` event (+ `PerformClick()`). |
+| `HelpViewer` | Small window (menu *Docs* → MAGE Help / Technical Information / Legacy Editors + three buttons). Avalonia has no web browser control: the three embedded documents (`mage.Docs.*`, with the project-theme CSS injected exactly like the original `GetCustomCSS`) are written to `<LocalApplicationData>/MAGE-Themes/help/` and the requested page (+ `#fragment`) is opened with the system browser (`Process.Start` `UseShellExecute=true`, fallback `xdg-open` / `open`). Links between the pages and anchors work because all pages live in one folder. The docs contain no images. Static API: `HelpViewer.ExtractDocs()`, `GetPageUrl(page, fragment)`, `OpenInBrowser(url)`, `CacheDirectory`, `LaunchOverride`. |
+
+### Deviations / notes
+* **FormTestRoom / FormTestRoomFusion layout**: the original is a fixed 720x480 (Fusion: 720x552) picture with controls placed on it. A `Canvas` inside a `Viewbox` keeps that (scales with the window) – the only place where absolute positions are used (PORT-NOTE in the axaml). The ZM digits font is taken from `FormMain.pfc` (`FontFamily.Default` while the stub FormMain has none). The custom `FlatTextBox`/`FlatComboBox` borders are plain borderless `TextBox`/`ComboBox` in the game colours.
+* `FormPortBG`/`FormImportRLEBG`: when no file is passed the constructor shows the file dialog (`FormPortBG.OpenFileOverride` static test hook; `OpenFileOverride`/`SaveFileOverride` instance hooks on the other windows).
+* `PORT-NOTE`s: `FormPatches` – a missing patch resource no longer shifts the following rows (original `continue` skipped the `j++`); `FormTestRoom(Fusion)` – `Hex.radix` is restored when a value is invalid (original left it at 10).
+* **`FormMain.Room` setter**: `FormImportRoom` assigns `main.Room = rm` (public setter in the original, `private set` in the stub / UI-API). It goes through `ToolsUi.SetMainRoom` (reflection, works with both) – **TODO-PORT**: WP-Main should make the setter public, then the helper can be replaced by the plain assignment.
+* `FormAdd`: `main.Focus()` → `main.Activate()`; the editors it opens (`FormTileset`, `FormSpriteset`, `FormAnimation`) are shown with `Show()` like in the original. The tab pages' "initialised" flags are a `bool[]` (original: `TabPage.Tag`).
+* Long running operations (`FormImportEnding` convert / save) call `ToolsUi.FlushUi()` (`Dispatcher.RunJobs`) after setting the status text instead of `Refresh()`; they still block the UI thread like the original.
+
+### Core changes (minimal, marked `// WP-Tools`)
+* `Version.PatchList` and `Ending.GetData` split the embedded list files only on `"\r\n"`; the embedded resources have LF line endings, so the patch list had one line (→ `IndexOutOfRange` in `FormPatches`) and `Ending` could not find its pointers. Both now split on `\r\n`, `\r`, `\n`. (`Version.cs` line ~181 `Split("\r\n")` of another list was left untouched.)
+
+### Tests (`tests/Mage.Desktop.Tests/WP-Tools/`, namespace `mage.Desktop.Tests.WpTools`, 20 tests, all ROM based)
+Screenshots in `/tmp/mage-screens/WP-Tools/*.png` (light + dark; looked at). Each test that edits compares the ROM (or the produced file) with the same operation made through the Core API:
+patch applied through `FormPatches` == `Patch.Apply`; `FormClearRom` dependency locking + `RomClearer.Clear` with its selection on the temp ROM copy; `FormTestRoom` toggles items / values and **Play writes the same `test.gba` as `Test.Room`** (fake emulator script, temp test folder) incl. invalid input; `FormTestRoomFusion` toggles / save state; `HelpViewer` extracts the three themed documents, builds page + anchor URLs, menu / buttons (launcher replaced); LZ77 BG and RLE tileset import from a PNG generated in a temp dir == `PortImage` sequence of Core; wrong image dimensions message; `FormPortBG` export == `BG.WriteRLE/LZ77`, RLE import == `BG.Import`, cancelled dialog → `IsDisposed`; `FormImportRoom` == `Room.Import` (+ wrong file type); `FormImportEnding` PNG → convert → apply, the ending stored in the ROM equals the converted preview pixel by pixel; `FormAdd` every tab renders and fills its lists, blank / copy room, tileset, spriteset, animation tileset / graphics / palette, background, room sprites == `Add.*` Core calls. `StubTests.MageDialogIsDisposedAfterClosing` now uses `FormClearRom` (it used the `FormImportRoom` stub with a `null` main).
+
+### Not verified
+* Native file dialogs and the real system browser / emulator launch (test hooks replace them; `Process.Start` of the browser and `xdg-open` fallback untested), Fusion ROM paths (`FormTestRoomFusion` only opens/toggles; `Test.Room` for MF not run), macOS `open -a` emulator start, the real `FormMain` (the stub never loads a room: tests give it one by reflection), the ZM digits font (`FormMain.pfc`).
+
 ## WP-Options
 
 ## WP-Editors-Tiles

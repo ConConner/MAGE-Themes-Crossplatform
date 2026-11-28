@@ -1,0 +1,46 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:mage.Controls"
+        x:Class="mage.FormImportEnding"
+        Title="Import Ending"
+        SizeToContent="WidthAndHeight" CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Icon="avares://MAGE/Assets/mage.ico">
+  <Window.Styles>
+    <StyleInclude Source="avares://MAGE/Editors/MiscStyles.axaml" />
+  </Window.Styles>
+  <DockPanel>
+    <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource MageSecondaryOutlineBrush}" BorderThickness="0,1,0,0" Padding="8,3">
+      <TextBlock x:Name="statusLabel" Text="No image opened" />
+    </Border>
+    <Grid ColumnDefinitions="Auto,Auto" Margin="12" ColumnSpacing="8">
+      <StackPanel Grid.Column="0" Spacing="8" Width="140">
+        <HeaderedContentControl Classes="group" Header="Select">
+          <StackPanel Spacing="6">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock x:Name="label_ending" Text="Ending" VerticalAlignment="Center" />
+              <ComboBox x:Name="comboBox_number" MinWidth="60" SelectionChanged="comboBox_number_SelectedIndexChanged" />
+            </StackPanel>
+            <TextBlock x:Name="label_requirements" Text="Requirements:" />
+            <TextBlock x:Name="label_stats" Text="-" MinHeight="40" TextWrapping="Wrap" />
+            <Button x:Name="button_open" Content="Open" MinWidth="75" HorizontalContentAlignment="Center" Click="button_open_Click" />
+            <TextBlock x:Name="label_image" Text="Image must&#10;be 240 x 416" />
+          </StackPanel>
+        </HeaderedContentControl>
+        <HeaderedContentControl x:Name="groupBox_convert" Classes="group" Header="Convert" IsEnabled="False">
+          <StackPanel Spacing="6">
+            <TextBlock x:Name="label1" Text="Repeat until image&#10;is acceptable" />
+            <Button x:Name="button_go" Content="Go" MinWidth="75" HorizontalContentAlignment="Center" Click="button_go_Click" />
+          </StackPanel>
+        </HeaderedContentControl>
+        <Button x:Name="button_apply" Content="Apply" MinWidth="75" IsEnabled="False" HorizontalContentAlignment="Center" HorizontalAlignment="Center" Click="button_apply_Click" />
+        <Button x:Name="button_close" Content="Close" MinWidth="75" HorizontalContentAlignment="Center" HorizontalAlignment="Center" Click="button_close_Click" />
+      </StackPanel>
+      <HeaderedContentControl x:Name="groupBox_image" Classes="group" Header="Image" Grid.Column="1">
+        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" MaxHeight="520">
+          <c:PixelCanvas x:Name="pictureBox_ending" Zoom="1" />
+        </ScrollViewer>
+      </HeaderedContentControl>
+    </Grid>
+  </DockPanel>
+</Window>
