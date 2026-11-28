@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using mage.UI;
@@ -12,6 +13,9 @@ public partial class PageRom : UserControl, IReloadablePage
     // original: FormMain Parent = FormMain.Instance (captured in the constructor); read lazily here because the page list is created before the main window exists
     new FormMain Parent => FormMain.Instance;
     bool init = false;
+    /// <summary>Test hooks: replace the file / folder dialogs.</summary>
+    public Func<string> OpenFileOverride { get; set; }
+    public Func<string> PickFolderOverride { get; set; }
     private readonly List<string> emulatorNames = new();
     private int selectedIndex;
     private int SelectedIndex
@@ -37,7 +41,7 @@ public partial class PageRom : UserControl, IReloadablePage
     public PageRom()
     {
         InitializeComponent();
-        textBox_testPath.TextChanged += TextBox_testPath_TextChanged;
+        textBox_testPath.PropertyChanged += (_, e) => { if (e.Property == TextBox.TextProperty) TextBox_testPath_TextChanged(); };
         listBox_emulators.SelectionChanged += listBox_emulators_SelectedIndexChanged;
         button_add.Click += button_add_Click;
         button_remove.Click += button_remove_Click;
@@ -88,7 +92,7 @@ public partial class PageRom : UserControl, IReloadablePage
     private async void button_add_Click(object sender, RoutedEventArgs e)
     {
         // macOS emulators are .app bundles (a directory the picker returns like a file)
-        string file = await FileDialogs.OpenFileAsync(OptionsUtil.OwnerOf(this), "Select emulator",
+        string file = OpenFileOverride != null ? OpenFileOverride() : await FileDialogs.OpenFileAsync(OptionsUtil.OwnerOf(this), "Select emulator",
             "GBA emulator (*.exe;*.app)|*.exe;*.app|All files (*.*)|*.*");
         if (file == null) return;
         string name = Path.GetFileNameWithoutExtension(file);
@@ -131,12 +135,12 @@ public partial class PageRom : UserControl, IReloadablePage
 
     private async void button_selectPath_Click(object sender, RoutedEventArgs e)
     {
-        string dir = await FileDialogs.PickFolderAsync(OptionsUtil.OwnerOf(this), "Select Test-ROM path");
+        string dir = PickFolderOverride != null ? PickFolderOverride() : await FileDialogs.PickFolderAsync(OptionsUtil.OwnerOf(this), "Select Test-ROM path");
         if (dir == null) return;
         textBox_testPath.Text = dir;
     }
 
-    private void TextBox_testPath_TextChanged(object sender, TextChangedEventArgs e)
+    private void TextBox_testPath_TextChanged()
     {
         if (init) return;
         AppState.Config.TestRomPath = textBox_testPath.Text ?? "";

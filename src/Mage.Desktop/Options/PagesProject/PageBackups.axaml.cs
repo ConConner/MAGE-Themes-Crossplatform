@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Media;
@@ -19,7 +20,8 @@ public partial class PageBackups : UserControl, IReloadablePage
         char s = Path.DirectorySeparatorChar;
         checkBox_moveBackups.Content = $"Save Backups in a Backups{s} directory";
         checkBox_moveBackups.IsCheckedChanged += checkBox_moveBackups_CheckedChanged;
-        textBox_backupFormat.TextChanged += textBox_backupFormat_TextChanged;
+        // TextChanged is raised asynchronously in Avalonia; observing the property keeps the `init` guard working
+        textBox_backupFormat.PropertyChanged += (_, e) => { if (e.Property == TextBox.TextProperty) textBox_backupFormat_TextChanged(); };
         checkBox_periodical.IsCheckedChanged += checkBox_periodical_CheckedChanged;
         comboBox_interval.SelectionChanged += comboBox_interval_SelectedIndexChanged;
     }
@@ -63,7 +65,7 @@ public partial class PageBackups : UserControl, IReloadablePage
         }
     }
 
-    private void textBox_backupFormat_TextChanged(object sender, TextChangedEventArgs e)
+    private void textBox_backupFormat_TextChanged()
     {
         if (init)
         {
@@ -77,7 +79,7 @@ public partial class PageBackups : UserControl, IReloadablePage
             textBox_backupFormat.BorderBrush = Brushes.Red;
             return;
         }
-        textBox_backupFormat.BorderBrush = ThemeSwitcher.ProjectTheme.AccentColor.ToBrush();
+        textBox_backupFormat.BorderBrush = (ThemeSwitcher.ProjectTheme?.AccentColor ?? System.Drawing.Color.Green).ToBrush();
         Version.ProjectConfig.BackupDateFormatString = text;
     }
 

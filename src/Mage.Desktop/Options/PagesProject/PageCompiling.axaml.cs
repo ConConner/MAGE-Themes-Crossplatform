@@ -1,3 +1,5 @@
+using System;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using mage.UI;
@@ -8,12 +10,14 @@ namespace mage.Options.Pages;
 public partial class PageCompiling : UserControl, IReloadablePage
 {
     private bool init = false;
+    /// <summary>Test hook: replaces the file dialog.</summary>
+    public Func<string> OpenFileOverride { get; set; }
 
     public PageCompiling()
     {
         InitializeComponent();
         checkBox_enableCompilation.IsCheckedChanged += checkBox_enableCompilation_CheckedChanged;
-        textBox_scriptPath.TextChanged += textBox_scriptPath_TextChanged;
+        textBox_scriptPath.PropertyChanged += (_, e) => { if (e.Property == TextBox.TextProperty) textBox_scriptPath_TextChanged(); };
         button_selectScriptPath.Click += button_selectScriptPath_Click;
         chb_ignoreErrors.IsCheckedChanged += chb_ignoreErrors_CheckedChanged;
     }
@@ -37,7 +41,7 @@ public partial class PageCompiling : UserControl, IReloadablePage
         FormMain.Instance?.UpdateCompilationButton();
     }
 
-    private void textBox_scriptPath_TextChanged(object sender, TextChangedEventArgs e)
+    private void textBox_scriptPath_TextChanged()
     {
         if (init) return;
         Version.ProjectConfig.CompilationScriptPath = textBox_scriptPath.Text ?? "";
@@ -45,7 +49,7 @@ public partial class PageCompiling : UserControl, IReloadablePage
 
     private async void button_selectScriptPath_Click(object sender, RoutedEventArgs e)
     {
-        string file = await FileDialogs.OpenFileAsync(OptionsUtil.OwnerOf(this), "Select compilation script",
+        string file = OpenFileOverride != null ? OpenFileOverride() : await FileDialogs.OpenFileAsync(OptionsUtil.OwnerOf(this), "Select compilation script",
             "Scripts|*.bat;*.ps1;*.sh|All Files|*.*");
         if (file == null) return;
         textBox_scriptPath.Text = file;

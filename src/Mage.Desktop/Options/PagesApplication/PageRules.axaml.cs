@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Microsoft.Extensions.DependencyInjection;
 using mage.Warnings;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -10,8 +11,9 @@ namespace mage.Options.Pages;
 public partial class PageRules : UserControl, IReloadablePage
 {
     /// <summary>A check box that remembers its rule (original: <c>RuleItem</c> in a CheckedListBox).</summary>
-    private class RuleItem : CheckBox
+    public class RuleItem : CheckBox
     {
+        protected override Type StyleKeyOverride => typeof(CheckBox);
         public IClipdataRule Rule { get; }
         public RuleItem(IClipdataRule rule, bool isChecked)
         {

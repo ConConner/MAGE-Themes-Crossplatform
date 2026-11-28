@@ -11,6 +11,8 @@ public partial class PageMusiclists : UserControl, IClosablePage
 {
     private string currentFilePath = "";
     private bool loading = false;
+    /// <summary>Test hook: replaces the folder dialog.</summary>
+    public Func<string> PickFolderOverride { get; set; }
 
     public PageMusiclists()
     {
@@ -69,7 +71,7 @@ public partial class PageMusiclists : UserControl, IClosablePage
     {
         SaveCurrentMusicList();
 
-        string path = await FileDialogs.PickFolderAsync(OptionsUtil.OwnerOf(this), "Select musiclists folder");
+        string path = PickFolderOverride != null ? PickFolderOverride() : await FileDialogs.PickFolderAsync(OptionsUtil.OwnerOf(this), "Select musiclists folder");
         if (path == null)
             return;
 

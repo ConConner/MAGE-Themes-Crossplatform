@@ -8,8 +8,8 @@ namespace mage.Options;
 
 /// <summary>
 /// Options / preferences dialog: a list of pages on the left, the selected <see cref="OptionsPage"/> on the right
-/// (port of <c>mage/Options/FormOption.cs</c>). Pages are shared instances (<see cref="PageLists"/>); they are detached
-/// from the dialog when it closes so the next dialog can host them again.
+/// (port of <c>mage/Options/FormOption.cs</c>). Pages come from <see cref="PageLists"/> (a fresh set per dialog); they are detached
+/// from the dialog when it closes.
 /// </summary>
 public partial class FormOption : MageDialog
 {

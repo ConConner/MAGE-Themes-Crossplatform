@@ -11,8 +11,16 @@ public partial class PageOverview : UserControl, IReloadablePage
     public PageOverview()
     {
         InitializeComponent();
-        // original: FormMain.Instance.NewRomLoaded += NewRomLoaded; (the page lives as long as the app, FormMain.Instance may not exist yet here)
+        // original: FormMain.Instance.NewRomLoaded += NewRomLoaded; (kept while the page is shown, FormMain.Instance may not exist yet here)
         TrySubscribe();
+        AttachedToVisualTree += (_, _) => TrySubscribe();
+        DetachedFromVisualTree += (_, _) => Unsubscribe();
+    }
+
+    private void Unsubscribe()
+    {
+        if (subscribedTo != null) subscribedTo.NewRomLoaded -= NewRomLoaded;
+        subscribedTo = null;
     }
 
     private void TrySubscribe()

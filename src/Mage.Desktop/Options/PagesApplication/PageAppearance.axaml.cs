@@ -26,6 +26,9 @@ namespace mage.Options.Pages;
 public partial class PageAppearance : UserControl, IReloadablePage
 {
     bool init = false;
+    /// <summary>Test hooks: replace the file dialogs.</summary>
+    public Func<string> OpenFileOverride { get; set; }
+    public Func<string> SaveFileOverride { get; set; }
     ColorTheme selectedTheme;
     private FormMain parent => FormMain.Instance;   // original: captured in the constructor
     private readonly ObservableCollection<string> themeNames = new();
@@ -52,9 +55,9 @@ public partial class PageAppearance : UserControl, IReloadablePage
         {
             // TextChanged is raised asynchronously in Avalonia; the property change is synchronous (the `init` guard relies on that)
             TextBox b = box;
-            b.GetObservable(TextBox.TextProperty).Subscribe(_ => ColorValueChanged(b, EventArgs.Empty));
+            b.PropertyChanged += (_, e) => { if (e.Property == TextBox.TextProperty) ColorValueChanged(b, EventArgs.Empty); };
         }
-        flatTextBox_name.GetObservable(TextBox.TextProperty).Subscribe(_ => flatTextBox_name_TextChanged(flatTextBox_name, EventArgs.Empty));
+        flatTextBox_name.PropertyChanged += (_, e) => { if (e.Property == TextBox.TextProperty) flatTextBox_name_TextChanged(flatTextBox_name, EventArgs.Empty); };
 
         comboBox_theme.SelectionChanged += comboBox_theme_SelectedIndexChanged;
         button_apply.Click += button_apply_Click;
@@ -256,7 +259,7 @@ public partial class PageAppearance : UserControl, IReloadablePage
     {
         string name = SelectedName;
         if (name == null) return;
-        string file = await FileDialogs.SaveFileAsync(OptionsUtil.OwnerOf(this), "Export theme", "MAGE Theme File (*.mtf)|*.mtf", name);
+        string file = SaveFileOverride != null ? SaveFileOverride() : await FileDialogs.SaveFileAsync(OptionsUtil.OwnerOf(this), "Export theme", "MAGE Theme File (*.mtf)|*.mtf", name);
         if (file == null) return;
         //convert key pair to json object
         KeyValuePair<string, ColorTheme> theme = new KeyValuePair<string, ColorTheme>(name, selectedTheme);
@@ -266,7 +269,7 @@ public partial class PageAppearance : UserControl, IReloadablePage
 
     private async void menuItem_import_Click(object sender, RoutedEventArgs e)
     {
-        string file = await FileDialogs.OpenFileAsync(OptionsUtil.OwnerOf(this), "Import theme", "MAGE Theme File (*.mtf)|*.mtf|All files (*.*)|*.*");
+        string file = OpenFileOverride != null ? OpenFileOverride() : await FileDialogs.OpenFileAsync(OptionsUtil.OwnerOf(this), "Import theme", "MAGE Theme File (*.mtf)|*.mtf|All files (*.*)|*.*");
         if (file == null) return;
         string data = File.ReadAllText(file);
         ImportNewTheme(data);
@@ -274,7 +277,7 @@ public partial class PageAppearance : UserControl, IReloadablePage
 
     private async void importAll_Click(object sender, RoutedEventArgs e)
     {
-        string file = await FileDialogs.OpenFileAsync(OptionsUtil.OwnerOf(this), "Import themes", "Zip Archive (*.zip)|*.zip|All files (*.*)|*.*");
+        string file = OpenFileOverride != null ? OpenFileOverride() : await FileDialogs.OpenFileAsync(OptionsUtil.OwnerOf(this), "Import themes", "Zip Archive (*.zip)|*.zip|All files (*.*)|*.*");
         if (file == null) return;
 
         //opening the zip archive
@@ -295,7 +298,7 @@ public partial class PageAppearance : UserControl, IReloadablePage
 
     private async void exportAll_Click(object sender, RoutedEventArgs e)
     {
-        string file = await FileDialogs.SaveFileAsync(OptionsUtil.OwnerOf(this), "Export themes", "Zip Archive (*.zip)|*.zip", "themes.zip");
+        string file = SaveFileOverride != null ? SaveFileOverride() : await FileDialogs.SaveFileAsync(OptionsUtil.OwnerOf(this), "Export themes", "Zip Archive (*.zip)|*.zip", "themes.zip");
         if (file == null) return;
 
         //creating a new zip

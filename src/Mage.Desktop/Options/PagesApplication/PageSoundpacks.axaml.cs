@@ -9,6 +9,8 @@ namespace mage.Options.Pages;
 public partial class PageSoundpacks : UserControl
 {
     private bool loading = false;
+    /// <summary>Test hook: replaces the folder dialog.</summary>
+    public System.Func<string> PickFolderOverride { get; set; }
 
     public PageSoundpacks()
     {
@@ -53,7 +55,7 @@ public partial class PageSoundpacks : UserControl
 
     private async void btn_select_path_Click(object sender, RoutedEventArgs e)
     {
-        string path = await FileDialogs.PickFolderAsync(OptionsUtil.OwnerOf(this), "Select soundpacks folder");
+        string path = PickFolderOverride != null ? PickFolderOverride() : await FileDialogs.PickFolderAsync(OptionsUtil.OwnerOf(this), "Select soundpacks folder");
         if (path == null) return;
 
         Sound.SoundPacksPath = path;
