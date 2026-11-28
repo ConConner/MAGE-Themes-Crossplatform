@@ -35,7 +35,7 @@
               KeyDown="dataGrid_credits_KeyDown" CellEditEnding="dataGrid_credits_CellEditEnding"
               PreparingCellForEdit="dataGrid_credits_PreparingCellForEdit">
       <DataGrid.Columns>
-        <DataGridTemplateColumn Name="colType" Header="Line Type" Width="130">
+        <DataGridTemplateColumn Header="Line Type" Width="130">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <TextBlock Text="{Binding Type}" VerticalAlignment="Center" Margin="8,0" />
@@ -48,7 +48,7 @@
             </DataTemplate>
           </DataGridTemplateColumn.CellEditingTemplate>
         </DataGridTemplateColumn>
-        <DataGridTextColumn Name="colText" Header="Line Text" Binding="{Binding Text}" Width="*" />
+        <DataGridTextColumn Header="Line Text" Binding="{Binding Text}" Width="*" />
       </DataGrid.Columns>
     </DataGrid>
   </DockPanel>

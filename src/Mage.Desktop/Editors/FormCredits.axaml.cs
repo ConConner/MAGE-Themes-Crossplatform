@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
@@ -28,13 +29,14 @@ public partial class FormCredits : Window
     // and the entries are copied back into LoadedCredits.Entries before they are written / exported.
     readonly ObservableCollection<CreditsEntry> rows = new();
     bool validating;
+    DataGridColumn colText;   // (x:Name on a DataGridColumn does not generate a field)
 
     public FormCredits()
     {
         InitializeComponent();
 
         Status = StatusAdapter.Create(statusLabel_changes, button_apply);
-        if (!ROM.Loaded) return;   // designer / no ROM
+        if (ROM.Stream == null) return;   // no ROM loaded (designer)
 
         LoadedCredits = new(ROM.Stream, Version.CreditsOffset);
         InitializeColumns();
@@ -46,6 +48,7 @@ public partial class FormCredits : Window
     {
         foreach (CreditsEntry entry in LoadedCredits.Entries) rows.Add(entry);
 
+        colText = dataGrid_credits.Columns[1];
         var textColumn = (DataGridTextColumn)colText;
         textColumn.FontFamily = MonoFont;
         if (!Version.IsMF) textColumn.CellStyleClasses.Add("centered");
