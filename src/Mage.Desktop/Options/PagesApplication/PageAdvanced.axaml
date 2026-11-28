@@ -1,0 +1,10 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="mage.Options.Pages.PageAdvanced">
+  <StackPanel Margin="8" Spacing="6">
+    <CheckBox Name="checkBox_experimental" Content="Enable experimental features" />
+    <!-- PORT-NOTE: "Use Legacy Editors if they exist" is not ported (only the New editors exist) – kept hidden -->
+    <CheckBox Name="checkBox_legacyEditors" Content="Use Legacy Editors if they exist" IsVisible="False" />
+    <CheckBox Name="checkBox_vibecoded" Content="Enable vibecoded features" />
+  </StackPanel>
+</UserControl>
