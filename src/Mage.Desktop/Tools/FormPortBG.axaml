@@ -1,0 +1,19 @@
+<ui:MageDialog xmlns="https://github.com/avaloniaui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:ui="using:mage.UI"
+               x:Class="mage.FormPortBG"
+               Title="Port Background"
+               SizeToContent="WidthAndHeight" CanResize="False"
+               WindowStartupLocation="CenterOwner">
+  <Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto,Auto" Margin="12" ColumnSpacing="8" RowSpacing="8">
+    <StackPanel Grid.Row="0" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="8">
+      <TextBlock x:Name="label_bg" Text="Background:" VerticalAlignment="Center" />
+      <ComboBox x:Name="comboBox_bg" MinWidth="110" />
+    </StackPanel>
+    <CheckBox x:Name="checkBox_preserveData" Grid.Row="1" Grid.ColumnSpan="2" Content="Preserve existing data&#10;(if used by other BGs)" />
+    <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
+      <Button x:Name="button_ok" Content="OK" MinWidth="75" HorizontalContentAlignment="Center" Click="button_ok_Click" />
+      <Button x:Name="button_cancel" Content="Cancel" MinWidth="75" HorizontalContentAlignment="Center" Click="button_cancel_Click" />
+    </StackPanel>
+  </Grid>
+</ui:MageDialog>
