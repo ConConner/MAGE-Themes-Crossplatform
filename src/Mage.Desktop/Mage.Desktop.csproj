@@ -8,12 +8,21 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <RootNamespace>mage</RootNamespace>
     <AssemblyName>MAGE</AssemblyName>
-    <Version>1.27.0</Version>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
     <ApplicationIcon>Assets\mage.ico</ApplicationIcon>
     <NoWarn>$(NoWarn);CS8632</NoWarn>
+  </PropertyGroup>
+  <!-- Publishing (see build/package.sh): dotnet publish src/Mage.Desktop -c Release -r RID, self-contained, PublishSingleFile=true.
+       Native libraries (Skia, HarfBuzz) are bundled into the single file on Windows/Linux. On macOS they stay next to the
+       executable so they can be code-signed inside the .app bundle. Trimming is off: Avalonia XAML, DI and the reflection
+       based rule discovery in Mage.Core are not trim-safe. -->
+  <PropertyGroup Condition="'$(PublishSingleFile)' == 'true'">
+    <PublishTrimmed>false</PublishTrimmed>
+    <DebugType>none</DebugType>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <IncludeNativeLibrariesForSelfExtract Condition="!$(RuntimeIdentifier.StartsWith('osx'))">true</IncludeNativeLibrariesForSelfExtract>
   </PropertyGroup>
   <ItemGroup>
     <AvaloniaResource Include="Assets\**" />
