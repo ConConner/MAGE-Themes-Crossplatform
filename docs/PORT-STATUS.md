@@ -490,3 +490,42 @@ tooltip, tileset editor, tile builder, import dialog, tileset chooser).
   (the stub count shrinks with every merged port; whoever merges last should remove the checks or keep them relaxed).
 * Headless note for test authors: `window.MouseMove` during a drag needs `RawInputModifiers.LeftMouseButton` (else the move event reports no pressed button).
 * Core: no changes.
+
+## WP-Editors-Samus
+
+**Status: done.** Branch `t3/samus-animation-weapon-editors-2` (continues the interrupted `t3/samus-animation-weapon-editors`, merged in first). `FormSamus`, `FormAnimation`
+and `FormWeapon` are real `.axaml` + code-behind ports (stubs removed); the public members of `docs/UI-API.md` are kept (`FormSamus(FormMain)`, `FormWeapon(FormMain)`,
+`FormAnimation(FormMain, int window = 0, int number = 0)` + `Editor.UpdateEditor()`). Each window also has a parameterless constructor (runtime XAML loader, no AVLN3001).
+`dotnet build MAGE.Crossplatform.sln`: 0 errors; `dotnet test tests/Mage.Desktop.Tests`: 200 passed (+1 edit-button test = 24 in `WP-Editors-Samus/`). No Core / Drawing change.
+
+| Window | Notes |
+|---|---|
+| `FormSamus` | Port of the 2.7k-line editor 1:1 (same method names): animation / palette presets, frame control (add / duplicate / remove / reorder, duration, **play** with a `DispatcherTimer`), frame data (top / bottom / OAM offsets, row tile counts, "Make Unique", shared counters), part editing (select / multi-select rectangle / drag with snapping, Shift = 8 px grid, Alt = no snap, arrow keys with the 600 ms undo-grouping debounce, X/Y/tile/palette/size/flip boxes, z-order, add / delete, copy / cut / paste with the `MageOamEditor_Parts` JSON), pencil tool (right click picks a colour, Bresenham strokes, one `SamusDrawAction` per stroke), VRAM / frame views with region overlays, per-frame undo / redo (split buttons with history), GIF export, frame-graphics PNG export / import, unsaved-changes prompt. Core `Actions/SamusEditor/*`, `SamusAnimation`, `OamActionGroup` etc. are used as is. |
+| `FormAnimation` | Three tabs (tileset slots, animated graphics, animated palettes), per-tab `Status`, graphics / palette previews with a 33 ms `DispatcherTimer` (same frame arithmetic as the original), `UpdateEditor()` reloads tabs without unsaved changes, Edit buttons call `FormGraphicsNew.OpenGraphicsEditor` / `FormPaletteNew.OpenPaletteEditor`. |
+| `FormWeapon` | `TreeView` filled from `Version.WeaponData` (inherited graphics / palette / size / value of the parent nodes), Edit GFX / Edit palette through the stub API, one byte value + Apply. |
+
+### Deviations / PORT-NOTEs
+* **Drawables**: `Drawable`/`Pen`/`TileDisplay` are gone. `PixelCanvas` shows the images; cursor / selection rectangles use `CursorRect` / `SelectionRect` (selection = marching ants instead of the static dashes);
+  region rectangles, part outlines (aqua / orange hover / red selection, width 2-4 by zoom), the origin cross and the multi-select rectangle are painted in the canvas `Overlay` event with tiny private `PenSpec`/`Outline` helpers. The dark `(32,32,32)` canvas background of the original ("unthemed") is kept as a constant.
+* **Zoom** values stay shifts (0..4 = 100..1600 %, `Program.Config.SamusEditor*` unchanged), `PixelCanvas.Zoom = 1 << shift`. `CenterOamView` posts at `Loaded` priority (the scroll extent only exists after layout).
+* **`TextChanged` is asynchronous in Avalonia** (see WP-Editors-Misc): all `loading` / `loadingPart` guarded text boxes (Samus part / duration, Animation delay / states / palette, Weapon value) observe `TextBox.TextProperty` instead of the event. Without it, loading a part would have created undo entries.
+* **Context menu**: WinForms had two menus (`contextMenu_oam` for a selection, `contextMenu_oamNoSelection`) assigned on mouse down. There is one `ContextMenu` on the OAM canvas that contains the items of both; the matching ones are shown when it opens (`contextMenu_oam_Opening` / `PrepareContextMenu`). No menu in pencil mode, like before.
+* **Infrastructure issue (PixelCanvas)**: `PixelCanvas.OnPointerPressed` sets `e.Handled`, so Avalonia never raises `ContextRequested` for a right click on it and an attached `ContextMenu` does not open (verified in isolation with a plain `Border` for comparison). FormSamus works around it by opening the menu itself from the right-button release (posted at `Input` priority). Fix: don't mark the press as handled for the right button (or raise `ContextRequested` from the canvas).
+* **Mage.Drawing issue**: PNGs are written as RGB and read as 32bpp (indexed formats are not preserved), so *Import frame graphics* always takes the "closest palette colour" path of `GetPaletteIndices` (the 4/8 bpp branch is ported but unused for PNG): export → import of unchanged graphics maps pixels with duplicate palette colours to the first index. With GDI+ the indices of an indexed PNG survived. Fix would be indexed PNG read / write in `Mage.Drawing` (or `ImageCodec.Decode` returning an indexed bitmap for palette PNGs).
+* **Clipboard**: `Clipboard.SetDataAsJson("MageOamEditor_Parts", ...)` -> the same JSON (UTF-8 bytes) in a custom platform format of that name, via `IClipboard.SetDataAsync`. Cross-window paste with the FormOam port works only if that port uses the same encoding.
+* **Paste location**: the original asked `Cursor.Position`; the port remembers the last mouse pixel over the OAM canvas (cleared on exit), otherwise it centres in the visible area as before.
+* **Import / export dialogs**: the file dialog part of the handlers is split from the work: `FormSamus.ExportAnimation(path)` / `ImportFrameGfx(path)` are public so tests can run them.
+* `FormWeapon`: the weapon list resource has LF line endings on Linux, the original split on `"\r\n"` only (empty tree) -> splits on `\r\n`, `\n`, `\r` (PORT-NOTE).
+* `FormAnimation`: the `SelectionChanged` of the combo boxes bubbles to the `TabControl`; its handler ignores events not coming from the tab control. 2x2 / 4x1 previews are zoom 4 (original: a 75 x 37 px picture box).
+* Toggle tool buttons (`ToggleButton`, `Classes="tool"` from the Misc package style) toggle themselves before `Click` fires, so the handlers read `IsChecked` instead of negating `Checked`.
+* `StubTests`/`IntegrationTests`: `MainWindowStubOpensRomsAndImplementsTheCoreInterfaces` expected `>= 6` stub sub menus (one per owning package); relaxed to `>= 1` since the Samus package has no stubs left.
+
+### Tests (`tests/Mage.Desktop.Tests/WP-Editors-Samus/`, namespace `mage.Desktop.Tests.WpEditorsSamus`; they need `MAGE_TEST_ROM_ZM`)
+Screenshots (light + dark, looked at) in `/tmp/mage-screens/WP-Editors-Samus/`: `FormSamus-{light,dark}`, `FormSamus-part-{light,dark}` (selected part + outlines), `FormAnimation-{tileset,graphics}-{light,dark}`, `FormAnimation-palette-light`, `FormWeapon-{light,dark}`.
+Every edit test drives the UI and compares the **complete ROM image** with the same edit done through Core in a second ROM copy: Samus frame duration (text box + Apply), pencil pixel on the graphics view (palette click, mouse down / up on the canvas), part X + "send to back",
+tile-count spin box, part drag with the real mouse (snapping off), imported PNG (pixel check), animation tileset slot, animated graphics type / delay / states, animated palette type / delay / rows, weapon value. Also: undo / redo of a stroke, add / remove part and frame,
+Ctrl+C / V / X / Z / Shift+Z, H, Delete, arrow keys, context menu content per selection state incl. a real right click + "Add new Part" position, the unsaved-changes prompt (Cancel keeps the window, Yes saves + closes), GIF export header, previews advancing (Samus frames, animated graphics + palette frames, pause stops them), invalid value error box writes nothing.
+
+### Not verified / remarks
+* Native file dialogs (Export / Import menu items) and the real clipboard of a desktop session (headless clipboard only); focus / cursor shapes on a real display; Fusion (the Samus editor is ZM-only in the original, the Animation / Weapon editors follow `Version`).
+* `FormGraphicsNew` / `FormPaletteNew` are still stubs (Edit buttons only call the documented static API).

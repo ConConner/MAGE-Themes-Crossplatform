@@ -36,6 +36,7 @@ public class FormSamusTests
             Assert.NotNull(oam.Image);
             Assert.Equal(256, gfx.Image.Width);
 
+            form.FindControl<Button>("button_editPalette").RaiseClick();    // stub API (FormPaletteNew.OpenPaletteEditor)
             SamusTestUtil.Shot(form, "FormSamus-light");
             SamusTestUtil.Dark();
             SamusTestUtil.Shot(form, "FormSamus-dark");

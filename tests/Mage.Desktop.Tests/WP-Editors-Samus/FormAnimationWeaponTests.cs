@@ -312,4 +312,33 @@ public class FormWeaponTests
             form.Close();
         }));
     }
+
+    [AvaloniaFact]
+    public void EditButtonsOpenTheGraphicsAndPaletteEditorsThroughTheStubApi()
+    {
+        Assert.True(HeadlessTestHelper.WithRom(() =>
+        {
+            TestUtil.CloseAllWindows();
+            var form = new FormWeapon(new FormMain());
+            form.Show();
+            HeadlessTestHelper.Pump();
+            var tree = form.FindControl<TreeView>("treeView");
+            foreach (var n in AllItems(tree))
+            {
+                tree.SelectedItem = n;
+                HeadlessTestHelper.Pump();
+                if (form.FindControl<Button>("button_gfx").IsEnabled) form.FindControl<Button>("button_gfx").RaiseClick();
+                if (form.FindControl<Button>("button_palette").IsEnabled) form.FindControl<Button>("button_palette").RaiseClick();
+            }
+            form.Close();
+
+            var anim = new FormAnimation(new FormMain(), 1, 1);
+            anim.Show();
+            HeadlessTestHelper.Pump();
+            anim.FindControl<Button>("button_gfxEdit").RaiseClick();
+            anim.FindControl<TabControl>("tabControl").SelectedIndex = 2;
+            anim.FindControl<Button>("button_palEdit").RaiseClick();
+            anim.Close();
+        }));
+    }
 }
