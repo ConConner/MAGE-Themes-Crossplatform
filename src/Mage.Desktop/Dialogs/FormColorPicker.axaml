@@ -1,0 +1,34 @@
+<ui:MageDialog xmlns="https://github.com/avaloniaui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:ui="using:mage.UI"
+               xmlns:ctl="using:mage.Controls"
+               x:Class="mage.Editors.NewEditors.FormColorPicker"
+               Title="Pick a Color"
+               SizeToContent="WidthAndHeight">
+  <!-- port of mage/Dialogs/FormColorPicker.cs: standalone colour picker built from the colour controls of FormPaletteNew -->
+  <Grid Margin="12" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="Auto,Auto,*" RowSpacing="6" ColumnSpacing="6" Width="272">
+    <ctl:HsvColorPicker x:Name="colorPicker" Grid.ColumnSpan="3" Width="257" Height="178" HorizontalAlignment="Left" ColorChanged="colorPicker_ColorChanged" />
+
+    <TextBlock Grid.Row="1" Text="Red:" VerticalAlignment="Center" Margin="0,6,0,0" />
+    <ctl:HexNumericUpDown x:Name="numericUpDown_red" Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="31" Hexadecimal="True" Width="104" Margin="0,6,0,0" ValueChanged="numericUpDown_ValueChanged" />
+    <ctl:ColorBar x:Name="colorBar_red" Grid.Row="1" Grid.Column="2" Channel="Red" Height="23" Margin="0,6,0,0" ValueChanged="colorBars_ValueChanged" />
+
+    <TextBlock Grid.Row="2" Text="Green:" VerticalAlignment="Center" />
+    <ctl:HexNumericUpDown x:Name="numericUpDown_green" Grid.Row="2" Grid.Column="1" Minimum="0" Maximum="31" Hexadecimal="True" Width="104" ValueChanged="numericUpDown_ValueChanged" />
+    <ctl:ColorBar x:Name="colorBar_green" Grid.Row="2" Grid.Column="2" Channel="Green" Height="23" ValueChanged="colorBars_ValueChanged" />
+
+    <TextBlock Grid.Row="3" Text="Blue:" VerticalAlignment="Center" />
+    <ctl:HexNumericUpDown x:Name="numericUpDown_blue" Grid.Row="3" Grid.Column="1" Minimum="0" Maximum="31" Hexadecimal="True" Width="104" ValueChanged="numericUpDown_ValueChanged" />
+    <ctl:ColorBar x:Name="colorBar_blue" Grid.Row="3" Grid.Column="2" Channel="Blue" Height="23" ValueChanged="colorBars_ValueChanged" />
+
+    <TextBlock x:Name="label_hex_color" Grid.Row="4" Text="24b Hex:" VerticalAlignment="Center" Margin="0,6,0,0" />
+    <TextBox x:Name="textBox_hex_color" Grid.Row="4" Grid.Column="1" MaxLength="32767" Width="130" Margin="0,6,0,0" />
+    <Border x:Name="panel_preview" Grid.Row="4" Grid.Column="2" Height="23" Margin="0,6,0,0" BorderThickness="1"
+            BorderBrush="{DynamicResource MagePrimaryOutlineBrush}" />
+
+    <StackPanel Grid.Row="6" Grid.ColumnSpan="3" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,10,0,0">
+      <Button x:Name="button_ok" Content="OK" Width="75" Click="button_ok_Click" />
+      <Button x:Name="button_cancel" Content="Cancel" Width="75" Click="button_cancel_Click" />
+    </StackPanel>
+  </Grid>
+</ui:MageDialog>

@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Mage.Core: all ROM / game data / business logic. No UI toolkit references allowed. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RootNamespace>mage</RootNamespace>
+    <NoWarn>$(NoWarn);CS8632</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Mage.Drawing\Mage.Drawing.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="FuzzySharp" Version="2.0.2" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.12" />
+    <PackageReference Include="NCalcSync" Version="6.3.3" />
+    <PackageReference Include="System.Reactive" Version="6.0.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Logical names mage.Resources.<dir>.<file> / mage.Docs.<file> are the same as in the original WinForms project
+         (RootNamespace "mage" + folder structure). Includes resource data for Properties/Resources.cs, the bookmark
+         collections (.mbc) and the help documents. -->
+    <EmbeddedResource Include="Resources\**\*" Exclude="Resources\**\*.cs" />
+    <EmbeddedResource Include="Docs\*.html" />
+  </ItemGroup>
+</Project>

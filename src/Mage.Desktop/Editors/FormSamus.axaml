@@ -1,0 +1,276 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:rom="using:mage.Bookmarks"
+        xmlns:ui="using:mage.UI"
+        xmlns:c="using:mage.Controls"
+        x:Class="mage.FormSamus"
+        Title="Samus Editor"
+        Width="1100" Height="780" MinWidth="822" MinHeight="700"
+        WindowStartupLocation="CenterOwner">
+  <Window.Styles>
+    <StyleInclude Source="avares://MAGE/Editors/MiscStyles.axaml" />
+    <!-- tool strip buttons (WinForms ToolStripButton) -->
+    <Style Selector="Button.tool, ToggleButton.tool, SplitButton.tool">
+      <Setter Property="Padding" Value="4" />
+      <Setter Property="MinWidth" Value="28" />
+      <Setter Property="MinHeight" Value="26" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="ToggleButton.tool:checked /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource MageSelectionBrush}" />
+    </Style>
+    <Style Selector="Border.toolsep">
+      <Setter Property="Width" Value="1" />
+      <Setter Property="Margin" Value="4,3" />
+      <Setter Property="Background" Value="{DynamicResource MageSecondaryOutlineBrush}" />
+    </Style>
+    <Style Selector="TextBlock.shared">
+      <Setter Property="Opacity" Value="0.75" />
+    </Style>
+  </Window.Styles>
+
+  <DockPanel>
+    <!-- ============================ status strip ============================ -->
+    <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource MageSecondaryOutlineBrush}" BorderThickness="0,1,0,0" Padding="6,2">
+      <Grid ColumnDefinitions="*,Auto,Auto,Auto" VerticalAlignment="Center">
+        <TextBlock Grid.Column="0" Name="label_Status" Text="-" VerticalAlignment="Center" />
+        <DropDownButton Grid.Column="1" Name="button_import" Content="Import" Padding="6,1" Margin="0,0,4,0">
+          <DropDownButton.Flyout>
+            <MenuFlyout Placement="TopEdgeAlignedRight">
+              <MenuItem Name="button_importFrameGfx" Header="Frame Graphics (PNG)..." Click="button_importFrameGfx_Click" />
+            </MenuFlyout>
+          </DropDownButton.Flyout>
+        </DropDownButton>
+        <DropDownButton Grid.Column="2" Name="button_export" Content="Export" Padding="6,1" Margin="0,0,4,0">
+          <DropDownButton.Flyout>
+            <MenuFlyout Placement="TopEdgeAlignedRight">
+              <MenuItem Name="button_exportAnimation" Header="Animation (GIF)..." Click="button_exportAnimation_Click" />
+              <MenuItem Name="button_exportFrameGfx" Header="Frame Graphics (PNG)..." Click="button_exportFrameGfx_Click" />
+            </MenuFlyout>
+          </DropDownButton.Flyout>
+        </DropDownButton>
+        <Button Grid.Column="3" Name="button_save" IsEnabled="False" Padding="8,1" Click="button_save_Click">
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <Image Source="{ui:Icon toolbar_save}" Width="16" Height="16" />
+            <TextBlock Text="Apply" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+      </Grid>
+    </Border>
+
+    <Grid ColumnDefinitions="292,4,*">
+      <!-- ============================ left: controls ============================ -->
+      <ScrollViewer Grid.Column="0" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="6,3,6,3" Spacing="6">
+
+          <!-- Animation -->
+          <HeaderedContentControl Classes="group" Name="groupBox_animation" Header="Animation">
+            <Grid ColumnDefinitions="Auto,6,*,6,Auto" RowDefinitions="Auto,6,Auto,6,Auto,6,Auto,6,Auto">
+              <TextBlock Grid.Row="0" Grid.Column="0" Name="label_group" Text="Group:" VerticalAlignment="Center" />
+              <ComboBox Grid.Row="0" Grid.Column="2" Grid.ColumnSpan="3" Name="comboBox_group" HorizontalAlignment="Stretch" SelectionChanged="comboBox_group_SelectedIndexChanged" />
+              <TextBlock Grid.Row="2" Grid.Column="0" Name="label_animation" Text="Animation:" VerticalAlignment="Center" />
+              <ComboBox Grid.Row="2" Grid.Column="2" Grid.ColumnSpan="3" Name="comboBox_animation" HorizontalAlignment="Stretch" SelectionChanged="comboBox_animation_SelectedIndexChanged" />
+              <TextBlock Grid.Row="4" Grid.Column="0" Name="label_animOffset" Text="Offset:" VerticalAlignment="Center" />
+              <c:HexTextBox Grid.Row="4" Grid.Column="2" Name="textBox_animOffset" rom:RecentOffsetsMenu.ValueBox="True" />
+              <Button Grid.Row="4" Grid.Column="4" Name="button_go" Content="Go" Width="60" HorizontalContentAlignment="Center" Click="button_go_Click" />
+              <TextBlock Grid.Row="6" Grid.Column="0" Name="label_palettePreset" Text="Palette:" VerticalAlignment="Center" />
+              <ComboBox Grid.Row="6" Grid.Column="2" Grid.ColumnSpan="3" Name="comboBox_palettePreset" HorizontalAlignment="Stretch" SelectionChanged="comboBox_palettePreset_SelectedIndexChanged" />
+              <TextBlock Grid.Row="8" Grid.Column="0" Name="label_palOffset" Text="Pal. Data:" VerticalAlignment="Center" />
+              <Grid Grid.Row="8" Grid.Column="2" Grid.ColumnSpan="3" ColumnDefinitions="*,6,Auto,6,Auto">
+                <c:HexTextBox Grid.Column="0" Name="textBox_palOffset" rom:RecentOffsetsMenu.ValueBox="True" />
+                <Button Grid.Column="2" Name="button_loadPalette" Content="Load" Width="50" HorizontalContentAlignment="Center" Click="button_loadPalette_Click" />
+                <Button Grid.Column="4" Name="button_editPalette" Content="Edit" Width="50" HorizontalContentAlignment="Center" Click="button_editPal_Click" />
+              </Grid>
+            </Grid>
+          </HeaderedContentControl>
+
+          <!-- Frame Control -->
+          <HeaderedContentControl Classes="group" Name="groupBox_oam" Header="Frame Control">
+            <Grid ColumnDefinitions="Auto,6,*" RowDefinitions="Auto,6,Auto,8,Auto,6,Auto">
+              <TextBlock Grid.Row="0" Grid.Column="0" Name="label_OAMFrame" Text="Frame:" VerticalAlignment="Center" />
+              <ComboBox Grid.Row="0" Grid.Column="2" Name="comboBox_Frame" Width="80" HorizontalAlignment="Left" SelectionChanged="comboBox_Frame_SelectedIndexChanged" />
+              <TextBlock Grid.Row="2" Grid.Column="0" Name="label_frameDuration" Text="Duration:" VerticalAlignment="Center" />
+              <Grid Grid.Row="2" Grid.Column="2" ColumnDefinitions="80,10,Auto">
+                <c:HexTextBox Grid.Column="0" Name="textBox_duration" />
+                <Button Grid.Column="2" Name="button_playAnimation" Width="60" HorizontalContentAlignment="Center" Click="button_playAnimation_Click" ToolTip.Tip="Play / pause the animation">
+                  <Image Name="image_play" Source="{ui:Icon toolbar_test}" Width="16" Height="16" />
+                </Button>
+              </Grid>
+              <StackPanel Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="3" Orientation="Horizontal" Spacing="4">
+                <Button Name="button_addFrame" Width="43" HorizontalContentAlignment="Center" Click="button_addFrame_Click"><Image Source="{ui:Icon toolbar_add}" Width="16" Height="16" /></Button>
+                <Button Name="button_removeFrame" Width="43" HorizontalContentAlignment="Center" Click="button_removeFrame_Click" ToolTip.Tip="Remove the current frame"><Image Source="{ui:Icon delete}" Width="16" Height="16" /></Button>
+                <Button Name="button_duplicate" Content="Duplicate" Width="74" HorizontalContentAlignment="Center" Click="button_duplicate_Click" />
+              </StackPanel>
+              <StackPanel Grid.Row="6" Grid.Column="0" Grid.ColumnSpan="3" Orientation="Horizontal" Spacing="4">
+                <Button Name="button_frameUp" Width="43" HorizontalContentAlignment="Center" Click="button_frameUp_Click" ToolTip.Tip="Move the frame up"><Image Source="{ui:Icon oam_frameUp}" Width="16" Height="16" /></Button>
+                <Button Name="button_frameDown" Width="43" HorizontalContentAlignment="Center" Click="button_frameDown_Click" ToolTip.Tip="Move the frame down"><Image Source="{ui:Icon oam_frameDown}" Width="16" Height="16" /></Button>
+              </StackPanel>
+            </Grid>
+          </HeaderedContentControl>
+
+          <!-- Frame Data -->
+          <HeaderedContentControl Classes="group" Name="groupBox_frameData" Header="Frame Data">
+            <Grid ColumnDefinitions="Auto,6,*,6,Auto" RowDefinitions="Auto,4,Auto,4,Auto,10,Auto,4,Auto,4,Auto,10,Auto,4,Auto">
+              <!-- top -->
+              <TextBlock Grid.Row="0" Grid.Column="0" Name="label_top" Text="Top:" VerticalAlignment="Center" />
+              <c:HexTextBox Grid.Row="0" Grid.Column="2" Name="textBox_topOffset" rom:RecentOffsetsMenu.ValueBox="True" />
+              <Button Grid.Row="0" Grid.Column="4" Name="button_topUnique" Content="Make Unique" HorizontalContentAlignment="Center" Click="button_topUnique_Click" />
+              <TextBlock Grid.Row="2" Grid.Column="0" Name="label_topTiles" Text="Tiles:" VerticalAlignment="Center" />
+              <StackPanel Grid.Row="2" Grid.Column="2" Grid.ColumnSpan="3" Orientation="Horizontal" Spacing="6">
+                <NumericUpDown Name="numericUpDown_topRow0" Width="100" Minimum="0" Maximum="20" FormatString="0" ShowButtonSpinner="True" />
+                <NumericUpDown Name="numericUpDown_topRow1" Width="100" Minimum="0" Maximum="20" FormatString="0" ShowButtonSpinner="True" />
+              </StackPanel>
+              <TextBlock Grid.Row="4" Grid.Column="2" Grid.ColumnSpan="3" Classes="shared" Name="label_topShared" Text="" />
+              <!-- bottom -->
+              <TextBlock Grid.Row="6" Grid.Column="0" Name="label_bottom" Text="Bottom:" VerticalAlignment="Center" />
+              <c:HexTextBox Grid.Row="6" Grid.Column="2" Name="textBox_bottomOffset" rom:RecentOffsetsMenu.ValueBox="True" />
+              <Button Grid.Row="6" Grid.Column="4" Name="button_bottomUnique" Content="Make Unique" HorizontalContentAlignment="Center" Click="button_bottomUnique_Click" />
+              <TextBlock Grid.Row="8" Grid.Column="0" Name="label_bottomTiles" Text="Tiles:" VerticalAlignment="Center" />
+              <StackPanel Grid.Row="8" Grid.Column="2" Grid.ColumnSpan="3" Orientation="Horizontal" Spacing="6">
+                <NumericUpDown Name="numericUpDown_bottomRow0" Width="100" Minimum="0" Maximum="12" FormatString="0" ShowButtonSpinner="True" />
+                <NumericUpDown Name="numericUpDown_bottomRow1" Width="100" Minimum="0" Maximum="12" FormatString="0" ShowButtonSpinner="True" />
+              </StackPanel>
+              <TextBlock Grid.Row="10" Grid.Column="2" Grid.ColumnSpan="3" Classes="shared" Name="label_bottomShared" Text="" />
+              <!-- OAM -->
+              <TextBlock Grid.Row="12" Grid.Column="0" Name="label_oamOffset" Text="OAM:" VerticalAlignment="Center" />
+              <c:HexTextBox Grid.Row="12" Grid.Column="2" Name="textBox_oamOffset" rom:RecentOffsetsMenu.ValueBox="True" />
+              <Button Grid.Row="12" Grid.Column="4" Name="button_oamUnique" Content="Make Unique" HorizontalContentAlignment="Center" Click="button_oamUnique_Click" />
+              <TextBlock Grid.Row="14" Grid.Column="2" Grid.ColumnSpan="3" Classes="shared" Name="label_oamShared" Text="" />
+            </Grid>
+          </HeaderedContentControl>
+
+          <!-- Part Details -->
+          <HeaderedContentControl Classes="group" Name="groupBox_part" Header="Part Details">
+            <StackPanel Spacing="8">
+              <Grid Name="panel_partControl" ColumnDefinitions="Auto,6,*,6,Auto,4,Auto">
+                <TextBlock Grid.Column="0" Name="label_part" Text="Part:" VerticalAlignment="Center" />
+                <ComboBox Grid.Column="2" Name="comboBox_part" HorizontalAlignment="Stretch" SelectionChanged="comboBox_part_SelectedIndexChanged" />
+                <Button Grid.Column="4" Name="button_addPart" Width="43" HorizontalContentAlignment="Center" Click="button_addPart_Click" ToolTip.Tip="Add a new part"><Image Source="{ui:Icon toolbar_add}" Width="16" Height="16" /></Button>
+                <Button Grid.Column="6" Name="button_removePart" Width="43" IsEnabled="False" HorizontalContentAlignment="Center" Click="button_removePart_Click" ToolTip.Tip="Remove the selected part(s) (Del)"><Image Source="{ui:Icon delete}" Width="16" Height="16" /></Button>
+              </Grid>
+              <Grid Name="panel_partEditing" IsEnabled="False" ColumnDefinitions="Auto,6,*" RowDefinitions="Auto,6,Auto,6,Auto,6,Auto,6,Auto,6,Auto,6,Auto">
+                <TextBlock Grid.Row="0" Grid.Column="0" Name="label_x" Text="X:" VerticalAlignment="Center" />
+                <c:HexTextBox Grid.Row="0" Grid.Column="2" Name="textBox_x" Width="80" HorizontalAlignment="Left" />
+                <TextBlock Grid.Row="2" Grid.Column="0" Name="label_y" Text="Y:" VerticalAlignment="Center" />
+                <c:HexTextBox Grid.Row="2" Grid.Column="2" Name="textBox_y" Width="80" HorizontalAlignment="Left" />
+                <CheckBox Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="3" Name="checkBox_xFlip" Content="Flip on X" />
+                <CheckBox Grid.Row="6" Grid.Column="0" Grid.ColumnSpan="3" Name="checkBox_yFlip" Content="Flip on Y" />
+                <TextBlock Grid.Row="8" Grid.Column="0" Name="label_tile" Text="Tile:" VerticalAlignment="Center" />
+                <c:HexTextBox Grid.Row="8" Grid.Column="2" Name="textBox_tile" Width="80" HorizontalAlignment="Left" />
+                <TextBlock Grid.Row="10" Grid.Column="0" Name="label_palette" Text="Palette:" VerticalAlignment="Center" />
+                <ComboBox Grid.Row="10" Grid.Column="2" Name="comboBox_palette" Width="80" HorizontalAlignment="Left">
+                  <ComboBoxItem Content="0" /><ComboBoxItem Content="1" /><ComboBoxItem Content="2" /><ComboBoxItem Content="3" />
+                  <ComboBoxItem Content="4" /><ComboBoxItem Content="5" /><ComboBoxItem Content="6" /><ComboBoxItem Content="7" />
+                  <ComboBoxItem Content="8" /><ComboBoxItem Content="9" /><ComboBoxItem Content="A" /><ComboBoxItem Content="B" />
+                  <ComboBoxItem Content="C" /><ComboBoxItem Content="D" /><ComboBoxItem Content="E" /><ComboBoxItem Content="F" />
+                </ComboBox>
+                <TextBlock Grid.Row="12" Grid.Column="0" Name="label_size" Text="Size:" VerticalAlignment="Center" />
+                <ComboBox Grid.Row="12" Grid.Column="2" Name="comboBox_size" Width="110" HorizontalAlignment="Left">
+                  <ComboBoxItem Content="1x1 Tiles" /><ComboBoxItem Content="2x2 Tiles" /><ComboBoxItem Content="4x4 Tiles" /><ComboBoxItem Content="8x8 Tiles" />
+                  <ComboBoxItem Content="2x1 Tiles" /><ComboBoxItem Content="4x1 Tiles" /><ComboBoxItem Content="4x2 Tiles" /><ComboBoxItem Content="8x4 Tiles" />
+                  <ComboBoxItem Content="1x2 Tiles" /><ComboBoxItem Content="1x4 Tiles" /><ComboBoxItem Content="2x4 Tiles" /><ComboBoxItem Content="4x8 Tiles" />
+                </ComboBox>
+                <TextBlock Name="label_error" Grid.Row="0" Grid.Column="2" IsVisible="False" Text="One of the values below is invalid" />
+              </Grid>
+            </StackPanel>
+          </HeaderedContentControl>
+        </StackPanel>
+      </ScrollViewer>
+
+      <GridSplitter Grid.Column="1" Width="4" HorizontalAlignment="Center" />
+
+      <!-- ============================ right: views ============================ -->
+      <Grid Grid.Column="2" RowDefinitions="300,4,*" Margin="3,3,6,6">
+        <Grid Grid.Row="0" ColumnDefinitions="300,6,*">
+          <!-- palette -->
+          <HeaderedContentControl Grid.Column="0" Classes="group" Name="groupBox_palette" Header="Palette">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" VerticalAlignment="Top">
+              <c:PixelCanvas Name="paletteView" Zoom="1" HorizontalAlignment="Left" VerticalAlignment="Top" />
+            </ScrollViewer>
+          </HeaderedContentControl>
+
+          <!-- graphics -->
+          <HeaderedContentControl Grid.Column="2" Classes="group" Name="groupBox_image" Header="Graphics" Padding="4">
+            <DockPanel>
+              <StackPanel DockPanel.Dock="Top" Name="toolStrip1" Orientation="Horizontal" Spacing="1" Margin="0,0,0,4">
+                <ToggleButton Name="button_viewRegions" Classes="tool" Click="button_viewRegions_Click" ToolTip.Tip="View Graphics Regions"><Image Source="{ui:Icon shape_square}" Width="16" Height="16" /></ToggleButton>
+                <Border Classes="toolsep" />
+                <Button Name="button_gfxZoomIn" Classes="tool" Click="button_gfxZoomIn_Click" ToolTip.Tip="Zoom In"><Image Source="{ui:Icon zoom_in}" Width="16" Height="16" /></Button>
+                <Button Name="button_gfxZoomOut" Classes="tool" Click="button_gfxZoomOut_Click" ToolTip.Tip="Zoom Out"><Image Source="{ui:Icon zoom_out}" Width="16" Height="16" /></Button>
+                <TextBlock Name="label_gfxZoom" Text="100%" VerticalAlignment="Center" Margin="4,0,0,0" />
+              </StackPanel>
+              <Grid DockPanel.Dock="Bottom" ColumnDefinitions="Auto,12,*" Margin="0,4,0,0">
+                <TextBlock Grid.Column="0" Name="statusLabel_coor" Text="(0, 0)" MinWidth="70" />
+                <TextBlock Grid.Column="2" Name="statusLabel_tileInfo" Text="" />
+              </Grid>
+              <ScrollViewer Name="panel_gfx" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                <c:PixelCanvas Name="gfxView_gfx" Zoom="1" HorizontalAlignment="Left" VerticalAlignment="Top" />
+              </ScrollViewer>
+            </DockPanel>
+          </HeaderedContentControl>
+        </Grid>
+
+        <GridSplitter Grid.Row="1" Height="4" HorizontalAlignment="Stretch" ResizeDirection="Rows" />
+
+        <!-- frame (OAM) view -->
+        <HeaderedContentControl Grid.Row="2" Classes="group" Name="groupBox_oamDisplay" Header="Frame" Padding="4">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Top" Name="toolStrip2" Orientation="Horizontal" Spacing="1" Margin="0,0,0,4">
+              <SplitButton Name="button_undo" Classes="tool" IsEnabled="False" Click="button_undo_ButtonClick" ToolTip.Tip="Undo (Ctrl+Z)">
+                <Image Source="{ui:Icon toolbar_undo}" Width="16" Height="16" />
+                <SplitButton.Flyout>
+                  <ui:FillingMenuFlyout Filling="button_undo_DropDownOpening" />
+                </SplitButton.Flyout>
+              </SplitButton>
+              <SplitButton Name="button_redo" Classes="tool" IsEnabled="False" Click="button_redo_ButtonClick" ToolTip.Tip="Redo (Ctrl+Shift+Z)">
+                <Image Source="{ui:Icon toolbar_redo}" Width="16" Height="16" />
+                <SplitButton.Flyout>
+                  <ui:FillingMenuFlyout Filling="button_redo_DropDownOpening" />
+                </SplitButton.Flyout>
+              </SplitButton>
+              <Border Classes="toolsep" />
+              <ToggleButton Name="button_toolSelect" Classes="tool" Click="button_toolSelect_Click" ToolTip.Tip="Select Parts (M)"><Image Source="{ui:Icon toolbar_edit_objects}" Width="16" Height="16" /></ToggleButton>
+              <ToggleButton Name="button_toolPencil" Classes="tool" Click="button_toolPencil_Click" ToolTip.Tip="Pencil (B), right click picks a color"><Image Source="{ui:Icon pencil}" Width="16" Height="16" /></ToggleButton>
+              <Border Classes="toolsep" />
+              <Button Name="button_cut" Classes="tool" IsEnabled="False" Click="button_cut_Click" ToolTip.Tip="Cut"><Image Source="{ui:Icon cut_red}" Width="16" Height="16" /></Button>
+              <Button Name="button_copy" Classes="tool" IsEnabled="False" Click="button_copy_Click" ToolTip.Tip="Copy"><Image Source="{ui:Icon copy}" Width="16" Height="16" /></Button>
+              <Button Name="button_paste" Classes="tool" Click="button_paste_Click" ToolTip.Tip="Paste"><Image Source="{ui:Icon paste}" Width="16" Height="16" /></Button>
+              <Border Classes="toolsep" />
+              <ToggleButton Name="button_viewOrigin" Classes="tool" Click="button_viewOrigin_Click" ToolTip.Tip="View Origin"><Image Source="{ui:Icon oam_viewOrigin}" Width="16" Height="16" /></ToggleButton>
+              <ToggleButton Name="button_viewOutline" Classes="tool" Click="button_viewOutline_Click" ToolTip.Tip="View Part Outlines"><Image Source="{ui:Icon oam_viewOutline}" Width="16" Height="16" /></ToggleButton>
+              <ToggleButton Name="button_snap" Classes="tool" Click="button_snap_Click" ToolTip.Tip="Snap to Parts"><Image Source="{ui:Icon link}" Width="16" Height="16" /></ToggleButton>
+              <Border Classes="toolsep" />
+              <Button Name="button_oamZoomIn" Classes="tool" Click="button_oamZoomIn_Click" ToolTip.Tip="Zoom In"><Image Source="{ui:Icon zoom_in}" Width="16" Height="16" /></Button>
+              <Button Name="button_oamZoomOut" Classes="tool" Click="button_oamZoomOut_Click" ToolTip.Tip="Zoom Out"><Image Source="{ui:Icon zoom_out}" Width="16" Height="16" /></Button>
+              <TextBlock Name="label_oamZoom" Text="100%" VerticalAlignment="Center" Margin="4,0,0,0" />
+            </StackPanel>
+            <ScrollViewer Name="panel_oam" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+              <c:PixelCanvas Name="tileDisplay_oam" Zoom="1" Focusable="True" HorizontalAlignment="Left" VerticalAlignment="Top">
+                <!-- WinForms: contextMenu_oam (parts selected) / contextMenu_oamNoSelection (nothing selected). Avalonia can attach only one menu,
+                     the items of both live here and are shown depending on the selection when the menu opens. -->
+                <c:PixelCanvas.ContextMenu>
+                  <ContextMenu Name="contextMenu_oam" Opening="contextMenu_oam_Opening">
+                    <MenuItem Name="button_cutCtx" Header="Cut" InputGesture="Ctrl+X" Click="button_cut_Click"><MenuItem.Icon><Image Source="{ui:Icon cut_red}" Width="16" Height="16" /></MenuItem.Icon></MenuItem>
+                    <MenuItem Name="button_copyCtx" Header="Copy" InputGesture="Ctrl+C" Click="button_copy_Click"><MenuItem.Icon><Image Source="{ui:Icon copy}" Width="16" Height="16" /></MenuItem.Icon></MenuItem>
+                    <MenuItem Name="button_pasteCtx" Header="Paste" InputGesture="Ctrl+V" Click="button_pasteHere_Click"><MenuItem.Icon><Image Source="{ui:Icon paste}" Width="16" Height="16" /></MenuItem.Icon></MenuItem>
+                    <Separator Name="toolStripSeparator6" />
+                    <MenuItem Name="button_toFront" Header="Bring to Front" Click="button_toFront_Click"><MenuItem.Icon><Image Source="{ui:Icon oam_toFront}" Width="16" Height="16" /></MenuItem.Icon></MenuItem>
+                    <MenuItem Name="button_layerUp" Header="Move forwards" Click="button_layerUp_Click"><MenuItem.Icon><Image Source="{ui:Icon oam_layerUp}" Width="16" Height="16" /></MenuItem.Icon></MenuItem>
+                    <MenuItem Name="button_layerDown" Header="Move backwards" Click="button_layerDown_Click"><MenuItem.Icon><Image Source="{ui:Icon oam_layerDown}" Width="16" Height="16" /></MenuItem.Icon></MenuItem>
+                    <MenuItem Name="button_toBack" Header="Send to Back" Click="button_toBack_Click"><MenuItem.Icon><Image Source="{ui:Icon oam_toBack}" Width="16" Height="16" /></MenuItem.Icon></MenuItem>
+                    <Separator Name="toolStripSeparator3" />
+                    <MenuItem Name="button_removePartCtx" Header="Delete" Click="button_removePart_Click"><MenuItem.Icon><Image Source="{ui:Icon delete}" Width="16" Height="16" /></MenuItem.Icon></MenuItem>
+                    <!-- no selection -->
+                    <MenuItem Name="button_addPartHere" Header="Add new Part" Click="button_addPartHere_Click"><MenuItem.Icon><Image Source="{ui:Icon toolbar_add}" Width="16" Height="16" /></MenuItem.Icon></MenuItem>
+                    <MenuItem Name="button_pasteHere" Header="Paste" InputGesture="Ctrl+V" Click="button_pasteHere_Click"><MenuItem.Icon><Image Source="{ui:Icon paste}" Width="16" Height="16" /></MenuItem.Icon></MenuItem>
+                  </ContextMenu>
+                </c:PixelCanvas.ContextMenu>
+              </c:PixelCanvas>
+            </ScrollViewer>
+          </DockPanel>
+        </HeaderedContentControl>
+      </Grid>
+    </Grid>
+  </DockPanel>
+</Window>

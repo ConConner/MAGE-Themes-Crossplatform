@@ -1,0 +1,21 @@
+<ui:MageDialog xmlns="https://github.com/avaloniaui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:ui="using:mage.UI"
+               x:Class="mage.FormExportTileset"
+               Title="Export Tileset"
+               SizeToContent="WidthAndHeight">
+  <Grid ColumnDefinitions="Auto,Auto" Margin="12" RowDefinitions="Auto,Auto">
+    <StackPanel Grid.Column="0" Spacing="6">
+      <TextBlock x:Name="label_export" Text="Export:" />
+      <RadioButton x:Name="radioButton_current" Content="Current room's tileset" IsChecked="True" GroupName="exportSource" />
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <RadioButton x:Name="radioButton_choose" Content="Tileset:" GroupName="exportSource" />
+        <ComboBox x:Name="comboBox_tileset" MinWidth="70" VerticalAlignment="Center" />
+      </StackPanel>
+    </StackPanel>
+    <StackPanel Grid.Column="1" Margin="16,0,0,0" Spacing="6" VerticalAlignment="Center">
+      <Button x:Name="button_ok" Content="OK" MinWidth="75" HorizontalContentAlignment="Center" Click="button_ok_Click" />
+      <Button x:Name="button_cancel" Content="Cancel" MinWidth="75" HorizontalContentAlignment="Center" Click="button_cancel_Click" />
+    </StackPanel>
+  </Grid>
+</ui:MageDialog>

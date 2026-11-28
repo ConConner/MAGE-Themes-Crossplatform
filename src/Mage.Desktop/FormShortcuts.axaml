@@ -1,0 +1,294 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:mage"
+        xmlns:ui="using:mage.UI"
+        x:Class="mage.FormShortcuts"
+        Title="Clipdata Shortcuts"
+        SizeToContent="WidthAndHeight" CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Icon="avares://MAGE/Assets/mage.ico">
+  <StackPanel Margin="12" Spacing="8">
+    <StackPanel Orientation="Horizontal" Spacing="8">
+      <StackPanel Spacing="8" VerticalAlignment="Top">
+        <local:GroupPanel Name="groupBox_basic" Header="Basic" MinWidth="120" VerticalAlignment="Top">
+          <StackPanel Spacing="4">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Button Name="button_air" Width="28" Height="28" Padding="0" Click="button_air_Click"><Image Source="{ui:Icon shortcut_air}" Width="16" Height="16" /></Button>
+              <TextBlock Name="label_air" Text="Air" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Button Name="button_solid" Width="28" Height="28" Padding="0" Click="button_solid_Click"><Image Source="{ui:Icon shortcut_solid}" Width="16" Height="16" /></Button>
+              <TextBlock Name="label_solid" Text="Solid block" VerticalAlignment="Center" />
+            </StackPanel>
+          </StackPanel>
+        </local:GroupPanel>
+        <local:GroupPanel Name="groupBox_slopes" Header="Slopes" MinWidth="120" VerticalAlignment="Top">
+          <StackPanel Spacing="4">
+            <TextBlock Name="label_slope_steep" Text="Steep slopes" />
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <Button Name="button_slope45_pos" Width="28" Height="28" Padding="0" Click="button_slope45_pos_Click"><Image Source="{ui:Icon shortcut_slope45_pos}" Width="16" Height="16" /></Button>
+              <Button Name="button_slope45_neg" Width="28" Height="28" Padding="0" Click="button_slope45_neg_Click"><Image Source="{ui:Icon shortcut_slope45_neg}" Width="16" Height="16" /></Button>
+            </StackPanel>
+            <TextBlock Name="label_slope_slight" Text="Slight slopes" Margin="0,6,0,0" />
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <Button Name="button_slope27_Lpos" Width="28" Height="28" Padding="0" Click="button_slope27_Lpos_Click"><Image Source="{ui:Icon shortcut_slope27_Lpos}" Width="16" Height="16" /></Button>
+              <Button Name="button_slope27_Upos" Width="28" Height="28" Padding="0" Click="button_slope27_Upos_Click"><Image Source="{ui:Icon shortcut_slope27_Upos}" Width="16" Height="16" /></Button>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <Button Name="button_slope27_Uneg" Width="28" Height="28" Padding="0" Click="button_slope27_Uneg_Click"><Image Source="{ui:Icon shortcut_slope27_Uneg}" Width="16" Height="16" /></Button>
+              <Button Name="button_slope27_Lneg" Width="28" Height="28" Padding="0" Click="button_slope27_Lneg_Click"><Image Source="{ui:Icon shortcut_slope27_Lneg}" Width="16" Height="16" /></Button>
+            </StackPanel>
+          </StackPanel>
+        </local:GroupPanel>
+      </StackPanel>
+        <local:GroupPanel Name="groupBox_breakable" Header="Breakable" MinWidth="240" VerticalAlignment="Top">
+          <StackPanel Spacing="4">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Button Name="button_bomb" Width="28" Height="28" Padding="0" Click="button_bomb_Click"><Image Source="{ui:Icon shortcut_bomb}" Width="16" Height="16" /></Button>
+              <TextBlock Name="label_bomb" Text="Bomb block (reform)" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Button Name="button_bomb_never" Width="28" Height="28" Padding="0" Click="button_bomb_never_Click"><Image Source="{ui:Icon shortcut_bomb}" Width="16" Height="16" /></Button>
+              <TextBlock Name="label_bomb_never" Text="Bomb block (never reform)" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Button Name="button_speed" Width="28" Height="28" Padding="0" Click="button_speed_Click"><Image Source="{ui:Icon shortcut_speed}" Width="16" Height="16" /></Button>
+              <TextBlock Name="label_speed" Text="Speed boost block (reform)" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Button Name="button_speed_no" Width="28" Height="28" Padding="0" Click="button_speed_no_Click"><Image Source="{ui:Icon shortcut_speed}" Width="16" Height="16" /></Button>
+              <TextBlock Name="label_speed_no" Text="Speed boost block (no reform)" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Button Name="button_screw_no" Width="28" Height="28" Padding="0" Click="button_screw_no_Click"><Image Source="{ui:Icon shortcut_screw}" Width="16" Height="16" /></Button>
+              <TextBlock Name="label_screw_no" Text="Screw attack block (no reform)" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Button Name="button_crumble" Width="28" Height="28" Padding="0" Click="button_crumble_Click"><Image Source="{ui:Icon shortcut_crumble}" Width="16" Height="16" /></Button>
+              <TextBlock Name="label_crumble" Text="Crumble block" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Button Name="button_crumble_slow" Width="28" Height="28" Padding="0" Click="button_crumble_slow_Click"><Image Source="{ui:Icon shortcut_crumble_slow}" Width="16" Height="16" /></Button>
+              <TextBlock Name="label_crumble_slow" Text="Slow crumble block" VerticalAlignment="Center" />
+            </StackPanel>
+          </StackPanel>
+        </local:GroupPanel>
+        <local:GroupPanel Name="groupBox_shot" Header="Shot" MinWidth="203" VerticalAlignment="Top">
+          <StackPanel Spacing="4">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Button Name="button_shot" Width="28" Height="28" Padding="0" Click="button_shot_Click"><Image Source="{ui:Icon shortcut_shot}" Width="16" Height="16" /></Button>
+              <TextBlock Name="label_shot" Text="Block (reform)" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Button Name="button_shot_no" Width="28" Height="28" Padding="0" Click="button_shot_no_Click"><Image Source="{ui:Icon shortcut_shot}" Width="16" Height="16" /></Button>
+              <TextBlock Name="label_shot_no" Text="Block (no reform)" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Button Name="button_shot_never" Width="28" Height="28" Padding="0" Click="button_shot_never_Click"><Image Source="{ui:Icon shortcut_shot}" Width="16" Height="16" /></Button>
+              <TextBlock Name="label_shot_never" Text="Block (never reform)" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Grid RowDefinitions="28,28" ColumnDefinitions="28,28" RowSpacing="4" ColumnSpacing="4">
+                <Button Name="button_shot_TL_no" Padding="0" Click="button_shot_TL_no_Click"><Image Source="{ui:Icon shortcut_shot_TL}" Width="16" Height="16" /></Button>
+                <Button Grid.Column="1" Name="button_shot_TR_no" Padding="0" Click="button_shot_TR_no_Click"><Image Source="{ui:Icon shortcut_shot_TR}" Width="16" Height="16" /></Button>
+                <Button Grid.Row="1" Name="button_shot_BL_no" Padding="0" Click="button_shot_BL_no_Click"><Image Source="{ui:Icon shortcut_shot_BL}" Width="16" Height="16" /></Button>
+                <Button Grid.Row="1" Grid.Column="1" Name="button_shot_BR_no" Padding="0" Click="button_shot_BR_no_Click"><Image Source="{ui:Icon shortcut_shot_BR}" Width="16" Height="16" /></Button>
+              </Grid>
+              <TextBlock Name="label_2x2_no" Text="2x2 (no reform)" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Grid RowDefinitions="28,28" ColumnDefinitions="28,28" RowSpacing="4" ColumnSpacing="4">
+                <Button Name="button_shot_TL_never" Padding="0" Click="button_shot_TL_never_Click"><Image Source="{ui:Icon shortcut_shot_TL}" Width="16" Height="16" /></Button>
+                <Button Grid.Column="1" Name="button_shot_TR_never" Padding="0" Click="button_shot_TR_never_Click"><Image Source="{ui:Icon shortcut_shot_TR}" Width="16" Height="16" /></Button>
+                <Button Grid.Row="1" Name="button_shot_BL_never" Padding="0" Click="button_shot_BL_never_Click"><Image Source="{ui:Icon shortcut_shot_BL}" Width="16" Height="16" /></Button>
+                <Button Grid.Row="1" Grid.Column="1" Name="button_shot_BR_never" Padding="0" Click="button_shot_BR_never_Click"><Image Source="{ui:Icon shortcut_shot_BR}" Width="16" Height="16" /></Button>
+              </Grid>
+              <TextBlock Name="label_2x2_never" Text="2x2 (never reform)" VerticalAlignment="Center" />
+            </StackPanel>
+          </StackPanel>
+        </local:GroupPanel>
+        <local:GroupPanel Name="groupBox_doors" Header="Hatches" MinWidth="133" VerticalAlignment="Top">
+          <StackPanel Spacing="4">
+            <TextBlock Name="label_door_slot" Text="Door Slot:" IsEnabled="False" />
+            <NumericUpDown Name="numericUpDown_slot" Minimum="1" Maximum="6" Value="1" Increment="1" FormatString="0" IsEnabled="False" HorizontalAlignment="Stretch" />
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Button Name="button_gray_hatch" Width="28" Height="28" Padding="0" Click="button_gray_hatch_Click"><Image Source="{ui:Icon shortcut_hatch_gray}" Width="16" Height="16" /></Button>
+              <TextBlock Name="label_gray_hatch" Text="Locked" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Button Name="button_blue_hatch" Width="28" Height="28" Padding="0" Click="button_blue_hatch_Click"><Image Source="{ui:Icon shortcut_hatch_blue}" Width="16" Height="16" /></Button>
+              <TextBlock Name="label_blue_hatch" Text="Regular" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Button Name="button_red_hatch" Width="28" Height="28" Padding="0" Click="button_red_hatch_Click"><Image Source="{ui:Icon shortcut_hatch_red}" Width="16" Height="16" /></Button>
+              <TextBlock Name="label_red_hatch" Text="Missile" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Button Name="button_green_hatch" Width="28" Height="28" Padding="0" Click="button_green_hatch_Click"><Image Source="{ui:Icon shortcut_hatch_green}" Width="16" Height="16" /></Button>
+              <TextBlock Name="label_green_hatch" Text="Super missile" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Button Name="button_yellow_hatch" Width="28" Height="28" Padding="0" Click="button_yellow_hatch_Click"><Image Source="{ui:Icon shortcut_hatch_yellow}" Width="16" Height="16" /></Button>
+              <TextBlock Name="label_yellow_hatch" Text="Power bomb" VerticalAlignment="Center" />
+            </StackPanel>
+          </StackPanel>
+        </local:GroupPanel>
+      <StackPanel Spacing="8" VerticalAlignment="Top">
+        <local:GroupPanel Name="groupBox_transitions" Header="Transitions" MinWidth="168" VerticalAlignment="Top">
+          <StackPanel Spacing="4">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Button Name="button_trans_door" Width="28" Height="28" Padding="0" Click="button_trans_door_Click"><Image Source="{ui:Icon shortcut_trans_door}" Width="16" Height="16" /></Button>
+              <TextBlock Name="label_trans_door" Text="Door" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Button Name="button_trans_up" Width="28" Height="28" Padding="0" Click="button_trans_up_Click"><Image Source="{ui:Icon shortcut_trans_up}" Width="16" Height="16" /></Button>
+              <TextBlock Name="label_trans_up" Text="Up" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Button Name="button_trans_down" Width="28" Height="28" Padding="0" Click="button_trans_down_Click"><Image Source="{ui:Icon shortcut_trans_down}" Width="16" Height="16" /></Button>
+              <TextBlock Name="label_trans_down" Text="Down" VerticalAlignment="Center" />
+            </StackPanel>
+          </StackPanel>
+        </local:GroupPanel>
+        <local:GroupPanel Name="groupBox_elevator" Header="Elevators" MinWidth="168" VerticalAlignment="Top">
+          <StackPanel Spacing="4">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Button Name="button_elevator_up" Width="28" Height="28" Padding="0" Click="button_elevator_up_Click"><Image Source="{ui:Icon shortcut_elevator_up}" Width="16" Height="16" /></Button>
+              <TextBlock Name="label_elevator_up" Text="Up" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Button Name="button_elevator_down" Width="28" Height="28" Padding="0" Click="button_elevator_down_Click"><Image Source="{ui:Icon shortcut_elevator_down}" Width="16" Height="16" /></Button>
+              <TextBlock Name="label_elevator_down" Text="Down" VerticalAlignment="Center" />
+            </StackPanel>
+          </StackPanel>
+        </local:GroupPanel>
+      </StackPanel>
+    </StackPanel>
+    <StackPanel Orientation="Horizontal" Spacing="8">
+        <local:GroupPanel Name="groupBox_ground" Header="Ground" MinWidth="120" VerticalAlignment="Top">
+          <StackPanel Spacing="4">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Button Name="button_dusty" Width="28" Height="28" Padding="0" Click="button_dusty_Click"><Image Source="{ui:Icon shortcut_dusty}" Width="16" Height="16" /></Button>
+              <TextBlock Name="label_dusty" Text="Dusty" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Button Name="button_dusty_very" Width="28" Height="28" Padding="0" Click="button_dusty_very_Click"><Image Source="{ui:Icon shortcut_dusty_very}" Width="16" Height="16" /></Button>
+              <TextBlock Name="label_dusty_very" Text="Very dusty" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Button Name="button_wet" Width="28" Height="28" Padding="0" Click="button_wet_Click"><Image Source="{ui:Icon shortcut_wet}" Width="16" Height="16" /></Button>
+              <TextBlock Name="label_wet" Text="Wet" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Button Name="button_bubbly" Width="28" Height="28" Padding="0" Click="button_bubbly_Click"><Image Source="{ui:Icon shortcut_bubbly}" Width="16" Height="16" /></Button>
+              <TextBlock Name="label_bubbly" Text="Bubbly" VerticalAlignment="Center" />
+            </StackPanel>
+          </StackPanel>
+        </local:GroupPanel>
+        <local:GroupPanel Name="groupBox_liquids" Header="Liquids" MinWidth="120" VerticalAlignment="Top">
+          <StackPanel Spacing="4">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Button Name="button_water" Width="28" Height="28" Padding="0" Click="button_water_Click"><Image Source="{ui:Icon shortcut_water}" Width="16" Height="16" /></Button>
+              <TextBlock Name="label_water" Text="Water" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Button Name="button_lava_weak" Width="28" Height="28" Padding="0" Click="button_lava_weak_Click"><Image Source="{ui:Icon shortcut_lava_weak}" Width="16" Height="16" /></Button>
+              <TextBlock Name="label_lava_weak" Text="Weak lava" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Button Name="button_lava_strong" Width="28" Height="28" Padding="0" Click="button_lava_strong_Click"><Image Source="{ui:Icon shortcut_lava_strong}" Width="16" Height="16" /></Button>
+              <TextBlock Name="label_lava_strong" Text="Strong lava" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Button Name="button_acid" Width="28" Height="28" Padding="0" Click="button_acid_Click"><Image Source="{ui:Icon shortcut_acid}" Width="16" Height="16" /></Button>
+              <TextBlock Name="label_acid" Text="Acid" VerticalAlignment="Center" />
+            </StackPanel>
+          </StackPanel>
+        </local:GroupPanel>
+        <local:GroupPanel Name="groupBox_energy" Header="Energy tanks" MinWidth="120" VerticalAlignment="Top">
+          <StackPanel Spacing="4">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Button Name="button_energy" Width="28" Height="28" Padding="0" Click="button_energy_Click"><Image Source="{ui:Icon shortcut_energy}" Width="16" Height="16" /></Button>
+              <TextBlock Name="label_energy" Text="Normal" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Button Name="button_energy_hidden" Width="28" Height="28" Padding="0" Click="button_energy_hidden_Click"><Image Source="{ui:Icon shortcut_energy_hidden}" Width="16" Height="16" /></Button>
+              <TextBlock Name="label_energy_hidden" Text="Hidden" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Button Name="button_energy_water" Width="28" Height="28" Padding="0" Click="button_energy_water_Click"><Image Source="{ui:Icon shortcut_energy_water}" Width="16" Height="16" /></Button>
+              <TextBlock Name="label_energy_water" Text="Underwater" VerticalAlignment="Center" />
+            </StackPanel>
+          </StackPanel>
+        </local:GroupPanel>
+        <local:GroupPanel Name="groupBox_missile" Header="Missiles" MinWidth="168" VerticalAlignment="Top">
+          <StackPanel Spacing="4">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Button Name="button_missile" Width="28" Height="28" Padding="0" Click="button_missile_Click"><Image Source="{ui:Icon shortcut_missile}" Width="16" Height="16" /></Button>
+              <TextBlock Name="label_missile" Text="Normal" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Button Name="button_missile_hidden" Width="28" Height="28" Padding="0" Click="button_missile_hidden_Click"><Image Source="{ui:Icon shortcut_missile_hidden}" Width="16" Height="16" /></Button>
+              <TextBlock Name="label_missile_hidden" Text="Hidden" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Button Name="button_missile_water" Width="28" Height="28" Padding="0" Click="button_missile_water_Click"><Image Source="{ui:Icon shortcut_missile_water}" Width="16" Height="16" /></Button>
+              <TextBlock Name="label_missile_water" Text="Underwater" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Button Name="button_missile_block_no" Width="28" Height="28" Padding="0" Click="button_missile_block_no_Click"><Image Source="{ui:Icon shortcut_missile_block}" Width="16" Height="16" /></Button>
+              <TextBlock Name="label_missile_block_no" Text="Block (no reform)" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Button Name="button_missile_block_never" Width="28" Height="28" Padding="0" Click="button_missile_block_never_Click"><Image Source="{ui:Icon shortcut_missile_block}" Width="16" Height="16" /></Button>
+              <TextBlock Name="label_missile_block_never" Text="Block (never reform)" VerticalAlignment="Center" />
+            </StackPanel>
+          </StackPanel>
+        </local:GroupPanel>
+        <local:GroupPanel Name="groupBox_super" Header="Super missiles" MinWidth="168" VerticalAlignment="Top">
+          <StackPanel Spacing="4">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Button Name="button_super" Width="28" Height="28" Padding="0" Click="button_super_Click"><Image Source="{ui:Icon shortcut_super}" Width="16" Height="16" /></Button>
+              <TextBlock Name="label_super" Text="Normal" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Button Name="button_super_hidden" Width="28" Height="28" Padding="0" Click="button_super_hidden_Click"><Image Source="{ui:Icon shortcut_super_hidden}" Width="16" Height="16" /></Button>
+              <TextBlock Name="label_super_hidden" Text="Hidden" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Button Name="button_super_water" Width="28" Height="28" Padding="0" Click="button_super_water_Click"><Image Source="{ui:Icon shortcut_super_water}" Width="16" Height="16" /></Button>
+              <TextBlock Name="label_super_water" Text="Underwater" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Button Name="button_super_block_no" Width="28" Height="28" Padding="0" Click="button_super_block_no_Click"><Image Source="{ui:Icon shortcut_super_block}" Width="16" Height="16" /></Button>
+              <TextBlock Name="label_super_block_no" Text="Block (no reform)" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Button Name="button_super_block_never" Width="28" Height="28" Padding="0" Click="button_super_block_never_Click"><Image Source="{ui:Icon shortcut_super_block}" Width="16" Height="16" /></Button>
+              <TextBlock Name="label_super_block_never" Text="Block (never reform)" VerticalAlignment="Center" />
+            </StackPanel>
+          </StackPanel>
+        </local:GroupPanel>
+        <local:GroupPanel Name="groupBox_power" Header="Power bombs" MinWidth="168" VerticalAlignment="Top">
+          <StackPanel Spacing="4">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Button Name="button_power" Width="28" Height="28" Padding="0" Click="button_power_Click"><Image Source="{ui:Icon shortcut_power}" Width="16" Height="16" /></Button>
+              <TextBlock Name="label_power" Text="Normal" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Button Name="button_power_hidden" Width="28" Height="28" Padding="0" Click="button_power_hidden_Click"><Image Source="{ui:Icon shortcut_power_hidden}" Width="16" Height="16" /></Button>
+              <TextBlock Name="label_power_hidden" Text="Hidden" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Button Name="button_power_water" Width="28" Height="28" Padding="0" Click="button_power_water_Click"><Image Source="{ui:Icon shortcut_power_water}" Width="16" Height="16" /></Button>
+              <TextBlock Name="label_power_water" Text="Underwater" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Button Name="button_power_block_never" Width="28" Height="28" Padding="0" Click="button_power_block_never_Click"><Image Source="{ui:Icon shortcut_power_block}" Width="16" Height="16" /></Button>
+              <TextBlock Name="label_power_block_never" Text="Block (never reform)" VerticalAlignment="Center" />
+            </StackPanel>
+          </StackPanel>
+        </local:GroupPanel>
+    </StackPanel>
+  </StackPanel>
+</Window>

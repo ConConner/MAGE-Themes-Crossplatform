@@ -1,0 +1,135 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:mage.UI"
+        xmlns:c="using:mage.Controls"
+        x:Class="mage.Editors.NewEditors.FormMinimapNew"
+        Title="Map Editor"
+        Width="1100" Height="680" MinWidth="700" MinHeight="460"
+        Icon="avares://MAGE/Assets/mage.ico">
+  <Window.Styles>
+    <StyleInclude Source="avares://MAGE/Editors/MiscStyles.axaml" />
+    <!-- tool strip buttons (WinForms ToolStripButton) -->
+    <Style Selector="Button.tool, ToggleButton.tool, SplitButton.tool">
+      <Setter Property="Padding" Value="4" />
+      <Setter Property="MinWidth" Value="28" />
+      <Setter Property="MinHeight" Value="26" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="ToggleButton.tool:checked /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource MageSelectionBrush}" />
+    </Style>
+    <Style Selector="Border.toolsep">
+      <Setter Property="Width" Value="1" />
+      <Setter Property="Margin" Value="4,3" />
+      <Setter Property="Background" Value="{DynamicResource MageSecondaryOutlineBrush}" />
+    </Style>
+  </Window.Styles>
+
+  <DockPanel>
+    <!-- status strip -->
+    <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource MageSecondaryOutlineBrush}" BorderThickness="0,1,0,0" Padding="6,2">
+      <Grid ColumnDefinitions="Auto,16,*,Auto,Auto,Auto" VerticalAlignment="Center">
+        <TextBlock Grid.Column="0" Name="statusLabel_coor" Text="(0, 0)" VerticalAlignment="Center" MinWidth="70" />
+        <TextBlock Grid.Column="2" Name="statusLabel_changes" Text="-" VerticalAlignment="Center" />
+        <DropDownButton Grid.Column="3" Name="statusStrip_import" Content="Import" Padding="6,1" Margin="0,0,4,0">
+          <DropDownButton.Flyout>
+            <MenuFlyout Placement="TopEdgeAlignedRight">
+              <MenuItem Name="statusStrip_importRaw" Header="Raw..." Click="statusStrip_importRaw_Click" />
+            </MenuFlyout>
+          </DropDownButton.Flyout>
+        </DropDownButton>
+        <DropDownButton Grid.Column="4" Name="statusStrip_export" Content="Export" Padding="6,1" Margin="0,0,4,0">
+          <DropDownButton.Flyout>
+            <MenuFlyout Placement="TopEdgeAlignedRight">
+              <MenuItem Name="statusStrip_exportRaw" Header="Raw..." Click="statusStrip_exportRaw_Click" />
+              <MenuItem Name="statusStrip_exportImage" Header="Image..." Click="statusStrip_exportImage_Click" />
+            </MenuFlyout>
+          </DropDownButton.Flyout>
+        </DropDownButton>
+        <Button Grid.Column="5" Name="button_apply" IsEnabled="False" Padding="8,1" Click="button_apply_Click">
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <Image Source="{ui:Icon toolbar_save}" Width="16" Height="16" />
+            <TextBlock Text="Apply" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+      </Grid>
+    </Border>
+
+    <Grid Margin="6,3,6,3" ColumnDefinitions="470,6,*">
+      <!-- ============================ left: selection + tiles ============================ -->
+      <Grid Grid.Column="0" RowDefinitions="Auto,6,*">
+        <HeaderedContentControl Grid.Row="0" Classes="group" Header="Selection" Name="group_selection">
+          <Grid ColumnDefinitions="Auto,12,Auto" RowDefinitions="Auto,Auto" RowSpacing="6">
+            <TextBlock Grid.Row="0" Grid.Column="0" Name="label_area" Text="Area:" VerticalAlignment="Center" />
+            <ComboBox Grid.Row="0" Grid.Column="2" Name="comboBox_area" Width="150" SelectionChanged="comboBox_area_SelectedIndexChanged" />
+            <TextBlock Grid.Row="1" Grid.Column="0" Name="label_state" Text="Display State:" VerticalAlignment="Center" />
+            <ComboBox Grid.Row="1" Grid.Column="2" Name="comboBox_state" Width="150" SelectionChanged="comboBox_state_SelectedIndexChanged" />
+          </Grid>
+        </HeaderedContentControl>
+
+        <HeaderedContentControl Grid.Row="2" Classes="group" Header="Tiles" Name="groupBox_mapTiles" Padding="4">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Top" Name="toolStrip_tiles" Orientation="Horizontal" Spacing="1" Margin="0,0,0,4">
+              <ComboBox Name="comboBox_tilesType" Width="125" Margin="0,0,2,0" SelectionChanged="ComboBox_tilesType_SelectedIndexChanged" />
+              <Border Classes="toolsep" />
+              <ToggleButton Name="button_flipTilesH" Classes="tool" Click="button_flipTilesH_Click" ToolTip.Tip="Flip Horizontally (H, X)"><Image Source="{ui:Icon shape_flip_horizontal}" Width="16" Height="16" /></ToggleButton>
+              <ToggleButton Name="button_flipTilesV" Classes="tool" Click="button_flipTilesV_Click" ToolTip.Tip="Flip Vertically (V, Y)"><Image Source="{ui:Icon shape_flip_vertical}" Width="16" Height="16" /></ToggleButton>
+              <Border Classes="toolsep" />
+              <Button Name="button_tilesZoomIn" Classes="tool" Click="button_tilesZoomIn_Click" ToolTip.Tip="Zoom In"><Image Source="{ui:Icon zoom_in}" Width="16" Height="16" /></Button>
+              <Button Name="button_tilesZoomOut" Classes="tool" Click="button_tilesZoomOut_Click" ToolTip.Tip="Zoom Out"><Image Source="{ui:Icon zoom_out}" Width="16" Height="16" /></Button>
+              <TextBlock Name="label_tilesZoom" Text="1600%" VerticalAlignment="Center" Margin="2,0" MinWidth="40" />
+              <Border Classes="toolsep" />
+              <Button Name="toolStripButton1" Classes="tool" Click="button_editGfx_Click" ToolTip.Tip="Edit GFX"><Image Source="{ui:Icon toolbar_graphics}" Width="16" Height="16" /></Button>
+              <Button Name="button_expandTiles" Classes="tool" Click="button_expandTiles_Click" ToolTip.Tip="Expand Tiles"><Image Source="{ui:Icon toolbar_add}" Width="16" Height="16" /></Button>
+            </StackPanel>
+            <Border Name="panel_tileView" Background="{DynamicResource MageCanvasBackgroundBrush}" BorderBrush="{DynamicResource MageSecondaryOutlineBrush}" BorderThickness="1" ClipToBounds="True">
+              <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                <c:PixelCanvas Name="tileDisplay_tiles" Zoom="2" Focusable="True" HorizontalAlignment="Left" VerticalAlignment="Top" />
+              </ScrollViewer>
+            </Border>
+          </DockPanel>
+        </HeaderedContentControl>
+      </Grid>
+
+      <GridSplitter Grid.Column="1" Width="4" HorizontalAlignment="Center" />
+
+      <!-- ============================ right: map ============================ -->
+      <HeaderedContentControl Grid.Column="2" Classes="group" Header="Map" Name="groupBox_map" Padding="4">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Top" Name="toolStrip_map" Orientation="Horizontal" Spacing="1" Margin="0,0,0,4">
+            <SplitButton Name="button_undo" Classes="tool" IsEnabled="False" Click="button_undo_ButtonClick" ToolTip.Tip="Undo (Ctrl+Z)">
+              <Image Source="{ui:Icon toolbar_undo}" Width="16" Height="16" />
+              <SplitButton.Flyout>
+                <ui:FillingMenuFlyout Filling="button_undo_DropDownOpening" />
+              </SplitButton.Flyout>
+            </SplitButton>
+            <SplitButton Name="button_redo" Classes="tool" IsEnabled="False" Click="button_redo_ButtonClick" ToolTip.Tip="Redo (Ctrl+Shift+Z)">
+              <Image Source="{ui:Icon toolbar_redo}" Width="16" Height="16" />
+              <SplitButton.Flyout>
+                <ui:FillingMenuFlyout Filling="button_redo_DropDownOpening" />
+              </SplitButton.Flyout>
+            </SplitButton>
+            <Border Classes="toolsep" />
+            <ComboBox Name="comboBox_mapType" Width="125" Margin="0,0,2,0" IsEnabled="False" SelectionChanged="ComboBox_mapType_SelectedIndexChanged" />
+            <Border Classes="toolsep" />
+            <Button Name="button_flipMapH" Classes="tool" IsEnabled="False" Click="button_flipMapH_Click" ToolTip.Tip="Flip Horizontally (H, X)"><Image Source="{ui:Icon shape_flip_horizontal}" Width="16" Height="16" /></Button>
+            <Button Name="button_flipMapV" Classes="tool" IsEnabled="False" Click="button_flipMapV_Click" ToolTip.Tip="Flip Vertically (V, Y)"><Image Source="{ui:Icon shape_flip_vertical}" Width="16" Height="16" /></Button>
+            <Border Classes="toolsep" />
+            <ToggleButton Name="button_viewRooms" Classes="tool" Click="button_viewRooms_Click" ToolTip.Tip="Room Outlines"><Image Source="{ui:Icon toolbar_header}" Width="16" Height="16" /></ToggleButton>
+            <ToggleButton Name="button_grid" Classes="tool" IsCheckedChanged="button_grid_CheckStateChanged" ToolTip.Tip="Grid"><Image Source="{ui:Icon grid}" Width="16" Height="16" /></ToggleButton>
+            <Border Classes="toolsep" />
+            <Button Name="button_mapZoomIn" Classes="tool" Click="button_mapZoomIn_Click" ToolTip.Tip="Zoom In"><Image Source="{ui:Icon zoom_in}" Width="16" Height="16" /></Button>
+            <Button Name="button_mapZoomOut" Classes="tool" Click="button_mapZoomOut_Click" ToolTip.Tip="Zoom Out"><Image Source="{ui:Icon zoom_out}" Width="16" Height="16" /></Button>
+            <TextBlock Name="label_mapZoom" Text="1600%" VerticalAlignment="Center" Margin="2,0" MinWidth="40" />
+          </StackPanel>
+          <Border Name="panel_mapView" Background="{DynamicResource MageCanvasBackgroundBrush}" BorderBrush="{DynamicResource MageSecondaryOutlineBrush}" BorderThickness="1" ClipToBounds="True">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+              <c:PixelCanvas Name="tileDisplay_map" Zoom="2" Focusable="True" HorizontalAlignment="Left" VerticalAlignment="Top" />
+            </ScrollViewer>
+          </Border>
+        </DockPanel>
+      </HeaderedContentControl>
+    </Grid>
+  </DockPanel>
+</Window>

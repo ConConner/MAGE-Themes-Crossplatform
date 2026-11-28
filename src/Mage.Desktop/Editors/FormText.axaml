@@ -1,0 +1,89 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:mage.UI"
+        xmlns:c="using:mage.Controls"
+        x:Class="mage.FormText"
+        Title="Text Editor"
+        Width="800" Height="560" MinWidth="780" MinHeight="460"
+        Icon="avares://MAGE/Assets/mage.ico">
+  <Window.Styles>
+    <StyleInclude Source="avares://MAGE/Editors/MiscStyles.axaml" />
+  </Window.Styles>
+  <DockPanel>
+    <!-- status strip -->
+    <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource MageSecondaryOutlineBrush}" BorderThickness="0,1,0,0" Padding="6,2">
+      <Grid ColumnDefinitions="*,Auto,Auto" VerticalAlignment="Center">
+        <TextBlock Grid.Column="0" Name="statusLabel_changes" Text="-" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="1" Name="label_zoom" Text="100%" VerticalAlignment="Center" Margin="0,0,4,0" />
+        <DropDownButton Grid.Column="2" Name="button_zoom" ToolTip.Tip="Zoom" Padding="4,1">
+          <DropDownButton.Content>
+            <Image Source="{ui:Icon toolbar_zoom}" Width="16" Height="16" />
+          </DropDownButton.Content>
+          <DropDownButton.Flyout>
+            <MenuFlyout Placement="TopEdgeAlignedRight">
+              <MenuItem Name="button_zoom1600" Header="1600%" Click="button_zoom1600_Click" />
+              <MenuItem Name="button_zoom800" Header="800%" Click="button_zoom800_Click" />
+              <MenuItem Name="button_zoom400" Header="400%" Click="button_zoom400_Click" />
+              <MenuItem Name="button_zoom200" Header="200%" Click="button_zoom200_Click" />
+              <MenuItem Name="button_zoom100" Header="100%" Click="button_zoom100_Click" />
+            </MenuFlyout>
+          </DropDownButton.Flyout>
+        </DropDownButton>
+      </Grid>
+    </Border>
+
+    <Grid Margin="8,8,8,4" RowDefinitions="Auto,6,*">
+      <Grid Grid.Row="0" ColumnDefinitions="Auto,8,*">
+        <!-- options -->
+        <HeaderedContentControl Grid.Column="0" Classes="group" Header="Options" Name="groupBox_options">
+          <Grid ColumnDefinitions="Auto,Auto,16,Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto" Margin="0,2,0,0">
+            <TextBlock Grid.Row="0" Grid.Column="0" Name="label_text" Text="Text:" VerticalAlignment="Center" Margin="0,0,10,6" />
+            <ComboBox Grid.Row="0" Grid.Column="1" Name="comboBox_text" Width="110" Margin="0,0,0,6" SelectionChanged="comboBox_text_SelectedIndexChanged" />
+            <CheckBox Grid.Row="0" Grid.Column="3" Grid.ColumnSpan="2" Name="checkBox_wordWrap" Content="Word wrap" IsChecked="True" Margin="0,0,0,6" IsCheckedChanged="checkBox_wordWrap_CheckedChanged" />
+
+            <TextBlock Grid.Row="1" Grid.Column="0" Name="label_language" Text="Language:" VerticalAlignment="Center" Margin="0,0,10,6" />
+            <ComboBox Grid.Row="1" Grid.Column="1" Name="comboBox_language" Width="110" Margin="0,0,0,6" SelectionChanged="comboBox_language_SelectedIndexChanged" />
+            <CheckBox Grid.Row="1" Grid.Column="3" Grid.ColumnSpan="2" Name="checkBox_newLine" Content="Mark newlines" Margin="0,0,0,6" IsCheckedChanged="checkBox_newLine_CheckedChanged" />
+
+            <TextBlock Grid.Row="2" Grid.Column="0" Name="label_number" Text="Number:" VerticalAlignment="Center" Margin="0,0,10,6" />
+            <ComboBox Grid.Row="2" Grid.Column="1" Name="comboBox_number" Width="80" HorizontalAlignment="Left" Margin="0,0,0,6" SelectionChanged="comboBox_number_SelectedIndexChanged" />
+            <TextBlock Grid.Row="2" Grid.Column="3" Name="label_charPos" Text="Character:" VerticalAlignment="Center" Margin="0,0,8,6" />
+            <TextBlock Grid.Row="2" Grid.Column="4" Name="label_pos" Text="0" VerticalAlignment="Center" Margin="0,0,0,6" />
+
+            <TextBlock Grid.Row="3" Grid.Column="0" Name="label_offset" Text="Offset:" VerticalAlignment="Center" Margin="0,0,10,0" />
+            <TextBox Grid.Row="3" Grid.Column="1" Name="textBox_offsetVal" IsReadOnly="True" Width="80" HorizontalAlignment="Left" />
+            <StackPanel Grid.Row="3" Grid.Column="3" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
+              <Button Name="button_apply" Content="Apply" Width="76" IsEnabled="False" HorizontalContentAlignment="Center" Click="button_apply_Click" />
+              <Button Name="button_close" Content="Close" Width="76" HorizontalContentAlignment="Center" Click="button_close_Click" />
+            </StackPanel>
+          </Grid>
+        </HeaderedContentControl>
+
+        <!-- preview -->
+        <HeaderedContentControl Grid.Column="2" Classes="group" Header="Preview" Name="groupBox_preview">
+          <Grid ColumnDefinitions="*,8,Auto" RowDefinitions="Auto,6,*,6,Auto" MinHeight="140">
+            <Border Grid.Row="0" Grid.Column="0" Height="22" HorizontalAlignment="Left" BorderBrush="{DynamicResource MageSecondaryOutlineBrush}" BorderThickness="1">
+              <c:PixelCanvas Name="pictureBox_palette" Zoom="1" />
+            </Border>
+            <Button Grid.Row="0" Grid.Column="2" Name="button_editPalette" Content="Edit" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="button_editPalette_Click" />
+            <Border Grid.Row="2" Grid.RowSpan="3" Grid.Column="0" BorderBrush="{DynamicResource MageSecondaryOutlineBrush}" BorderThickness="1">
+              <ScrollViewer Name="panel_gfx" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                <c:PixelCanvas Name="pictureBox_text" Zoom="1" HorizontalAlignment="Left" VerticalAlignment="Top" />
+              </ScrollViewer>
+            </Border>
+            <Button Grid.Row="2" Grid.Column="2" Name="button_update" Content="Update" VerticalAlignment="Stretch" HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Click="button_update_Click" />
+            <Button Grid.Row="4" Grid.Column="2" Name="button_editGfx" Content="Edit GFX" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="button_editGfx_Click" />
+          </Grid>
+        </HeaderedContentControl>
+      </Grid>
+
+      <GridSplitter Grid.Row="1" Height="4" HorizontalAlignment="Stretch" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext" />
+
+      <TextBox Grid.Row="2" Name="textBox" AcceptsReturn="True" AcceptsTab="False" TextWrapping="Wrap" MaxLength="32767" MinHeight="120"
+               FontFamily="Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, Courier New, monospace" FontSize="13"
+               ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto"
+               PointerReleased="textBox_MouseClick" KeyUp="textBox_KeyUp" />
+    </Grid>
+  </DockPanel>
+</Window>

@@ -1,0 +1,29 @@
+# Window porting guide (for all window-port work packages)
+
+## Context (common to all window-port packages)
+You are porting part of **MAGE Themes** (a C# ROM editor for Metroid Zero Mission / Fusion) from Windows-only WinForms to a cross-platform **Avalonia 11.3** UI. The original app is in `mage/` (read-only reference – never edit it). Already done and merged: `src/Mage.Drawing` (managed System.Drawing replacement), `src/Mage.Core` (all business logic, ROM I/O), `src/Mage.Desktop` infrastructure (PixelCanvas, MageDialog/ShowDialogSync, MessageBox, FileDialogs, ClipboardService, BitmapConversion, Hex controls, colour controls, ThemeManager, WindowManager, HotKeys, StatusAdapter, Program facade, CoreHooks) and **compile-only stubs for every window**. ~8 agents port the windows in parallel on separate branches right now.
+
+**Read first, completely:** `docs/PORTING.md` (binding rules), `docs/UI-API.md` (cross-window contract: the public members of every window that other windows call – you must keep them for your windows and may only call the listed members of other windows), `docs/PORT-STATUS.md` (sections WP-Core, WP-UIFoundation, WP-Integration: the exact infrastructure API with examples, Core UI hooks, deviations).
+
+## How to port a window
+1. Read the original `X.cs` + `X.Designer.cs` (+ `.resx` for images/tooltips) fully. Delete the stub `src/Mage.Desktop/<path>/X.cs`; create `X.axaml` + `X.axaml.cs` with the same namespace/class name. Keep all public members from `docs/UI-API.md`.
+2. **Layout**: reproduce every control, label, group, tab, menu item, context menu, tooltip, keyboard shortcut, toolbar button (icons via `mage.UI.Icons.Get("<original resource name>")`) and status bar of the original, in the same order/grouping – but with Grid/StackPanel/DockPanel layouts (no absolute pixel positions), so it resizes sensibly. Name controls `x:Name="<original field name>"`. Hex values via `HexNumericUpDown`/`HexTextBox`. Any ROM graphics display = `PixelCanvas` (zoom, grid, selection, overlay hook) – never hand-roll bitmap copying.
+3. **Logic**: port event handlers 1:1 from the original code-behind (same method names where sensible) using Core types. Behaviour (what gets written to the ROM, undo/redo, validation, messages) must match the original. `// PORT-NOTE:` for original bugs, `// TODO-PORT:` for anything you could not port (must be rare and listed in PORT-STATUS.md).
+4. Modal dialogs: `MageDialog` + `ShowDialogSync(owner)` where the original code needs the result synchronously, otherwise `await ShowDialog`. Non-modal windows through `WindowManager`. Message boxes: `mage.Platform.MessageBox.Show(...)` (sync) or `MessageBoxAsync`. Files: `FileDialogs`. Clipboard: `ClipboardService`. No hard-coded colours: use theme resources (`ThemeKeys`). Shortcuts with `HotKeys.Primary` (Cmd on macOS).
+5. Remove `ThemeSwitcher.ChangeTheme`/`InjectPaintOverrides` calls; drop `LegacyEditors` branches (we only port the *New* graphics/palette/tile-table/minimap editors).
+
+## Rules for parallel work
+* **Only create/edit files you own** (listed below) plus your section in `docs/PORT-STATUS.md` and new test files `tests/Mage.Desktop.Tests/<YourWP>/**`. Do NOT edit existing infrastructure files (`src/Mage.Desktop/{UI,Controls,Theming}/**`, `App*`, `Program.cs`), other packages' windows, `docs/PORTING.md`, `docs/UI-API.md`, or the `.sln`. You MAY add new files under `src/Mage.Desktop/<YourFolder>/` (helpers private to your windows). If infrastructure is buggy or missing something: work around it locally and describe the fix needed in your final report.
+* **Core (`src/Mage.Core`)**: avoid changes. If unavoidable, keep them minimal & additive (new members/files only), mark with `// WP-<name>` and list them in the report – other branches merge too.
+* Calls to windows owned by other packages: use only the stub API in `docs/UI-API.md` (they'll be real after merge).
+* Fusion: only a Zero Mission ROM exists; Fusion paths must compile and follow the original logic but can't be tested.
+
+## Verification (required)
+`export PATH=$HOME/.dotnet:$PATH DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1`; test ROM: `export MAGE_TEST_ROM_ZM="/mnt/WinMount/ROMHacking/Zero Mission/Metroid - Zero Mission (USA).gba"` (read only; `HeadlessTestHelper.WithRom` copies it). No display: use Avalonia.Headless tests in `tests/Mage.Desktop.Tests/<YourWP>/`:
+* For every window: open it with the ROM loaded, take a screenshot (`HeadlessTestHelper.Screenshot`) to `/tmp/mage-screens/<YourWP>/<Window>.png` and **look at the PNG** (Read tool) – check layout, that ROM graphics actually render, nothing clipped/overlapping, both a light and a dark theme for at least your main window.
+* For the main editing actions of each window: drive the UI in code (set control values / raise pointer events on PixelCanvas / click buttons via `RaiseEvent` or invoking handlers), apply/save, and assert the ROM/Core data changed as the original code would (compare against calling the Core API directly). At least one test per window that edits something.
+* Never commit ROMs or ROM-derived PNGs.
+`dotnet build MAGE.Crossplatform.sln` must have 0 errors and no new warnings in your files; `dotnet test tests/Mage.Desktop.Tests` must pass (other packages' tests included). The existing StubTests may complain that your stubs are gone – update `StubTests` expectations only by removing your classes from whatever list it uses, if needed (that's the one shared test file you may touch, minimally).
+
+## Finish
+Update your `docs/PORT-STATUS.md` section (create it if missing): windows ported, deviations, TODO-PORT list, infrastructure issues found, Core changes. Commit incrementally on your branch (git identity configured; end commit messages with `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`). Final reply: summary, branch, SHA, test results, what you could not verify, infra/Core change requests.

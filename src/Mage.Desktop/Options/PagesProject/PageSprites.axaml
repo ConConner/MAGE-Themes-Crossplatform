@@ -1,0 +1,9 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="mage.Options.Pages.PageSprites">
+  <StackPanel Margin="8" Spacing="8">
+    <CheckBox Name="checkBox_allow_ff_sprites" Content="Allow usage of Sprite IDs up to 0xFF in Spriteset Editor" />
+    <TextBlock Name="lbl_warning" TextWrapping="Wrap" Foreground="Red"
+               Text="WARNING: Do not use this without an external patch that repoints the data of sprites.&#x0a;This option only unlocks the access to all Sprite IDs in the Spriteset editor and does not modify the game in any way.&#x0a;Using Sprite IDs that are bigger than the vanilla values will break your game or cause unintended behavior." />
+  </StackPanel>
+</UserControl>

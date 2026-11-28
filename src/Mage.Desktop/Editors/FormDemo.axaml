@@ -1,0 +1,70 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:mage.UI"
+        x:Class="mage.FormDemo"
+        Title="Demo Editor"
+        Width="520" Height="480" MinWidth="440" MinHeight="320"
+        Icon="avares://MAGE/Assets/mage.ico">
+  <DockPanel>
+    <!-- status strip -->
+    <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource MageSecondaryOutlineBrush}" BorderThickness="0,1,0,0" Padding="6,2">
+      <Grid ColumnDefinitions="*,Auto,Auto" VerticalAlignment="Center">
+        <TextBlock Grid.Column="0" Name="statusLabel_changes" Text="-" VerticalAlignment="Center" />
+        <DropDownButton Grid.Column="1" Name="statusStrip_import" Content="Import" Padding="6,1" Margin="0,0,4,0">
+          <DropDownButton.Flyout>
+            <MenuFlyout Placement="TopEdgeAlignedRight">
+              <MenuItem Name="statusStrip_importDemo" Header="Demo..." Click="statusStrip_importDemo_Click" />
+            </MenuFlyout>
+          </DropDownButton.Flyout>
+        </DropDownButton>
+        <DropDownButton Grid.Column="2" Name="statusStrip_export" Content="Export" Padding="6,1">
+          <DropDownButton.Flyout>
+            <MenuFlyout Placement="TopEdgeAlignedRight">
+              <MenuItem Name="statusStrip_exportDemo" Header="Demo..." Click="statusStrip_exportDemo_Click" />
+            </MenuFlyout>
+          </DropDownButton.Flyout>
+        </DropDownButton>
+      </Grid>
+    </Border>
+
+    <Grid Margin="10" ColumnDefinitions="Auto,12,*" RowDefinitions="Auto,6,*,6,Auto">
+      <!-- inputs -->
+      <StackPanel Grid.Row="0" Grid.Column="0" Orientation="Horizontal" Spacing="8">
+        <ComboBox Name="comboBox_demo" Width="64" SelectionChanged="comboBox_demo_SelectedIndexChanged" />
+        <TextBox Name="textBox_input" Width="104" />
+      </StackPanel>
+      <DataGrid Grid.Row="2" Grid.RowSpan="3" Grid.Column="0" Name="listView_input" Width="190" AutoGenerateColumns="False" IsReadOnly="True"
+                SelectionMode="Extended" CanUserResizeColumns="True" CanUserSortColumns="False" GridLinesVisibility="None"
+                SelectionChanged="listView_input_SelectedIndexChanged">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="Frame" Binding="{Binding Frame}" Width="80" />
+          <DataGridTextColumn Header="Input" Binding="{Binding Input}" Width="*" />
+        </DataGrid.Columns>
+        <DataGrid.ContextMenu>
+          <ContextMenu Name="contextMenuStrip">
+            <MenuItem Name="menuItem_insert" Header="Insert" InputGesture="Insert" Click="menuItem_insert_Click" />
+            <MenuItem Name="menuItem_delete" Header="Delete" InputGesture="Delete" Click="menuItem_delete_Click" />
+            <Separator />
+            <MenuItem Name="menuItem_cut" Header="Cut" InputGesture="Ctrl+X" Click="menuItem_cut_Click" />
+            <MenuItem Name="menuItem_copy" Header="Copy" InputGesture="Ctrl+C" Click="menuItem_copy_Click" />
+            <MenuItem Name="menuItem_pasteInsert" Header="Paste Insert" InputGesture="Ctrl+V" Click="menuItem_pasteInsert_Click" />
+            <MenuItem Name="menuItem_pasteWrite" Header="Paste Write" InputGesture="Ctrl+B" Click="menuItem_pasteWrite_Click" />
+          </ContextMenu>
+        </DataGrid.ContextMenu>
+      </DataGrid>
+
+      <!-- ram -->
+      <Grid Grid.Row="0" Grid.Column="2" ColumnDefinitions="Auto,8,Auto">
+        <Button Grid.Column="0" Name="button_apply" Width="84" HorizontalContentAlignment="Center" IsEnabled="False" Content="Apply" Click="button_apply_Click" />
+        <Button Grid.Column="2" Name="button_testDemo" Width="96" HorizontalContentAlignment="Center" Content="Test Demo" Click="button_testDemo_Click" />
+      </Grid>
+      <Border Grid.Row="2" Grid.Column="2" BorderBrush="{DynamicResource MageSecondaryOutlineBrush}" BorderThickness="1">
+        <TreeView Name="treeView_ram" SelectionChanged="treeView_ram_AfterSelect" />
+      </Border>
+      <StackPanel Grid.Row="4" Grid.Column="2" Orientation="Horizontal" Spacing="8">
+        <TextBox Name="textBox_ramVal" Width="80" />
+        <Button Name="button_set" Content="Set" Width="70" IsEnabled="False" HorizontalContentAlignment="Center" Click="button_set_Click" />
+      </StackPanel>
+    </Grid>
+  </DockPanel>
+</Window>

@@ -1,0 +1,142 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:rom="using:mage.Bookmarks"
+        xmlns:ui="using:mage.UI"
+        xmlns:ctl="using:mage.Controls"
+        x:Class="mage.Editors.NewEditors.FormPaletteNew"
+        Title="Palette Editor"
+        Width="925" Height="680" MinWidth="925" MinHeight="640"
+        Icon="{x:Static ui:Icons.AppIcon}">
+  <!-- port of mage/Editors/NewEditors/FormPaletteNew.cs (+ .Designer.cs) -->
+  <Window.Styles>
+    <StyleInclude Source="avares://MAGE/Editors/NewEditors/GroupBoxStyles.axaml" />
+  </Window.Styles>
+  <DockPanel>
+    <!-- statusStrip_main -->
+    <Border DockPanel.Dock="Bottom" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource MageSecondaryOutlineBrush}" Padding="6,2">
+      <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto" ColumnSpacing="8">
+        <TextBlock x:Name="statusLabel_tile" Text="Tile:" Width="80" VerticalAlignment="Center" />
+        <TextBlock x:Name="statusLabel_changes" Grid.Column="1" Text="-" VerticalAlignment="Center" />
+        <DropDownButton x:Name="statusStrip_import" Grid.Column="3" Content="Import" Padding="8,2">
+          <DropDownButton.Flyout>
+            <MenuFlyout>
+              <MenuItem x:Name="statusStrip_importRaw" Header="Raw..." Click="statusStrip_importRaw_Click" />
+              <MenuItem x:Name="statusStrip_importTLP" Header="Tile Layer Pro..." Click="statusStrip_importTLP_Click" />
+              <MenuItem x:Name="statusStrip_importYY" Header="YY-CHR..." Click="statusStrip_importYY_Click" />
+            </MenuFlyout>
+          </DropDownButton.Flyout>
+        </DropDownButton>
+        <DropDownButton x:Name="statusStrip_export" Grid.Column="4" Content="Export" Padding="8,2">
+          <DropDownButton.Flyout>
+            <MenuFlyout>
+              <MenuItem x:Name="statusStrip_exportRaw" Header="Raw..." Click="statusStrip_exportRaw_Click" />
+              <MenuItem x:Name="statusStrip_exportTLP" Header="Tile Layer Pro..." Click="statusStrip_exportTLP_Click" />
+              <MenuItem x:Name="statusStrip_exportYY" Header="YY-CHR..." Click="statusStrip_exportYY_Click" />
+            </MenuFlyout>
+          </DropDownButton.Flyout>
+        </DropDownButton>
+        <Button x:Name="button_apply" Grid.Column="5" IsEnabled="False" Padding="8,2" Click="button_apply_Click">
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <Image Source="{ui:Icon toolbar_save}" Width="16" Height="16" />
+            <TextBlock Text="Apply" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+      </Grid>
+    </Border>
+
+    <!-- panel_main (split container: fixed left panel) -->
+    <Grid x:Name="panel_main" ColumnDefinitions="292,*" Margin="6">
+      <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Margin="0,0,6,0">
+        <StackPanel>
+          <!-- group_selection -->
+          <HeaderedContentControl x:Name="group_selection" Classes="group" Header="Selection">
+            <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="Auto,*,Auto,Auto" RowSpacing="6" ColumnSpacing="4">
+              <TextBlock x:Name="label_offset" Text="Offset:" VerticalAlignment="Center" />
+              <TextBox x:Name="textBox_offset" Grid.Column="1" MaxLength="32767" rom:RecentOffsetsMenu.ValueBox="True" />
+              <Button x:Name="button_minus" Grid.Column="2" Content="-" Width="28" HorizontalContentAlignment="Center" Click="button_minus_Click" />
+              <Button x:Name="button_plus" Grid.Column="3" Content="+" Width="28" HorizontalContentAlignment="Center" Click="button_plus_Click" />
+              <TextBlock x:Name="label_numOfRows" Grid.Row="1" Text="Rows:" VerticalAlignment="Center" />
+              <ctl:HexNumericUpDown x:Name="numericUpDown_rows" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" Minimum="1" Maximum="16" Value="1" Hexadecimal="True" />
+              <Button x:Name="button_load" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="3" Content="Load" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="button_load_Click" />
+            </Grid>
+          </HeaderedContentControl>
+
+          <!-- groupBox_color -->
+          <HeaderedContentControl x:Name="groupBox_color" Classes="group" Header="Color Selection">
+            <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="Auto,Auto,*" RowSpacing="6" ColumnSpacing="6">
+              <ctl:HsvColorPicker x:Name="colorPicker" Grid.ColumnSpan="3" Width="257" Height="178" HorizontalAlignment="Left" ColorChanged="colorPicker_ColorChanged" />
+              <ctl:Seperator x:Name="seperator1" Grid.Row="1" Grid.ColumnSpan="3" Height="1" />
+              <TextBlock x:Name="label_red" Grid.Row="2" Text="Red:" VerticalAlignment="Center" />
+              <ctl:HexNumericUpDown x:Name="numericUpDown_red" Grid.Row="2" Grid.Column="1" Minimum="0" Maximum="31" Hexadecimal="True" Width="104" ValueChanged="numericUpDown_rgb_ValueChanged" />
+              <ctl:ColorBar x:Name="colorBar_red" Grid.Row="2" Grid.Column="2" Channel="Red" Height="23" ValueChanged="colorBars_ValueChanged" />
+              <TextBlock x:Name="label_green" Grid.Row="3" Text="Green:" VerticalAlignment="Center" />
+              <ctl:HexNumericUpDown x:Name="numericUpDown_green" Grid.Row="3" Grid.Column="1" Minimum="0" Maximum="31" Hexadecimal="True" Width="104" ValueChanged="numericUpDown_rgb_ValueChanged" />
+              <ctl:ColorBar x:Name="colorBar_green" Grid.Row="3" Grid.Column="2" Channel="Green" Height="23" ValueChanged="colorBars_ValueChanged" />
+              <TextBlock x:Name="label_blue" Grid.Row="4" Text="Blue:" VerticalAlignment="Center" />
+              <ctl:HexNumericUpDown x:Name="numericUpDown_blue" Grid.Row="4" Grid.Column="1" Minimum="0" Maximum="31" Hexadecimal="True" Width="104" ValueChanged="numericUpDown_rgb_ValueChanged" />
+              <ctl:ColorBar x:Name="colorBar_blue" Grid.Row="4" Grid.Column="2" Channel="Blue" Height="23" ValueChanged="colorBars_ValueChanged" />
+              <TextBlock x:Name="label_hex_color" Grid.Row="5" Text="24b Hex:" VerticalAlignment="Center" />
+              <TextBox x:Name="textBox_hex_color" Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="2" MaxLength="32767" />
+            </Grid>
+          </HeaderedContentControl>
+
+          <!-- groupBox_currentColor -->
+          <HeaderedContentControl x:Name="groupBox_currentColor" Classes="group" Header="Current Color">
+            <Grid ColumnDefinitions="Auto,Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="6">
+              <ctl:DualColorSwatch x:Name="colorSwatch" Grid.RowSpan="2" Width="50" Height="50" Margin="0,0,8,0" ColorsChanged="colorSwatch_ColorsChanged" />
+              <TextBlock x:Name="label_15bit" Grid.Column="1" Text="15-bit:" />
+              <TextBlock x:Name="label_15bitVal" Grid.Column="2" Text="0x0000" />
+              <TextBlock x:Name="label_24bit" Grid.Row="1" Grid.Column="1" Text="24-bit:" />
+              <TextBlock x:Name="label_24bitVal" Grid.Row="1" Grid.Column="2" Text="0, 0, 0" />
+            </Grid>
+          </HeaderedContentControl>
+
+          <!-- group_recentColors -->
+          <HeaderedContentControl x:Name="group_recentColors" Classes="group" Header="Recent Colors">
+            <ctl:RecentColorDisplay x:Name="recentColors" Capacity="500" Height="60" ColorClicked="recentColors_ColorClicked" />
+          </HeaderedContentControl>
+        </StackPanel>
+      </ScrollViewer>
+
+      <!-- groupBox_map -->
+      <HeaderedContentControl x:Name="groupBox_map" Grid.Column="1" Classes="group" Header="Palette" Margin="0">
+        <DockPanel>
+          <!-- toolStrip_palette -->
+          <StackPanel x:Name="toolStrip_palette" DockPanel.Dock="Top" Orientation="Horizontal" Classes="toolbar" Margin="0,0,0,4">
+            <SplitButton x:Name="button_undo" IsEnabled="False" ToolTip.Tip="Undo" Click="button_undo_ButtonClick">
+              <SplitButton.Content><Image Source="{ui:Icon toolbar_undo}" /></SplitButton.Content>
+              <SplitButton.Flyout><ui:FillingMenuFlyout Filling="button_undo_DropDownOpening" /></SplitButton.Flyout>
+            </SplitButton>
+            <SplitButton x:Name="button_redo" IsEnabled="False" ToolTip.Tip="Redo" Click="button_redo_ButtonClick">
+              <SplitButton.Content><Image Source="{ui:Icon toolbar_redo}" /></SplitButton.Content>
+              <SplitButton.Flyout><ui:FillingMenuFlyout Filling="button_redo_DropDownOpening" /></SplitButton.Flyout>
+            </SplitButton>
+            <Border Classes="sep" />
+            <Button x:Name="button_cut" IsEnabled="False" ToolTip.Tip="Cut" Click="button_cut_Click"><Image Source="{ui:Icon cut_red}" /></Button>
+            <Button x:Name="button_copy" IsEnabled="False" ToolTip.Tip="Copy"><Image Source="{ui:Icon copy}" /></Button>
+            <Button x:Name="button_paste" ToolTip.Tip="Paste"><Image Source="{ui:Icon paste}" /></Button>
+            <Border Classes="sep" />
+            <ToggleButton x:Name="button_toolSelect" ToolTip.Tip="Select (M)" Click="button_toolSelect_Click"><Image Source="{ui:Icon shape_group}" /></ToggleButton>
+            <ToggleButton x:Name="button_toolPen" IsChecked="True" ToolTip.Tip="Pen (B)" Click="button_toolPen_Click"><Image Source="{ui:Icon pencil}" /></ToggleButton>
+            <ToggleButton x:Name="button_eyeDropper" ToolTip.Tip="Eyedropper (C, Alt + Click)" Click="button_eyeDropper_Click"><Image Source="{ui:Icon eyedropper}" /></ToggleButton>
+            <Border Classes="sep" />
+            <Button x:Name="button_transform" IsEnabled="False" ToolTip.Tip="Transform (Ctrl + T)" Click="button_gradient_Click"><Image x:Name="image_transform" /></Button>
+            <Border Classes="sep" />
+            <ToggleButton x:Name="button_grid" IsChecked="True" ToolTip.Tip="Grid" IsCheckedChanged="button_grid_CheckStateChanged"><Image x:Name="image_grid" /></ToggleButton>
+            <Border Classes="sep" />
+            <Button x:Name="button_ZoomIn" ToolTip.Tip="Zoom In" Click="button_imageZoomIn_Click"><Image Source="{ui:Icon zoom_in}" /></Button>
+            <Button x:Name="button_ZoomOut" ToolTip.Tip="Zoom Out" Click="button_imageZoomOut_Click"><Image Source="{ui:Icon zoom_out}" /></Button>
+            <TextBlock x:Name="label_Zoom" Text="1600%" VerticalAlignment="Center" Margin="4,0" />
+          </StackPanel>
+          <!-- panel_palView -->
+          <ctl:ExtendedPanel x:Name="panel_palView" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                             Background="{DynamicResource MageCanvasBackgroundBrush}">
+            <ctl:PixelCanvas x:Name="tileDisplay_pal" HorizontalAlignment="Left" VerticalAlignment="Top" Focusable="True"
+                             PixelPointerPressed="tileDisplay_pal_TileMouseDown" PixelPointerMoved="tileDisplay_pal_TileMouseMove"
+                             PixelPointerReleased="tileDisplay_pal_TileMouseUp" PixelPointerWheelChanged="tileDisplay_pal_Scrolled" />
+          </ctl:ExtendedPanel>
+        </DockPanel>
+      </HeaderedContentControl>
+    </Grid>
+  </DockPanel>
+</Window>

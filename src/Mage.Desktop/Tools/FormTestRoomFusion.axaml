@@ -1,0 +1,67 @@
+<ui:MageDialog xmlns="https://github.com/avaloniaui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:ui="using:mage.UI"
+               xmlns:local="using:mage"
+               x:Class="mage.FormTestRoomFusion"
+               Title="Test Room"
+               Width="720" Height="552" CanResize="True" MinWidth="360" MinHeight="276"
+               WindowStartupLocation="CenterOwner">
+  <!-- PORT-NOTE: the original is a fixed 720x552 picture (status screen) with controls placed on it, so a Canvas inside a Viewbox
+       is used here (scales with the window) instead of Grid/StackPanel. -->
+  <Window.Styles>
+    <Style Selector="TextBox.game">
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="2,0" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="FontSize" Value="20" />
+      <Setter Property="MinHeight" Value="0" />
+    </Style>
+    <Style Selector="TextBox.game:focus /template/ Border#PART_BorderElement, TextBox.game:pointerover /template/ Border#PART_BorderElement">
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+  </Window.Styles>
+  <Viewbox Stretch="Uniform">
+    <Canvas Width="720" Height="552">
+      <local:PictureBoxInterpolation x:Name="pbx_Background" Canvas.Left="0" Canvas.Top="0" Width="720" Height="480" />
+      <local:PictureBoxInterpolation x:Name="pbx_extension" Canvas.Left="0" Canvas.Top="480" Width="720" Height="72" />
+      <local:PictureBoxInterpolation x:Name="chb_wide" Canvas.Left="48" Canvas.Top="177" Width="21" Height="21" Tag="WideBeam" Cursor="Hand" />
+      <local:PictureBoxInterpolation x:Name="chb_charge" Canvas.Left="48" Canvas.Top="153" Width="21" Height="21" Tag="ChargeBeam" Cursor="Hand" />
+      <local:PictureBoxInterpolation x:Name="chb_ice_missiles" Canvas.Left="48" Canvas.Top="321" Width="21" Height="21" Tag="IceMissiles" Cursor="Hand" />
+      <local:PictureBoxInterpolation x:Name="chb_wave" Canvas.Left="48" Canvas.Top="225" Width="21" Height="21" Tag="WaveBeam" Cursor="Hand" />
+      <local:PictureBoxInterpolation x:Name="chb_plasma" Canvas.Left="48" Canvas.Top="201" Width="21" Height="21" Tag="PlasmaBeam" Cursor="Hand" />
+      <local:PictureBoxInterpolation x:Name="chb_bombs" Canvas.Left="480" Canvas.Top="126" Width="21" Height="21" Tag="Bombs" Cursor="Hand" />
+      <local:PictureBoxInterpolation x:Name="chb_varia" Canvas.Left="480" Canvas.Top="225" Width="21" Height="21" Tag="VariaSuit" Cursor="Hand" />
+      <local:PictureBoxInterpolation x:Name="chb_gravity" Canvas.Left="480" Canvas.Top="249" Width="21" Height="21" Tag="GravitySuit" Cursor="Hand" />
+      <local:PictureBoxInterpolation x:Name="chb_morph" Canvas.Left="480" Canvas.Top="321" Width="21" Height="21" Tag="MorphBall" Cursor="Hand" />
+      <local:PictureBoxInterpolation x:Name="chb_diffusion" Canvas.Left="48" Canvas.Top="345" Width="21" Height="21" Tag="DiffusionMissiles" Cursor="Hand" />
+      <local:PictureBoxInterpolation x:Name="chb_speed" Canvas.Left="480" Canvas.Top="369" Width="21" Height="21" Tag="SpeedBooster" Cursor="Hand" />
+      <local:PictureBoxInterpolation x:Name="chb_hijump" Canvas.Left="480" Canvas.Top="345" Width="21" Height="21" Tag="HiJump" Cursor="Hand" />
+      <local:PictureBoxInterpolation x:Name="chb_screw" Canvas.Left="480" Canvas.Top="417" Width="21" Height="21" Tag="ScrewAttack" Cursor="Hand" />
+      <local:PictureBoxInterpolation x:Name="chb_space" Canvas.Left="480" Canvas.Top="393" Width="21" Height="21" Tag="SpaceJump" Cursor="Hand" />
+      <local:PictureBoxInterpolation x:Name="chb_super" Canvas.Left="48" Canvas.Top="297" Width="21" Height="21" Tag="SuperMissiles" Cursor="Hand" />
+      <local:PictureBoxInterpolation x:Name="chb_pbs" Canvas.Left="480" Canvas.Top="153" Width="21" Height="21" Tag="PowerBombs" Cursor="Hand" />
+      <local:PictureBoxInterpolation x:Name="chb_missile" Canvas.Left="48" Canvas.Top="270" Width="21" Height="21" Tag="Missiles" Cursor="Hand" />
+      <local:PictureBoxInterpolation x:Name="chb_debug" Canvas.Left="480" Canvas.Top="489" Width="21" Height="21" Tag="SpaceJump" Cursor="Hand" />
+      <TextBox x:Name="textBox_xPos" Classes="game" Canvas.Left="70" Canvas.Top="414" Width="44" Height="30" />
+      <TextBox x:Name="textBox_yPos" Classes="game" Canvas.Left="129" Canvas.Top="414" Width="44" Height="30" />
+      <TextBox x:Name="txb_missile_cur" Classes="game" Canvas.Left="308" Canvas.Top="73" Width="73" Height="30" />
+      <TextBox x:Name="txb_missile_max" Classes="game" Canvas.Left="407" Canvas.Top="73" Width="70" Height="30" />
+      <TextBox x:Name="txb_energy_cur" Classes="game" Canvas.Left="43" Canvas.Top="73" Width="98" Height="30" />
+      <TextBox x:Name="txb_energy_max" Classes="game" Canvas.Left="167" Canvas.Top="73" Width="94" Height="30" />
+      <TextBox x:Name="txb_power_cur" Classes="game" Canvas.Left="548" Canvas.Top="73" Width="50" Height="30" />
+      <TextBox x:Name="txb_power_max" Classes="game" Canvas.Left="624" Canvas.Top="73" Width="47" Height="30" />
+      <TextBox x:Name="textBox_event" Classes="game" Canvas.Left="564" Canvas.Top="512" Width="107" Height="30" />
+      <local:PictureBoxInterpolation x:Name="pbx_lock_display" Canvas.Left="48" Canvas.Top="516" Width="282" Height="18" />
+      <ComboBox x:Name="cbb_lock_level" Canvas.Left="142" Canvas.Top="485" Width="121" SelectedIndex="0">
+        <ComboBoxItem Content="LV0 (White)" />
+        <ComboBoxItem Content="LV1 (Blue)" />
+        <ComboBoxItem Content="LV2 (Green)" />
+        <ComboBoxItem Content="LV3 (Yellow)" />
+        <ComboBoxItem Content="LV4 (Red)" />
+        <ComboBoxItem Content="None" />
+      </ComboBox>
+      <local:PictureBoxInterpolation x:Name="btn_play" Canvas.Left="588" Canvas.Top="0" Width="132" Height="36" Cursor="Hand" />
+      <local:PictureBoxInterpolation x:Name="btn_cancel" Canvas.Left="0" Canvas.Top="0" Width="132" Height="36" Cursor="Hand" />
+    </Canvas>
+  </Viewbox>
+</ui:MageDialog>

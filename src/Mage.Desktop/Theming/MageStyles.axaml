@@ -1,0 +1,98 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ctl="using:mage.Controls">
+  <!-- Global MAGE styles. Colours come from the keys documented in Theming/ThemeKeys.cs. -->
+  <Style Selector="ctl|HexTextBox:invalid /template/ Border#PART_BorderElement">
+    <Setter Property="BorderBrush" Value="#E04040" />
+  </Style>
+  <!-- Fluent's pivot-like 28px tab headers are far too big for a tool window -->
+  <Style Selector="TabItem">
+    <Setter Property="FontSize" Value="14" />
+  </Style>
+  <Style Selector="Window">
+    <Setter Property="FontSize" Value="13" />
+    <!-- every window gets the MAGE icon (task bar / window list on Windows and Linux), not only those that set Icon themselves -->
+    <Setter Property="Icon" Value="avares://MAGE/Assets/mage.ico" />
+  </Style>
+  <!-- Dense editor UI: DataGrid cells default to the larger Fluent text size -->
+  <Style Selector="DataGrid">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="RowHeight" Value="22" />
+  </Style>
+  <Style Selector="DataGridCell">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="MinHeight" Value="22" />
+  </Style>
+  <Style Selector="DataGridColumnHeader">
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+
+  <!-- ===== Toolbar buttons (".tool" class, or any button in a StackPanel.toolbar) =====
+       Disabled: no fill and a faded icon. Fluent paints disabled buttons with a grey fill, which on a flat toolbar looks like a
+       highlighted (hovered/pressed) button. -->
+  <Style Selector="Button.tool:disabled /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.tool:disabled /template/ ContentPresenter#PART_ContentPresenter, SplitButton.tool:disabled /template/ ContentPresenter#PART_ContentPresenter, DropDownButton.tool:disabled /template/ ContentPresenter#PART_ContentPresenter, StackPanel.toolbar Button:disabled /template/ ContentPresenter#PART_ContentPresenter, StackPanel.toolbar ToggleButton:disabled /template/ ContentPresenter#PART_ContentPresenter, StackPanel.toolbar SplitButton:disabled /template/ ContentPresenter#PART_ContentPresenter, StackPanel.toolbar DropDownButton:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+  <Style Selector="Button.tool:disabled Image, ToggleButton.tool:disabled Image, SplitButton.tool:disabled Image, DropDownButton.tool:disabled Image, StackPanel.toolbar Button:disabled Image, StackPanel.toolbar ToggleButton:disabled Image, StackPanel.toolbar SplitButton:disabled Image, StackPanel.toolbar DropDownButton:disabled Image">
+    <Setter Property="Opacity" Value="0.35" />
+  </Style>
+  <!-- Split buttons: Fluent's halves are 32x32 each (MinWidth/MinHeight + padding); make them the size of the other tool buttons
+       (16px icon + 4px padding) with a narrow arrow part, flat like the rest of the toolbar. -->
+  <Style Selector="SplitButton.tool, StackPanel.toolbar SplitButton">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="SplitButton.tool /template/ Button, StackPanel.toolbar SplitButton /template/ Button">
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="3" />
+  </Style>
+  <Style Selector="SplitButton.tool /template/ Button#PART_PrimaryButton, StackPanel.toolbar SplitButton /template/ Button#PART_PrimaryButton">
+    <Setter Property="Padding" Value="5" />
+  </Style>
+  <Style Selector="SplitButton.tool /template/ Button#PART_SecondaryButton, StackPanel.toolbar SplitButton /template/ Button#PART_SecondaryButton">
+    <Setter Property="Padding" Value="1,0" />
+    <Setter Property="Width" Value="13" />
+  </Style>
+  <Style Selector="SplitButton.tool /template/ Button#PART_SecondaryButton PathIcon, StackPanel.toolbar SplitButton /template/ Button#PART_SecondaryButton PathIcon">
+    <Setter Property="Width" Value="8" />
+    <Setter Property="Height" Value="8" />
+  </Style>
+  <Style Selector="SplitButton.tool /template/ Border#SeparatorBorder, StackPanel.toolbar SplitButton /template/ Border#SeparatorBorder">
+    <Setter Property="Opacity" Value="0" />
+  </Style>
+  <Style Selector="SplitButton.tool /template/ Button:pointerover /template/ ContentPresenter#PART_ContentPresenter, StackPanel.toolbar SplitButton /template/ Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource MageSelectionBrush}" />
+  </Style>
+  <Style Selector="SplitButton.tool /template/ Button:disabled /template/ ContentPresenter#PART_ContentPresenter, StackPanel.toolbar SplitButton /template/ Button:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+  <Style Selector="SplitButton.tool:disabled /template/ Button#PART_SecondaryButton PathIcon, StackPanel.toolbar SplitButton:disabled /template/ Button#PART_SecondaryButton PathIcon">
+    <Setter Property="Opacity" Value="0.35" />
+  </Style>
+  <!-- DropDownButton draws its fill on Border#RootBorder, not on a ContentPresenter -->
+  <Style Selector="DropDownButton.tool:disabled /template/ Border#RootBorder, StackPanel.toolbar DropDownButton:disabled /template/ Border#RootBorder">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+  <Style Selector="DropDownButton.tool:disabled /template/ PathIcon#DropDownGlyph, StackPanel.toolbar DropDownButton:disabled /template/ PathIcon#DropDownGlyph">
+    <Setter Property="Opacity" Value="0.35" />
+  </Style>
+  <Style Selector="DropDownButton.tool/template/ PathIcon#DropDownGlyph, StackPanel.toolbar DropDownButton/template/ PathIcon#DropDownGlyph">
+    <Setter Property="Width" Value="8" />
+    <Setter Property="Height" Value="8" />
+  </Style>
+  <!-- pressed / open split button: the theme's selection colour instead of Fluent's dark grey -->
+  <Style Selector="SplitButton.tool /template/ Button:pressed /template/ ContentPresenter#PART_ContentPresenter, StackPanel.toolbar SplitButton /template/ Button:pressed /template/ ContentPresenter#PART_ContentPresenter, SplitButton.tool:flyout-open /template/ Button /template/ ContentPresenter#PART_ContentPresenter, StackPanel.toolbar SplitButton:flyout-open /template/ Button /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource MageSelectionBrush}" />
+  </Style>
+</Styles>

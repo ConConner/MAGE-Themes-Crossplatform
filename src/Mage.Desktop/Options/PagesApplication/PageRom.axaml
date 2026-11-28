@@ -1,0 +1,32 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:mage.UI"
+             xmlns:opt="using:mage.Options"
+             xmlns:ctl="using:mage.Controls"
+             x:Class="mage.Options.Pages.PageRom">
+  <ScrollViewer>
+    <StackPanel Margin="8" Spacing="8">
+      <opt:OptionGroup Name="group_emulators" Header="Emulators">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Bottom" Name="panel_emulatorControls" Orientation="Horizontal" Spacing="4" Margin="0,4,0,0">
+            <Button Name="button_add" Padding="4" ToolTip.Tip="Add emulator">
+              <Image Source="{ui:Icon toolbar_add}" Width="16" Height="16" />
+            </Button>
+            <Button Name="button_remove" Padding="4" ToolTip.Tip="Remove selected emulator">
+              <Image Source="{ui:Icon delete}" Width="16" Height="16" />
+            </Button>
+          </StackPanel>
+          <ListBox Name="listBox_emulators" Height="110" />
+        </DockPanel>
+      </opt:OptionGroup>
+      <TextBlock Name="label_currentEmulator" Text="Current Emulator path:" TextWrapping="Wrap" />
+      <ctl:Seperator Orientation="Horizontal" HorizontalAlignment="Stretch" />
+      <TextBlock Name="label_testPath" Text="Test-ROM path. Add one, if there are issues launching a Test-ROM." TextWrapping="Wrap" />
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+        <Button Name="button_selectPath" Grid.Column="0" Content="Select" />
+        <TextBox Name="textBox_testPath" Grid.Column="1" />
+      </Grid>
+      <CheckBox Name="checkBox_includeSymbol" Content="Copy existing symbol files to the Test-ROM directory" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

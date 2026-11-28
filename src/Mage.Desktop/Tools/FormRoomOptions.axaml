@@ -1,0 +1,37 @@
+<ui:MageDialog xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:mage.UI"
+        xmlns:local="using:mage"
+        x:Class="mage.FormRoomOptions"
+        Title="Room Options"
+        SizeToContent="WidthAndHeight" CanResize="False">
+  <Grid Margin="14" ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="8">
+    <local:GroupPanel Header="Clear Data" Name="groupBox_clear" Grid.RowSpan="2" VerticalAlignment="Top">
+      <Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="4">
+        <local:OptionCheckBox Name="checkBox_bg0" Content="BG 0" />
+        <local:OptionCheckBox Grid.Row="1" Name="checkBox_bg1" Content="BG 1" />
+        <local:OptionCheckBox Grid.Row="2" Name="checkBox_bg2" Content="BG 2" />
+        <local:OptionCheckBox Grid.Row="3" Name="checkBox_clip" Content="Clipdata" />
+        <local:OptionCheckBox Grid.Column="1" Name="checkBox_sprites" Content="Sprites" />
+        <local:OptionCheckBox Grid.Column="1" Grid.Row="1" Name="checkBox_doors" Content="Doors" />
+        <local:OptionCheckBox Grid.Column="1" Grid.Row="2" Name="checkBox_scrolls" Content="Scrolls" />
+        <local:OptionCheckBox Grid.Column="1" Grid.Row="3" Name="chb_all" Content="All" IsCheckedChanged="chb_all_CheckedChanged" />
+        <Button Grid.Row="4" Grid.ColumnSpan="2" Name="button_clearBG" Content="Clear" HorizontalAlignment="Left" MinWidth="88" Margin="0,8,0,0" Click="button_clearBG_Click" />
+      </Grid>
+    </local:GroupPanel>
+    <local:GroupPanel Header="Resize Room" Name="groupBox_resize" Grid.Column="1" VerticalAlignment="Top">
+      <Grid ColumnDefinitions="Auto,Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="6">
+        <TextBlock Grid.Column="1" Name="label_blocks" Text="Blocks" Opacity="0.7" />
+        <TextBlock Grid.Column="2" Name="label_screens" Text="Screens" Opacity="0.7" />
+        <TextBlock Grid.Row="1" Name="label_width" Text="Width:" VerticalAlignment="Center" />
+        <TextBox Grid.Row="1" Grid.Column="1" Name="textBox_width" Width="56" TextChanged="textBox_width_TextChanged" />
+        <TextBox Grid.Row="1" Grid.Column="2" Name="textbox_screenX" Width="56" />
+        <TextBlock Grid.Row="2" Name="label_height" Text="Height:" VerticalAlignment="Center" />
+        <TextBox Grid.Row="2" Grid.Column="1" Name="textBox_height" Width="56" TextChanged="textBox_height_TextChanged" />
+        <TextBox Grid.Row="2" Grid.Column="2" Name="textbox_screenY" Width="56" />
+        <Button Grid.Row="3" Grid.ColumnSpan="3" Name="button_resize" Content="Resize" HorizontalAlignment="Left" MinWidth="88" Margin="0,8,0,0" Click="button_resize_Click" />
+      </Grid>
+    </local:GroupPanel>
+    <Button Grid.Row="1" Grid.Column="1" Name="button_close" Content="Close" HorizontalAlignment="Right" VerticalAlignment="Bottom" MinWidth="88" Click="button_close_Click" />
+  </Grid>
+</ui:MageDialog>

@@ -1,0 +1,46 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:opt="using:mage.Options"
+             xmlns:ctl="using:mage.Controls"
+             x:Class="mage.Options.Pages.PageAppearance">
+  <ScrollViewer>
+    <StackPanel Margin="8" Spacing="8">
+      <TextBlock Name="label_theme" Text="Application Theme" />
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+        <ComboBox Name="comboBox_theme" Grid.Column="0" HorizontalAlignment="Stretch" />
+        <Button Name="btn_add" Grid.Column="1" Content="Add" MinWidth="70" HorizontalContentAlignment="Center" />
+        <Button Name="btn_remove" Grid.Column="2" Content="Remove" MinWidth="70" HorizontalContentAlignment="Center" />
+      </Grid>
+      <TextBox Name="flatTextBox_name" />
+      <opt:OptionGroup Name="groupBox_colors" Header="Colors">
+        <Grid Name="panel_main" ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="6">
+          <TextBlock Name="label_text" Grid.Row="0" Grid.Column="0" Text="Text:" VerticalAlignment="Center" />
+          <TextBox Name="flatTextBox_text" Grid.Row="0" Grid.Column="1" />
+          <Border Name="panel_text" Grid.Row="0" Grid.Column="2" Tag="TextColor" Width="23" Height="23" BorderThickness="1" BorderBrush="{DynamicResource MagePrimaryOutlineBrush}" />
+
+          <TextBlock Name="label_background" Grid.Row="1" Grid.Column="0" Text="Background:" VerticalAlignment="Center" />
+          <TextBox Name="flatTextBox_background" Grid.Row="1" Grid.Column="1" />
+          <Border Name="panel_background" Grid.Row="1" Grid.Column="2" Tag="BackgroundColor" Width="23" Height="23" BorderThickness="1" BorderBrush="{DynamicResource MagePrimaryOutlineBrush}" />
+
+          <TextBlock Name="label_primary_outline" Grid.Row="2" Grid.Column="0" Text="Primary Outline:" VerticalAlignment="Center" />
+          <TextBox Name="flatTextBox_primary" Grid.Row="2" Grid.Column="1" />
+          <Border Name="panel_primary" Grid.Row="2" Grid.Column="2" Tag="PrimaryOutline" Width="23" Height="23" BorderThickness="1" BorderBrush="{DynamicResource MagePrimaryOutlineBrush}" />
+
+          <TextBlock Name="label_secondary_outline" Grid.Row="3" Grid.Column="0" Text="Secondary Outline:" VerticalAlignment="Center" />
+          <TextBox Name="flatTextBox_secondary" Grid.Row="3" Grid.Column="1" />
+          <Border Name="panel_secondary" Grid.Row="3" Grid.Column="2" Tag="SecondaryOutline" Width="23" Height="23" BorderThickness="1" BorderBrush="{DynamicResource MagePrimaryOutlineBrush}" />
+
+          <TextBlock Name="label_accent" Grid.Row="4" Grid.Column="0" Text="Accent:" VerticalAlignment="Center" />
+          <TextBox Name="flatTextBox_accent" Grid.Row="4" Grid.Column="1" />
+          <Border Name="panel_accent" Grid.Row="4" Grid.Column="2" Tag="AccentColor" Width="23" Height="23" BorderThickness="1" BorderBrush="{DynamicResource MagePrimaryOutlineBrush}" />
+        </Grid>
+      </opt:OptionGroup>
+      <Button Name="button_apply" Content="Confirm Edit" HorizontalAlignment="Right" />
+      <ctl:Seperator Orientation="Horizontal" HorizontalAlignment="Stretch" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <TextBlock Name="lbl_color" Text="Color behind BG3:" VerticalAlignment="Center" />
+        <Border Name="pnl_color" Width="23" Height="23" BorderThickness="1" BorderBrush="{DynamicResource MagePrimaryOutlineBrush}" Cursor="Hand" />
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

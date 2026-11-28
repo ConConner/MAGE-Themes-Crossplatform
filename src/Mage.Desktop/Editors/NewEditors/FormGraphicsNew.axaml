@@ -1,0 +1,173 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:rom="using:mage.Bookmarks"
+        xmlns:ui="using:mage.UI"
+        xmlns:ctl="using:mage.Controls"
+        x:Class="mage.Editors.NewEditors.FormGraphicsNew"
+        Title="Graphics Editor"
+        Width="960" Height="680" MinWidth="720" MinHeight="480"
+        Icon="{x:Static ui:Icons.AppIcon}">
+  <!-- port of mage/Editors/NewEditors/FormGraphicsNew.cs (+ .Designer.cs) -->
+  <Window.Styles>
+    <StyleInclude Source="avares://MAGE/Editors/NewEditors/GroupBoxStyles.axaml" />
+  </Window.Styles>
+  <DockPanel>
+    <!-- statusStrip_main -->
+    <Border DockPanel.Dock="Bottom" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource MageSecondaryOutlineBrush}" Padding="6,2">
+      <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto,Auto" ColumnSpacing="8">
+        <TextBlock x:Name="statusLabel_coor" Text="(0, 0)" Width="70" VerticalAlignment="Center" />
+        <TextBlock x:Name="statusLabel_size" Grid.Column="1" Text="0 x 0" Width="70" VerticalAlignment="Center" />
+        <TextBlock x:Name="statusLabel_changes" Grid.Column="2" Text="-" VerticalAlignment="Center" />
+        <DropDownButton x:Name="statusButton_import" Grid.Column="4" Content="Import" Padding="8,2">
+          <DropDownButton.Flyout>
+            <MenuFlyout>
+              <MenuItem x:Name="statusButton_graphicsImport" Header="Graphics">
+                <MenuItem x:Name="button_importGraphicsRaw" Header="Raw..." Click="button_importGraphicsRaw_Click" />
+                <MenuItem x:Name="button_importGraphicsImage" Header="Image..." Click="button_importGraphicsImage_Click" />
+              </MenuItem>
+              <MenuItem x:Name="statusButton_paletteImport" Header="Palette">
+                <MenuItem x:Name="button_importPaletteRaw" Header="Raw..." Click="button_importPaletteRaw_Click" />
+                <MenuItem x:Name="button_importPaletteTLP" Header="Tile Layer Pro..." Click="button_importPaletteTLP_Click" />
+                <MenuItem x:Name="button_importPaletteYYCHR" Header="YY-CHR..." Click="button_importPaletteYYCHR_Click" />
+              </MenuItem>
+            </MenuFlyout>
+          </DropDownButton.Flyout>
+        </DropDownButton>
+        <DropDownButton x:Name="statusButton_export" Grid.Column="5" Content="Export" Padding="8,2">
+          <DropDownButton.Flyout>
+            <MenuFlyout>
+              <MenuItem x:Name="statusButton_graphicsExport" Header="Graphics">
+                <MenuItem x:Name="button_exportGraphicsRaw" Header="Raw..." Click="button_exportGraphicsRaw_Click" />
+                <Separator />
+                <MenuItem x:Name="button_exportGraphicsImage" Header="Image..." Click="button_exportGraphicsImage_Click" />
+                <MenuItem x:Name="menuItem_pixelFormat" Header="Pixel Format">
+                  <MenuItem x:Name="menuItem_4bitIndexed" Header="4-bit Indexed" ToggleType="Radio" GroupName="pixelFormat" Click="menuItem_pixelFormat_Click" />
+                  <MenuItem x:Name="menuItem_24bitRGB" Header="24-bit RGB" ToggleType="Radio" GroupName="pixelFormat" IsChecked="True" Click="menuItem_pixelFormat_Click" />
+                  <MenuItem x:Name="menuItem_32bitARGB" Header="32-bit ARGB" ToggleType="Radio" GroupName="pixelFormat" Click="menuItem_pixelFormat_Click" />
+                </MenuItem>
+              </MenuItem>
+              <MenuItem x:Name="statusButton_paletteExport" Header="Palette">
+                <MenuItem x:Name="menuItem_palExport_raw" Header="Raw..." Click="menuItem_palExport_raw_Click" />
+                <MenuItem x:Name="menuItem_palExport_tlp" Header="Tile Layer Pro..." Click="menuItem_palExport_tlp_Click" />
+                <MenuItem x:Name="menuItem_palExport_yychr" Header="YY-CHR..." Click="menuItem_palExport_yychr_Click" />
+              </MenuItem>
+            </MenuFlyout>
+          </DropDownButton.Flyout>
+        </DropDownButton>
+        <Button x:Name="button_apply" Grid.Column="6" IsEnabled="False" Padding="8,2" Click="button_apply_Click">
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <Image Source="{ui:Icon toolbar_save}" Width="16" Height="16" />
+            <TextBlock Text="Apply" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+      </Grid>
+    </Border>
+
+    <!-- panel_input -->
+    <StackPanel x:Name="panel_input" DockPanel.Dock="Left" Width="250" Margin="6,6,0,6">
+      <HeaderedContentControl x:Name="groupBox_imageControl" Classes="group" Header="Image Control">
+        <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="Auto,*,Auto,*" RowSpacing="6" ColumnSpacing="4">
+          <TextBlock x:Name="label_imageOffset" Text="Graphics:" VerticalAlignment="Center" />
+          <TextBox x:Name="textBox_imageOffset" Grid.Column="1" Grid.ColumnSpan="3" MaxLength="32767" rom:RecentOffsetsMenu.ValueBox="True" />
+          <TextBlock x:Name="label_paletteOffset" Grid.Row="1" Text="Palette:" VerticalAlignment="Center" />
+          <TextBox x:Name="textBox_palOffset" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" MaxLength="32767" TextChanged="textBox_palOffset_TextChanged" rom:RecentOffsetsMenu.ValueBox="True" />
+          <TextBlock x:Name="label_width" Grid.Row="2" Grid.ColumnSpan="4" Text="Size (tiles):" VerticalAlignment="Center" />
+          <Grid Grid.Row="3" Grid.ColumnSpan="4" ColumnDefinitions="*,Auto,*" ColumnSpacing="4">
+            <NumericUpDown x:Name="numericUpDown_width" Minimum="1" Maximum="32" Value="32" FormatString="0" MinWidth="0" />
+            <TextBlock x:Name="label_height" Grid.Column="1" Text="X" VerticalAlignment="Center" />
+            <NumericUpDown x:Name="numericUpDown_height" Grid.Column="2" Minimum="1" Maximum="32" Value="32" FormatString="0" MinWidth="0" />
+          </Grid>
+          <CheckBox x:Name="checkBox_compressed" Grid.Row="4" Grid.ColumnSpan="4" Content="Compressed Graphics" IsCheckedChanged="checkBox_compressed_CheckedChanged" />
+        </Grid>
+      </HeaderedContentControl>
+      <Button x:Name="button_load" Content="Load" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="button_load_Click" />
+    </StackPanel>
+
+    <!-- panel_imageContainer / groupBox_image -->
+    <HeaderedContentControl x:Name="groupBox_image" Classes="group" Header="Image" Margin="3,6,6,6">
+      <DockPanel>
+        <!-- toolStrip_gfx -->
+        <StackPanel x:Name="toolStrip_gfx" DockPanel.Dock="Top" Orientation="Horizontal" Classes="toolbar" Margin="0,0,0,2">
+          <SplitButton x:Name="button_undo" IsEnabled="False" ToolTip.Tip="Undo" Click="button_undo_ButtonClick">
+            <SplitButton.Content><Image Source="{ui:Icon toolbar_undo}" /></SplitButton.Content>
+            <SplitButton.Flyout><ui:FillingMenuFlyout Filling="button_undo_DropDownOpening" /></SplitButton.Flyout>
+          </SplitButton>
+          <SplitButton x:Name="button_redo" IsEnabled="False" ToolTip.Tip="Redo" Click="button_redo_ButtonClick">
+            <SplitButton.Content><Image Source="{ui:Icon toolbar_redo}" /></SplitButton.Content>
+            <SplitButton.Flyout><ui:FillingMenuFlyout Filling="button_redo_DropDownOpening" /></SplitButton.Flyout>
+          </SplitButton>
+          <Border Classes="sep" />
+          <Button x:Name="button_cut" IsEnabled="False" ToolTip.Tip="Cut" Click="button_cut_Click"><Image Source="{ui:Icon cut_red}" /></Button>
+          <Button x:Name="button_copy" IsEnabled="False" ToolTip.Tip="Copy" Click="button_copy_Click"><Image Source="{ui:Icon copy}" /></Button>
+          <Button x:Name="button_paste" ToolTip.Tip="Paste" Click="button_paste_Click"><Image Source="{ui:Icon paste}" /></Button>
+          <Border Classes="sep" />
+          <ToggleButton x:Name="button_toolSelect" ToolTip.Tip="Select (M)" Click="button_toolSelect_Click"><Image Source="{ui:Icon shape_group}" /></ToggleButton>
+          <ToggleButton x:Name="button_toolPen" ToolTip.Tip="Pen (B)" Click="button_toolPen_Click"><Image Source="{ui:Icon pencil}" /></ToggleButton>
+          <ToggleButton x:Name="button_toolFill" ToolTip.Tip="Fill (F)" Click="button_toolFill_Click"><Image Source="{ui:Icon paintcan}" /></ToggleButton>
+          <ToggleButton x:Name="button_toolShape" ToolTip.Tip="Shape (S)" Click="button_toolShape_Click"><Image Source="{ui:Icon shape_square}" /></ToggleButton>
+          <ToggleButton x:Name="button_eyeDropper" ToolTip.Tip="Eyedropper (C, Alt + Click)" Click="button_eyeDropper_Click"><Image Source="{ui:Icon eyedropper}" /></ToggleButton>
+          <Border Classes="sep" />
+          <Button x:Name="button_flipH" IsEnabled="False" ToolTip.Tip="Flip Horizontally (H, X)" Click="button_flipH_Click"><Image Source="{ui:Icon shape_flip_horizontal}" /></Button>
+          <Button x:Name="button_flipV" IsEnabled="False" ToolTip.Tip="Flip Vertically (V, Y)" Click="button_flipV_Click"><Image Source="{ui:Icon shape_flip_vertical}" /></Button>
+          <Button x:Name="button_rotateCW" IsEnabled="False" ToolTip.Tip="Rotate Clockwise" Click="button_rotateCW_Click"><Image Source="{ui:Icon shape_rotate_clockwise}" /></Button>
+          <Button x:Name="button_rotateCCW" IsEnabled="False" ToolTip.Tip="Rotate Counter Clockwise" Click="button_rotateCCW_Click"><Image Source="{ui:Icon shape_rotate_anticlockwise}" /></Button>
+          <Border Classes="sep" />
+          <SplitButton x:Name="button_grid" ToolTip.Tip="Grid" Click="button_grid_ButtonClick">
+            <SplitButton.Content><Image Source="{ui:Icon grid}" /></SplitButton.Content>
+            <SplitButton.Flyout>
+              <MenuFlyout>
+                <MenuItem x:Name="button_tileGrid" Header="Tile Grid" ToggleType="Radio" GroupName="gridType" IsChecked="True" Click="button_tileGrid_Click" />
+                <MenuItem x:Name="button_pixelGrid" Header="Pixel Grid" ToggleType="Radio" GroupName="gridType" Click="button_pixelGrid_Click" />
+              </MenuFlyout>
+            </SplitButton.Flyout>
+          </SplitButton>
+          <Border Classes="sep" />
+          <Button x:Name="button_imageZoomIn" ToolTip.Tip="Zoom In" Click="button_imageZoomIn_Click"><Image Source="{ui:Icon zoom_in}" /></Button>
+          <Button x:Name="button_imageZoomOut" ToolTip.Tip="Zoom Out" Click="button_imageZoomOut_Click"><Image Source="{ui:Icon zoom_out}" /></Button>
+          <TextBlock x:Name="label_imageZoom" Text="1600%" VerticalAlignment="Center" Margin="4,0" />
+        </StackPanel>
+
+        <!-- panel_fillSettings -->
+        <StackPanel x:Name="panel_fillSettings" DockPanel.Dock="Top" Orientation="Horizontal" Spacing="12" IsVisible="False" Margin="0,0,0,2">
+          <CheckBox x:Name="checkBox_neighbouring" Content="Neighbouring" IsChecked="True" IsCheckedChanged="checkBox_neighbouring_CheckedChanged" />
+          <CheckBox x:Name="checkBox_gridFill" Content="Stop on Tile Grid" IsCheckedChanged="checkBox_gridFill_CheckedChanged" />
+        </StackPanel>
+
+        <!-- panel_shapeSettings / toolStrip_shape -->
+        <StackPanel x:Name="panel_shapeSettings" DockPanel.Dock="Top" Orientation="Horizontal" Classes="toolbar" IsVisible="False" Margin="0,0,0,2">
+          <ToggleButton x:Name="button_shapeLine" ToolTip.Tip="Line" Click="button_shapeLine_Click"><Image Source="{ui:Icon shape_line}" /></ToggleButton>
+          <ToggleButton x:Name="button_shapeRectangle" IsChecked="True" ToolTip.Tip="Rectangle" Click="button_shapeRectangle_Click"><Image Source="{ui:Icon shape_square}" /></ToggleButton>
+          <ToggleButton x:Name="button_shapeEllipse" ToolTip.Tip="Ellipse" Click="button_shapeEllipse_Click"><Image Source="{ui:Icon shape_circle}" /></ToggleButton>
+          <Border Classes="sep" />
+          <CheckBox x:Name="checkBox_shapeFill" Content="Fill" IsChecked="True" Margin="3,0,6,0" />
+          <TextBlock x:Name="label_outlineThickness" Text="Outline:" VerticalAlignment="Center" Margin="0,0,4,0" />
+          <NumericUpDown x:Name="numericUpDown_outlineThickness" Minimum="0" Maximum="16" Value="1" FormatString="0" Width="90" ToolTip.Tip="Outline Thickness" />
+        </StackPanel>
+
+        <!-- toolStrip_palette -->
+        <StackPanel x:Name="toolStrip_palette" DockPanel.Dock="Top" Orientation="Horizontal" Classes="toolbar" Margin="0,0,0,4" Spacing="2">
+          <ctl:DualColorBox x:Name="colorDisplay" VerticalAlignment="Center" Margin="2,0" />
+          <Border Classes="sep" />
+          <Button x:Name="button_decreasePalette" ToolTip.Tip="Previous Palette Row" Click="button_decreasePalette_Click"><Image Source="{ui:Icon bullet_arrow_up}" /></Button>
+          <ctl:PixelCanvas x:Name="tileDisplay_palette" Zoom="1" VerticalAlignment="Center" Focusable="False" PixelPointerPressed="TileDisplay_palette_TileMouseDown" />
+          <Button x:Name="button_increasePalette" ToolTip.Tip="Next Palette Row" Click="button_increasePalette_Click"><Image Source="{ui:Icon bullet_arrow_down}" /></Button>
+          <Border Classes="sep" />
+          <Button x:Name="button_editPal" ToolTip.Tip="Edit" Click="button_editPal_Click">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <Image Source="{ui:Icon toolbar_palette}" />
+              <TextBlock Text="Edit" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+
+        <!-- panel_imageDisplay -->
+        <ctl:ExtendedPanel x:Name="panel_imageDisplay" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                           Background="{DynamicResource MageCanvasBackgroundBrush}">
+          <ctl:PixelCanvas x:Name="tileDisplay_gfx" HorizontalAlignment="Left" VerticalAlignment="Top" Focusable="True"
+                           PixelPointerPressed="tileDisplay_gfx_TileMouseDown" PixelPointerMoved="tileDisplay_gfx_TileMouseMove"
+                           PixelPointerReleased="tileDisplay_gfx_TileMouseUp" PixelPointerWheelChanged="tileDisplay_gfx_Scrolled" />
+        </ctl:ExtendedPanel>
+      </DockPanel>
+    </HeaderedContentControl>
+  </DockPanel>
+</Window>

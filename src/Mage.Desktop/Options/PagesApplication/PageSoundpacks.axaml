@@ -1,0 +1,15 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:opt="using:mage.Options"
+             x:Class="mage.Options.Pages.PageSoundpacks">
+  <Grid Margin="8" RowDefinitions="Auto,*" ColumnDefinitions="170,*" ColumnSpacing="8" RowSpacing="8">
+    <Button Name="btn_select_path" Grid.Row="0" Grid.Column="0" Content="Set Soundpacks Path" VerticalAlignment="Top" />
+    <TextBox Name="textBox_path" Grid.Row="0" Grid.Column="1" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True" Height="46" />
+    <opt:OptionGroup Name="group_soundpacks" Grid.Row="1" Grid.Column="0" Header="Soundpacks">
+      <ListBox Name="lst_packs" />
+    </opt:OptionGroup>
+    <opt:OptionGroup Name="grp_info" Grid.Row="1" Grid.Column="1" Header="Pack Info">
+      <TextBox Name="txb_info" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="120" />
+    </opt:OptionGroup>
+  </Grid>
+</UserControl>

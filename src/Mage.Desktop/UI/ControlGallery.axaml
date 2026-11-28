@@ -1,0 +1,21 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:mage.UI"
+        x:Class="mage.UI.ControlGallery"
+        Title="MAGE control gallery"
+        Width="1280" Height="900"
+        Icon="avares://MAGE/Assets/mage.ico">
+  <!-- Every custom control of the UI foundation in a light (left) and a dark (right) theme. Used for screenshots. -->
+  <Grid ColumnDefinitions="*,*">
+    <ThemeVariantScope Grid.Column="0" RequestedThemeVariant="Light">
+      <Border Background="{DynamicResource MageBackgroundBrush}">
+        <ScrollViewer><ui:GalleryPanel x:Name="panel_light" Title="Light theme" /></ScrollViewer>
+      </Border>
+    </ThemeVariantScope>
+    <ThemeVariantScope Grid.Column="1" RequestedThemeVariant="Dark">
+      <Border Background="{DynamicResource MageBackgroundBrush}">
+        <ScrollViewer><ui:GalleryPanel x:Name="panel_dark" Title="Dark theme" /></ScrollViewer>
+      </Border>
+    </ThemeVariantScope>
+  </Grid>
+</Window>

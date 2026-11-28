@@ -1,0 +1,43 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:opt="using:mage.Options"
+             xmlns:ctl="using:mage.Controls"
+             x:Class="mage.Options.Pages.PageDefaults">
+  <ScrollViewer>
+    <StackPanel Margin="8" Spacing="8">
+      <TextBlock Name="label_defaultValues" Text="Default view configuration for the Room Editor" />
+      <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+        <opt:OptionGroup Name="group_background" Grid.Column="0" Header="Backgrounds">
+          <StackPanel Spacing="4">
+            <CheckBox Name="checkBox_bg0" Content="View BG 0" />
+            <CheckBox Name="checkBox_bg1" Content="View BG 1" />
+            <CheckBox Name="checkBox_bg2" Content="View BG 2" />
+            <CheckBox Name="checkBox_bg3" Content="View BG 3" />
+          </StackPanel>
+        </opt:OptionGroup>
+        <opt:OptionGroup Name="group_clipdata" Grid.Column="1" Header="Clipdata">
+          <StackPanel Spacing="4">
+            <CheckBox Name="checkBox_collision" Content="View collision outlines" />
+            <CheckBox Name="checkBox_breakable" Content="View breakable blocks" />
+            <CheckBox Name="checkBox_values" Content="View block values" />
+          </StackPanel>
+        </opt:OptionGroup>
+        <opt:OptionGroup Name="group_roomObjects" Grid.Column="2" Header="Room Objects">
+          <StackPanel Spacing="4">
+            <CheckBox Name="checkBox_sprites" Content="View Sprites" />
+            <CheckBox Name="checkBox_spriteOutlines" Content="View Sprite outline" />
+            <CheckBox Name="checkBox_doors" Content="View Doors" />
+            <CheckBox Name="checkBox_scrolls" Content="View Scrolls" />
+            <CheckBox Name="checkBox_screenOutlines" Content="View screen outlines" />
+          </StackPanel>
+        </opt:OptionGroup>
+      </Grid>
+      <ctl:Seperator Orientation="Horizontal" HorizontalAlignment="Stretch" />
+      <TextBlock Name="label_numberBase" Text="Number Base:" />
+      <RadioButton Name="radio_hex" Content="(HEX) Represent numbers as Hexadecimal" />
+      <RadioButton Name="radio_dec" Content="(DEC) Represent numbers as Decimal" />
+      <ctl:Seperator Orientation="Horizontal" HorizontalAlignment="Stretch" />
+      <CheckBox Name="checkBox_hideTooltips" Content="Disable Tooltips" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

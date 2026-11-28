@@ -1,38 +1,143 @@
 name: Semantic Release
 
+# Conventional commits on main -> semantic-release decides the next version, writes CHANGELOG.md, bumps
+# <Version> in Directory.Build.props (build/prepare-release.sh), tags the release commit and creates a DRAFT GitHub release.
+# The "assets" jobs then build the self-contained single-file packages for every platform from that tag and the
+# "publish" job attaches them and publishes the draft. Only GITHUB_TOKEN is used.
+#
+# Manual run with a tag (e.g. v1.28.0): skips semantic-release and only rebuilds/uploads the assets of that existing
+# release (use it when an assets job failed).
+
 on:
   push:
     branches: [ "main" ]
     paths:
-      - 'mage/**'
+      - 'src/**'
+      - 'build/**'
+      - 'Directory.Build.props'
+      - '.github/workflows/release.yml'
+      - '.releaserc.json'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing release tag whose assets should be (re)built and uploaded, e.g. v1.28.0 (empty: run semantic-release)'
+        required: false
+        default: ''
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
 
 jobs:
   release:
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     permissions:
       contents: write
-      issues: write 
+      issues: write
       pull-requests: write
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
           fetch-depth: 0 # Required for semantic-release
 
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: 6.0.x
-
       - name: Setup Node.js
+        if: ${{ inputs.tag == '' }}
         uses: actions/setup-node@v4
         with:
           node-version: "20"
 
       - name: Install dependencies
+        if: ${{ inputs.tag == '' }}
         run: npm ci
 
       - name: Run semantic-release
+        id: semrel
+        if: ${{ inputs.tag == '' }}
         run: npx semantic-release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Resolve release tag
+        id: tag
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          SEMREL_TAG: ${{ steps.semrel.outputs.tag }}
+        run: |
+          tag="${INPUT_TAG:-$SEMREL_TAG}"
+          if [[ -n "$tag" && ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "Invalid tag '$tag'" >&2
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if [[ -z "$tag" ]]; then echo "No new release."; else echo "Release tag: $tag"; fi
+
+  assets:
+    name: Assets (${{ matrix.os }})
+    needs: release
+    if: ${{ needs.release.outputs.tag != '' }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          # cross-publishing works from any host; macOS is built on a Mac so the .app can be ad-hoc code signed
+          - os: ubuntu-latest
+            rids: win-x64 win-arm64 linux-x64 linux-arm64
+          - os: macos-latest
+            rids: osx-x64 osx-arm64
+    steps:
+      - name: Checkout release tag
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.release.outputs.tag }}
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Package
+        shell: bash
+        env:
+          TAG: ${{ needs.release.outputs.tag }}
+        run: bash build/package.sh "${TAG#v}" ${{ matrix.rids }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: assets-${{ matrix.os }}
+          path: artifacts/*
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publish release
+    needs: [release, assets]
+    if: ${{ needs.release.outputs.tag != '' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ needs.release.outputs.tag }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: assets-*
+          merge-multiple: true
+          path: artifacts
+
+      - name: Checksums
+        working-directory: artifacts
+        run: sha256sum MAGEThemes-v* > SHA256SUMS.txt && cat SHA256SUMS.txt
+
+      - name: Upload assets and publish the release
+        run: |
+          gh release upload "$TAG" artifacts/* --clobber
+          gh release edit "$TAG" --draft=false

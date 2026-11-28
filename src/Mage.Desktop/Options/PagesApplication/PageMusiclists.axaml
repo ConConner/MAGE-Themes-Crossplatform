@@ -1,0 +1,15 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:opt="using:mage.Options"
+             x:Class="mage.Options.Pages.PageMusiclists">
+  <Grid Margin="8" RowDefinitions="Auto,*" ColumnDefinitions="170,*" ColumnSpacing="8" RowSpacing="8">
+    <Button Name="btn_select_path" Grid.Row="0" Grid.Column="0" Content="Set Musiclists Path" VerticalAlignment="Top" />
+    <TextBox Name="textBox_path" Grid.Row="0" Grid.Column="1" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True" Height="46" />
+    <opt:OptionGroup Name="group_Musiclists" Grid.Row="1" Grid.Column="0" Header="Musiclists">
+      <ListBox Name="lst_muslists" />
+    </opt:OptionGroup>
+    <opt:OptionGroup Name="grp_info" Grid.Row="1" Grid.Column="1" Header="List Preview">
+      <TextBox Name="txb_preview" AcceptsReturn="True" MinHeight="120" />
+    </opt:OptionGroup>
+  </Grid>
+</UserControl>

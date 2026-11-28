@@ -1,0 +1,21 @@
+<ui:MageDialog xmlns="https://github.com/avaloniaui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:ui="using:mage.UI"
+               xmlns:ctl="using:mage.Controls"
+               x:Class="mage.Dialogs.PaletteDialog"
+               Title="Select Palette"
+               SizeToContent="WidthAndHeight">
+  <!-- port of mage/Dialogs/PaletteDialog.cs: pick a palette row, either by clicking it in the picture or by the "Row" combo box -->
+  <DockPanel Margin="12" LastChildFill="True">
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,10,0,0">
+      <TextBlock x:Name="label_palette" Text="Row:" VerticalAlignment="Center" />
+      <ComboBox x:Name="comboBox_palette" MinWidth="70" SelectionChanged="comboBox_palette_SelectedIndexChanged" />
+      <Button x:Name="button_ok" Content="OK" Width="75" IsEnabled="False" Click="button_ok_Click" />
+      <Button x:Name="button_cancel" Content="Cancel" Width="75" Click="button_cancel_Click" />
+    </StackPanel>
+    <Border Background="{DynamicResource MageCanvasBackgroundBrush}" BorderThickness="1" BorderBrush="{DynamicResource MagePrimaryOutlineBrush}"
+            HorizontalAlignment="Left">
+      <ctl:PixelCanvas x:Name="paletteView" Zoom="1" Focusable="False" />
+    </Border>
+  </DockPanel>
+</ui:MageDialog>

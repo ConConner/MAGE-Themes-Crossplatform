@@ -1,0 +1,109 @@
+<ui:MageDialog xmlns="https://github.com/avaloniaui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:ui="using:mage.UI"
+               xmlns:ctl="using:mage.Controls"
+               x:Class="mage.Bookmarks.FormBookmarks"
+               Title="Bookmarks" Width="727" Height="520" MinWidth="650" MinHeight="520" CanResize="True" ShowInTaskbar="True">
+  <Window.Styles>
+    <StyleInclude Source="avares://MAGE/Editors/MiscStyles.axaml" />
+  </Window.Styles>
+  <DockPanel>
+    <Menu DockPanel.Dock="Top" Name="menuStrip1">
+      <MenuItem Name="viewToolStripMenuItem" Header="_View">
+        <MenuItem Name="button_expand" Header="Expand All" />
+        <MenuItem Name="button_collapse" Header="Collapse All" />
+        <MenuItem Name="automaticallyExpandNodesToolStripMenuItem" Header="Auto expand Nodes">
+          <MenuItem Name="allLayersToolStripMenuItem" Header="All Layers" Tag="-1" ToggleType="CheckBox" />
+          <Separator />
+          <MenuItem Name="Layer1ToolStripMenuItem" Header="None" Tag="0" ToggleType="CheckBox" />
+          <MenuItem Name="Layer2ToolStripMenuItem" Header="Layer 1" Tag="1" ToggleType="CheckBox" />
+          <MenuItem Name="layer3ToolStripMenuItem" Header="Layer 2" Tag="2" ToggleType="CheckBox" />
+          <MenuItem Name="layer4ToolStripMenuItem" Header="Layer 3" Tag="3" ToggleType="CheckBox" />
+        </MenuItem>
+      </MenuItem>
+    </Menu>
+
+    <!-- status strip: import / export of collections -->
+    <Border DockPanel.Dock="Bottom" Name="statusStrip1" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource MageSecondaryOutlineBrush}"
+            Background="{DynamicResource MagePanelBackgroundBrush}">
+      <DockPanel Margin="4,2" LastChildFill="False">
+        <Button Name="button_export" DockPanel.Dock="Right" Content="Export" Padding="8,2" Background="Transparent" BorderThickness="0" />
+        <Button Name="button_import" DockPanel.Dock="Right" Content="Import" Padding="8,2" Background="Transparent" BorderThickness="0">
+          <Button.Flyout>
+            <MenuFlyout Placement="TopEdgeAlignedRight">
+              <MenuItem Name="button_importGlobal" Header="Global Collection..." />
+              <MenuItem Name="button_importProject" Header="Project Collection..." />
+            </MenuFlyout>
+          </Button.Flyout>
+        </Button>
+      </DockPanel>
+    </Border>
+
+    <Grid Name="panel_main" ColumnDefinitions="200,*,Auto" Margin="6" ColumnSpacing="6">
+      <!-- collections -->
+      <Grid Name="panel_collections" Grid.Column="0" RowDefinitions="*,*,*" RowSpacing="6">
+        <HeaderedContentControl Name="group_internalCollections" Grid.Row="0" Classes="group" Header="Internal Collections">
+          <ListBox Name="listbox_internalCollections" x:FieldModifier="public" BorderThickness="0" Background="Transparent" />
+        </HeaderedContentControl>
+        <HeaderedContentControl Name="group_globalCollections" Grid.Row="1" Classes="group" Header="Global Collections">
+          <DockPanel>
+            <StackPanel Name="panel_globalCollectionControls" DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="4" Margin="0,4,0,0">
+              <Button Name="button_addGlobal" Padding="4" ToolTip.Tip="Add collection"><Image Source="{ui:Icon toolbar_add}" Width="16" Height="16" /></Button>
+              <Button Name="button_globalRemove" Padding="4" ToolTip.Tip="Remove collection"><Image Source="{ui:Icon delete}" Width="16" Height="16" /></Button>
+            </StackPanel>
+            <ListBox Name="listbox_globalCollections" x:FieldModifier="public" BorderThickness="0" Background="Transparent" />
+          </DockPanel>
+        </HeaderedContentControl>
+        <HeaderedContentControl Name="group_projectCollections" Grid.Row="2" Classes="group" Header="Project Collections">
+          <DockPanel>
+            <StackPanel Name="panel_projectCollectionControls" DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="4" Margin="0,4,0,0">
+              <Button Name="button_projectAdd" Padding="4" ToolTip.Tip="Add collection"><Image Source="{ui:Icon toolbar_add}" Width="16" Height="16" /></Button>
+              <Button Name="button_projectRemove" Padding="4" ToolTip.Tip="Remove collection"><Image Source="{ui:Icon delete}" Width="16" Height="16" /></Button>
+            </StackPanel>
+            <ListBox Name="listbox_projectCollections" x:FieldModifier="public" BorderThickness="0" Background="Transparent" />
+          </DockPanel>
+        </HeaderedContentControl>
+      </Grid>
+
+      <!-- bookmarks tree -->
+      <HeaderedContentControl Name="group_bookmarks" Grid.Column="1" Classes="group" Header="Bookmarks">
+        <DockPanel>
+          <TextBox Name="textBox_search" DockPanel.Dock="Top" Watermark="Search..." Margin="0,0,0,4" />
+          <StackPanel Name="panel_treeViewControls" DockPanel.Dock="Bottom" IsVisible="False">
+            <ctl:Seperator Name="seperator1" Orientation="Horizontal" HorizontalAlignment="Stretch" Margin="0,4" />
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <Button Name="button_tool_createFolder" Padding="4" ToolTip.Tip="Create Folder"><Image Source="{ui:Icon folder_add}" Width="16" Height="16" /></Button>
+              <Button Name="button_tool_createBookmark" Padding="4" ToolTip.Tip="Create Bookmark"><Image Source="{ui:Icon page_white_add}" Width="16" Height="16" /></Button>
+              <Button Name="button_tool_delete" Padding="4" ToolTip.Tip="Delete" IsVisible="False"><Image Source="{ui:Icon delete}" Width="16" Height="16" /></Button>
+            </StackPanel>
+          </StackPanel>
+          <TreeView Name="tree_bookmarks" BorderThickness="0" Background="Transparent" DragDrop.AllowDrop="True">
+            <TreeView.ContextMenu>
+              <ContextMenu Name="context_treeview">
+                <MenuItem Name="button_createBookmark" Header="Create Bookmark"><MenuItem.Icon><Image Source="{ui:Icon page_white_add}" /></MenuItem.Icon></MenuItem>
+                <MenuItem Name="button_createFolder" Header="Create Folder"><MenuItem.Icon><Image Source="{ui:Icon folder_add}" /></MenuItem.Icon></MenuItem>
+                <Separator Name="separator_delete" />
+                <MenuItem Name="button_createCopy" Header="Create Copy"><MenuItem.Icon><Image Source="{ui:Icon page_copy}" /></MenuItem.Icon></MenuItem>
+                <MenuItem Name="button_exportFolder" Header="Export Folder as Collection"><MenuItem.Icon><Image Source="{ui:Icon toolbar_undo}" /></MenuItem.Icon></MenuItem>
+                <Separator Name="toolStripSeparator2" />
+                <MenuItem Name="button_delete" Header="Delete"><MenuItem.Icon><Image Source="{ui:Icon delete}" /></MenuItem.Icon></MenuItem>
+              </ContextMenu>
+            </TreeView.ContextMenu>
+          </TreeView>
+        </DockPanel>
+      </HeaderedContentControl>
+
+      <!-- details -->
+      <HeaderedContentControl Name="group_details" Grid.Column="2" Classes="group" Header="Details" Width="210" IsVisible="False">
+        <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,*" RowSpacing="2">
+          <TextBlock Name="label_name" Grid.Row="0" Text="Name:" />
+          <TextBox Name="textBox_name" Grid.Row="1" />
+          <TextBlock Name="label_value" Grid.Row="2" Text="Value:" Margin="0,6,0,0" />
+          <TextBox Name="textBox_value" Grid.Row="3" />
+          <TextBlock Name="label_description" Grid.Row="4" Text="Description:" Margin="0,6,0,0" />
+          <TextBox Name="textBox_description" Grid.Row="5" AcceptsReturn="True" TextWrapping="Wrap" />
+        </Grid>
+      </HeaderedContentControl>
+    </Grid>
+  </DockPanel>
+</ui:MageDialog>

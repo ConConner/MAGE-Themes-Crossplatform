@@ -1,0 +1,11 @@
+<Project>
+  <!-- Shared build metadata for every project below this folder.
+       <Version> is the single source of truth for the application version. It is bumped by build/prepare-release.sh
+       (semantic-release) and becomes the assembly version ("1.27.0.0") that MAGE shows in the About box, writes into
+       .proj files and compares against the latest GitHub release. Edit it by hand only for local experiments. -->
+  <PropertyGroup>
+    <Version>1.27.0</Version>
+    <Product>MAGE Themes</Product>
+    <Authors>ConConner, biosp4rk</Authors>
+  </PropertyGroup>
+</Project>

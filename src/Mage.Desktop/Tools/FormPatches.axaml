@@ -1,0 +1,23 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="mage.FormPatches"
+        Title="Patches"
+        Width="480" Height="300" MinWidth="400" MinHeight="220"
+        WindowStartupLocation="CenterOwner"
+        Icon="avares://MAGE/Assets/mage.ico">
+  <DockPanel Margin="12">
+    <Grid DockPanel.Dock="Bottom" Margin="0,8,0,0" ColumnDefinitions="Auto,*,Auto">
+      <Button x:Name="button_apply" Grid.Column="0" Content="Apply" MinWidth="75" IsEnabled="False" HorizontalContentAlignment="Center" Click="button_apply_Click" />
+      <Button x:Name="button_close" Grid.Column="2" Content="Close" MinWidth="75" HorizontalContentAlignment="Center" Click="button_close_Click" />
+    </Grid>
+    <DataGrid x:Name="listView_patches" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"
+              CanUserResizeColumns="True" CanUserSortColumns="False" GridLinesVisibility="None"
+              SelectionChanged="listView_patches_SelectedIndexChanged">
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="Patches" Binding="{Binding Description}" Width="*" />
+        <DataGridTextColumn Header="Author" Binding="{Binding Author}" Width="120" />
+        <DataGridTextColumn Header="Applied" Binding="{Binding Applied}" Width="80" />
+      </DataGrid.Columns>
+    </DataGrid>
+  </DockPanel>
+</Window>

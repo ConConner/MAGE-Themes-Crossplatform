@@ -1,0 +1,25 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="mage.Tools.HelpViewer"
+        Title="MAGE Themes Help"
+        Width="440" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Icon="avares://MAGE/Assets/mage.ico">
+  <DockPanel>
+    <Menu DockPanel.Dock="Top">
+      <MenuItem x:Name="navigateToolStripMenuItem" Header="_Docs">
+        <MenuItem x:Name="mAGEHelpToolStripMenuItem" Header="MAGE Help" Click="mAGEHelpToolStripMenuItem_Click" />
+        <MenuItem x:Name="technicalInformationToolStripMenuItem" Header="Technical Information" Click="technicalInformationToolStripMenuItem_Click" />
+        <MenuItem x:Name="legacyEditorsToolStripMenuItem" Header="Legacy Editors" Click="legacyEditorsToolStripMenuItem_Click" />
+      </MenuItem>
+    </Menu>
+    <StackPanel Margin="16" Spacing="10">
+      <TextBlock x:Name="label_info" TextWrapping="Wrap"
+                 Text="The documentation is shown in your default web browser." />
+      <Button x:Name="button_help" Content="MAGE Help" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="mAGEHelpToolStripMenuItem_Click" />
+      <Button x:Name="button_technical" Content="Technical Information" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="technicalInformationToolStripMenuItem_Click" />
+      <Button x:Name="button_legacy" Content="Legacy Editors" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="legacyEditorsToolStripMenuItem_Click" />
+      <TextBlock x:Name="label_status" TextWrapping="Wrap" FontSize="11" Opacity="0.7" />
+    </StackPanel>
+  </DockPanel>
+</Window>
