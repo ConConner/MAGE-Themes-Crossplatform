@@ -79,6 +79,7 @@ public class FormSamusTests
     [AvaloniaFact]
     public void FrameDurationEditWritesTheSameBytesAsTheCoreEdit()
     {
+        if (HeadlessTestHelper.RomPath == null) return;   // no test ROM: nothing to check
         byte[] ui = null, core = null;
         int offset = 0;
 
@@ -120,6 +121,7 @@ public class FormSamusTests
     [AvaloniaFact]
     public void PencilPixelOnTheGraphicsWritesTheSameBytesAsTheCoreEdit()
     {
+        if (HeadlessTestHelper.RomPath == null) return;   // no test ROM: nothing to check
         byte[] ui = null, core = null;
         int offset = 0;
         const int color = 5;
@@ -156,6 +158,7 @@ public class FormSamusTests
     [AvaloniaFact]
     public void PencilStrokeCanBeUndone()
     {
+        if (HeadlessTestHelper.RomPath == null) return;   // no test ROM: nothing to check
         Assert.True(HeadlessTestHelper.WithRom(() =>
         {
             var form = Open();
@@ -187,6 +190,7 @@ public class FormSamusTests
     [AvaloniaFact]
     public void PartPositionEditAndOrderingWriteTheSameBytesAsTheCoreEdit()
     {
+        if (HeadlessTestHelper.RomPath == null) return;   // no test ROM: nothing to check
         byte[] ui = null, core = null;
         int offset = 0;
 
@@ -230,6 +234,7 @@ public class FormSamusTests
     [AvaloniaFact]
     public void AddingAndRemovingAPartAndFramesWorks()
     {
+        if (HeadlessTestHelper.RomPath == null) return;   // no test ROM: nothing to check
         Assert.True(HeadlessTestHelper.WithRom(() =>
         {
             var form = Open();
@@ -260,6 +265,7 @@ public class FormSamusTests
     [AvaloniaFact]
     public void TheAnimationPreviewAdvancesTheFrames()
     {
+        if (HeadlessTestHelper.RomPath == null) return;   // no test ROM: nothing to check
         Assert.True(HeadlessTestHelper.WithRom(() =>
         {
             var form = Open();
@@ -294,6 +300,7 @@ public class FormSamusTests
     [AvaloniaFact]
     public void FrameDataPanelEditsTheTileCountAndMakesDataUnique()
     {
+        if (HeadlessTestHelper.RomPath == null) return;   // no test ROM: nothing to check
         byte[] ui = null, core = null;
         int offset = 0;
 
@@ -330,6 +337,7 @@ public class FormSamusTests
     [AvaloniaFact]
     public void ExportGifAndImportFrameGraphicsRoundTrip()
     {
+        if (HeadlessTestHelper.RomPath == null) return;   // no test ROM: nothing to check
         Assert.True(HeadlessTestHelper.WithRom(() =>
         {
             var form = Open();
@@ -401,6 +409,7 @@ public class FormSamusTests
     [AvaloniaFact]
     public void ClosingWithUnsavedChangesAsksAndCanBeCancelledOrSaved()
     {
+        if (HeadlessTestHelper.RomPath == null) return;   // no test ROM: nothing to check
         Assert.True(HeadlessTestHelper.WithRom(() =>
         {
             var form = Open();
@@ -442,6 +451,7 @@ public class FormSamusTests
     [AvaloniaFact]
     public void DraggingAPartWithTheMouseMovesItLikeTheCoreEdit()
     {
+        if (HeadlessTestHelper.RomPath == null) return;   // no test ROM: nothing to check
         byte[] ui = null, core = null;
         int offset = 0;
         bool snap = Program.Config.SamusEditorSnapParts;
@@ -497,6 +507,7 @@ public class FormSamusTests
     [AvaloniaFact]
     public void CopyAndPasteAddsThePartsAndUndoRemovesThem()
     {
+        if (HeadlessTestHelper.RomPath == null) return;   // no test ROM: nothing to check
         Assert.True(HeadlessTestHelper.WithRom(() =>
         {
             var form = Open();
@@ -550,6 +561,7 @@ public class FormSamusTests
     [AvaloniaFact]
     public void ScreenshotWithASelectedPartAndOutlines()
     {
+        if (HeadlessTestHelper.RomPath == null) return;   // no test ROM: nothing to check
         Assert.True(HeadlessTestHelper.WithRom(() =>
         {
             bool outlines = Program.Config.SamusEditorViewPartOutlines;
@@ -572,6 +584,7 @@ public class FormSamusTests
     [AvaloniaFact]
     public void ContextMenuShowsTheItemsOfTheSelectionState()
     {
+        if (HeadlessTestHelper.RomPath == null) return;   // no test ROM: nothing to check
         Assert.True(HeadlessTestHelper.WithRom(() =>
         {
             var form = Open();
@@ -618,6 +631,7 @@ public class FormSamusTests
     [AvaloniaFact]
     public void RightClickOpensTheContextMenuAndAddsAPartAtThatPosition()
     {
+        if (HeadlessTestHelper.RomPath == null) return;   // no test ROM: nothing to check
         Assert.True(HeadlessTestHelper.WithRom(() =>
         {
             var form = Open();

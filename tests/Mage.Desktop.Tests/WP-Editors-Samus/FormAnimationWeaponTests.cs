@@ -23,6 +23,7 @@ public class FormAnimationTests
     [AvaloniaFact]
     public void OpensEveryTabAndRendersTheGraphics()
     {
+        if (HeadlessTestHelper.RomPath == null) return;   // no test ROM: nothing to check
         Assert.True(HeadlessTestHelper.WithRom(() =>
         {
             var form = Open();
@@ -62,6 +63,7 @@ public class FormAnimationTests
     [AvaloniaFact]
     public void TilesetSlotEditWritesTheSameByteAsTheCoreEdit()
     {
+        if (HeadlessTestHelper.RomPath == null) return;   // no test ROM: nothing to check
         byte[] ui = null, core = null;
         const int tilesetNum = 2, slot = 3, newGfx = 9;
 
@@ -96,6 +98,7 @@ public class FormAnimationTests
     [AvaloniaFact]
     public void GraphicsAndPaletteTimingEditsWriteTheSameBytesAsTheCoreEdit()
     {
+        if (HeadlessTestHelper.RomPath == null) return;   // no test ROM: nothing to check
         byte[] ui = null, core = null;
         const int gfxNumber = 1, palNumber = 1;
 
@@ -150,6 +153,7 @@ public class FormAnimationTests
     [AvaloniaFact]
     public void InvalidValuesShowAnErrorAndWriteNothing()
     {
+        if (HeadlessTestHelper.RomPath == null) return;   // no test ROM: nothing to check
         Assert.True(HeadlessTestHelper.WithRom(() =>
         {
             var form = Open(1, 0);
@@ -168,6 +172,7 @@ public class FormAnimationTests
     [AvaloniaFact]
     public void TheGraphicsAndPalettePreviewsAdvance()
     {
+        if (HeadlessTestHelper.RomPath == null) return;   // no test ROM: nothing to check
         Assert.True(HeadlessTestHelper.WithRom(() =>
         {
             var form = Open(1, 0);
@@ -211,6 +216,7 @@ public class FormWeaponTests
     [AvaloniaFact]
     public void OpensListsTheWeaponsAndRenders()
     {
+        if (HeadlessTestHelper.RomPath == null) return;   // no test ROM: nothing to check
         Assert.True(HeadlessTestHelper.WithRom(() =>
         {
             TestUtil.CloseAllWindows();
@@ -243,6 +249,7 @@ public class FormWeaponTests
     [AvaloniaFact]
     public void ValueEditWritesTheSameByteAsTheCoreEdit()
     {
+        if (HeadlessTestHelper.RomPath == null) return;   // no test ROM: nothing to check
         byte[] ui = null, core = null;
         int valueOffset = 0;
 
@@ -287,6 +294,7 @@ public class FormWeaponTests
     [AvaloniaFact]
     public void SelectingANodeWithoutValueDisablesTheValueBox()
     {
+        if (HeadlessTestHelper.RomPath == null) return;   // no test ROM: nothing to check
         Assert.True(HeadlessTestHelper.WithRom(() =>
         {
             TestUtil.CloseAllWindows();
@@ -316,6 +324,7 @@ public class FormWeaponTests
     [AvaloniaFact]
     public void EditButtonsOpenTheGraphicsAndPaletteEditors()
     {
+        if (HeadlessTestHelper.RomPath == null) return;   // no test ROM: nothing to check
         Assert.True(HeadlessTestHelper.WithRom(() =>
         {
             TestUtil.CloseAllWindows();

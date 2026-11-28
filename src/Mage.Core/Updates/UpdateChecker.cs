@@ -4,6 +4,7 @@ using System.Collections.Specialized;
 using System.Diagnostics;
 using System.Linq;
 using System.Net.Http;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
@@ -32,7 +33,14 @@ public sealed class UpdateChecker
         Properties.Settings.Default.Save();
     }
 
-    private static readonly HttpClient _http = new() { DefaultRequestHeaders = { { "User-Agen", "MageThemes" } } };
+    private static readonly HttpClient _http = CreateClient();
+
+    private static HttpClient CreateClient()
+    {
+        var http = new HttpClient();
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (compatible; MageThemes/1.0)");   // the GitHub API requires a User-Agent
+        return http;
+    }
     private const string Repo = "ConConner/MAGE-Themes";
     private StringCollection ignoredVersions = Properties.Settings.Default.updateCheckIgnoreVersions;
 
@@ -47,11 +55,10 @@ public sealed class UpdateChecker
 
         try
         {
-            _http.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (compatible; MageThemes/1.0)");
             var json = await _http.GetStringAsync($"https://api.github.com/repos/{Repo}/releases/latest");
             using var doc = JsonDocument.Parse(json);
             var tag = doc.RootElement.GetProperty("tag_name").GetString().TrimStart('v');
-            var url = doc.RootElement.GetProperty("assets")[0].GetProperty("browser_download_url").GetString();
+            var url = SelectDownloadUrl(doc.RootElement, RuntimeInformation.RuntimeIdentifier);
 
             System.Version oldVersion = new System.Version(AppState.Version);
             System.Version newVersion = new System.Version(tag);
@@ -76,5 +83,35 @@ public sealed class UpdateChecker
             // PORT-NOTE: the original called Debugger.Break() here; removed (an offline machine is a normal situation).
             Debug.WriteLine(ex);
         }
+    }
+
+    /// <summary>
+    /// Picks the download for this platform from a GitHub "latest release" JSON object. build/package.sh names the assets
+    /// <c>MAGEThemes-v&lt;version&gt;-&lt;rid&gt;.zip</c> (Windows), <c>.tar.gz</c> (Linux) and <c>.app.zip</c> (macOS bundle, preferred over the plain
+    /// <c>osx-*.zip</c> folder). Falls back to any asset for the RID, then (Windows only) to the only asset of a single-asset release (the old
+    /// Windows-only releases), then to the release page.
+    /// </summary>
+    public static string SelectDownloadUrl(JsonElement release, string rid)
+    {
+        var assets = new List<(string Name, string Url)>();
+        if (release.TryGetProperty("assets", out JsonElement arr) && arr.ValueKind == JsonValueKind.Array)
+        {
+            foreach (JsonElement a in arr.EnumerateArray())
+            {
+                if (a.TryGetProperty("name", out JsonElement n) && a.TryGetProperty("browser_download_url", out JsonElement u))
+                    assets.Add((n.GetString() ?? "", u.GetString()));
+            }
+        }
+
+        rid = (rid ?? "").ToLowerInvariant();
+        string preferred = rid.StartsWith("win") ? ".zip" : rid.StartsWith("osx") ? ".app.zip" : ".tar.gz";
+        string[] suffixes = { $"-{rid}{preferred}", $"-{rid}.zip", $"-{rid}.tar.gz" };
+        foreach (string suffix in suffixes)
+        {
+            foreach (var a in assets)
+                if (a.Name.EndsWith(suffix, StringComparison.OrdinalIgnoreCase)) return a.Url;
+        }
+        if (assets.Count == 1 && rid.StartsWith("win")) return assets[0].Url;   // old releases: one Windows zip
+        return release.TryGetProperty("html_url", out JsonElement page) ? page.GetString() : $"https://github.com/{Repo}/releases/latest";
     }
 }
