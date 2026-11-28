@@ -1,0 +1,56 @@
+<ui:MageDialog xmlns="https://github.com/avaloniaui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:ui="using:mage.UI"
+               x:Class="mage.FormClearRom"
+               Title="Clear ROM"
+               Width="540" SizeToContent="Height" CanResize="False"
+               WindowStartupLocation="CenterOwner">
+  <Window.Styles>
+    <StyleInclude Source="avares://MAGE/Editors/MiscStyles.axaml" />
+  </Window.Styles>
+  <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" Margin="12">
+    <TextBlock x:Name="label_info" Grid.Row="0" TextWrapping="Wrap" Margin="0,0,0,8"
+               Text="Select the assets to remove. One blank asset of every removed type is kept so the editors have something to open. The space of the removed data is marked as free space and gets reused for new data." />
+    <Grid Grid.Row="1" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="8">
+      <HeaderedContentControl Classes="group" Header="Rooms" Grid.Row="0" Grid.Column="0">
+        <StackPanel Spacing="4">
+          <CheckBox x:Name="checkBox_rooms" Content="Rooms" ToolTip.Tip="Removes all rooms except one blank room per area, including their backgrounds and clipdata.&#10;Doors, scrolls, room sprites, hatch lock events and location names refer to rooms and are removed as well." />
+          <CheckBox x:Name="checkBox_roomSprites" Content="Room sprites" ToolTip.Tip="Removes the sprites placed in every room. The spriteset events of the rooms are reset." />
+          <CheckBox x:Name="checkBox_doors" Content="Doors" ToolTip.Tip="Removes all doors. Every area keeps a blank door 0 in room 0, because the game loads rooms through doors.&#10;Area connections and door events refer to doors and are removed as well." />
+          <CheckBox x:Name="checkBox_scrolls" Content="Scrolls" ToolTip.Tip="Removes the scrolls of all rooms." />
+        </StackPanel>
+      </HeaderedContentControl>
+      <HeaderedContentControl Classes="group" Header="Connections" Grid.Row="0" Grid.Column="1">
+        <StackPanel Spacing="4">
+          <CheckBox x:Name="checkBox_areaConnections" Content="Area connections" ToolTip.Tip="Removes all area connections." />
+          <CheckBox x:Name="checkBox_doorEvents" Content="Door events" ToolTip.Tip="Removes all door events (event based connections)." />
+          <CheckBox x:Name="checkBox_locationNames" Content="Location names" ToolTip.Tip="Removes all location names. The texts themselves are kept." />
+          <CheckBox x:Name="checkBox_hatchLocks" Content="Hatch lock events" ToolTip.Tip="Removes all hatch lock events. A blank event that locks no hatches is kept." />
+        </StackPanel>
+      </HeaderedContentControl>
+      <HeaderedContentControl Classes="group" Header="Tilesets and spritesets" Grid.Row="1" Grid.Column="0">
+        <StackPanel Spacing="4">
+          <CheckBox x:Name="checkBox_tilesets" Content="Tilesets" ToolTip.Tip="Removes all tilesets including their graphics, palettes and tile tables. Remaining rooms use the blank tileset." />
+          <CheckBox x:Name="checkBox_animTilesets" Content="Animated tilesets" ToolTip.Tip="Removes all animated tilesets. Remaining tilesets use the blank animated tileset." />
+          <CheckBox x:Name="checkBox_animGfx" Content="Animated graphics" ToolTip.Tip="Removes all animated graphics. Animated tilesets only consist of animated graphics and are removed as well." />
+          <CheckBox x:Name="checkBox_animPalettes" Content="Animated palettes" ToolTip.Tip="Removes all animated palettes. Remaining tilesets use the blank animated palette." />
+          <CheckBox x:Name="checkBox_spritesets" Content="Spritesets" ToolTip.Tip="Removes all spritesets. Remaining rooms use the blank spriteset. Sprite graphics and stats are kept." />
+        </StackPanel>
+      </HeaderedContentControl>
+      <HeaderedContentControl Classes="group" Header="Other" Grid.Row="1" Grid.Column="1">
+        <StackPanel Spacing="4">
+          <CheckBox x:Name="checkBox_minimaps" Content="Minimaps" ToolTip.Tip="Replaces every minimap with a blank one." />
+          <CheckBox x:Name="checkBox_demos" Content="Demos" ToolTip.Tip="Clears the inputs of every demo and lets them start at door 0." />
+        </StackPanel>
+      </HeaderedContentControl>
+    </Grid>
+    <TextBlock x:Name="label_notes" Grid.Row="2" TextWrapping="Wrap" Margin="0,10,0,0" MinHeight="90" Text="notes" />
+    <CheckBox x:Name="checkBox_backup" Grid.Row="3" Margin="0,8,0,0" IsChecked="True" Content="Create a backup before clearing" />
+    <Grid Grid.Row="4" ColumnDefinitions="Auto,Auto,*,Auto,Auto" Margin="0,10,0,0" ColumnSpacing="6">
+      <Button x:Name="button_all" Grid.Column="0" Content="Select All" MinWidth="85" HorizontalContentAlignment="Center" Click="button_all_Click" />
+      <Button x:Name="button_none" Grid.Column="1" Content="Select None" MinWidth="85" HorizontalContentAlignment="Center" Click="button_none_Click" />
+      <Button x:Name="button_clear" Grid.Column="3" Content="Clear" MinWidth="85" HorizontalContentAlignment="Center" Click="button_clear_Click" />
+      <Button x:Name="button_cancel" Grid.Column="4" Content="Cancel" MinWidth="85" HorizontalContentAlignment="Center" Click="button_cancel_Click" />
+    </Grid>
+  </Grid>
+</ui:MageDialog>
