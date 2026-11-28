@@ -277,7 +277,7 @@ public class EditorsSpritesTests
         HeadlessTestHelper.WithRom(() =>
         {
             byte id = FindSprite(1, 4);
-            var w = new FormSprite(new FormMain(), id) { Width = 640, Height = 460 };
+            var w = new FormSprite(new FormMain(), id);
             w.Show();
             HeadlessTestHelper.Pump();
 
