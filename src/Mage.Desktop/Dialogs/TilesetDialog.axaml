@@ -1,0 +1,11 @@
+<ui:MageDialog xmlns="https://github.com/avaloniaui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:ui="using:mage.UI"
+               x:Class="mage.Dialogs.TilesetDialog"
+               Title="Select Tileset"
+               Width="836" Height="761" MinWidth="307" MinHeight="500"
+               CanResize="True">
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+    <WrapPanel x:Name="pnl_flow" Margin="4" />
+  </ScrollViewer>
+</ui:MageDialog>
