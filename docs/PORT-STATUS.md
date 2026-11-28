@@ -37,11 +37,13 @@ Screenshots of the headless tests go to `/tmp/mage-screens/<package>/` (never in
 stable from run to run (largest spread: one test that opens 20 editors, 3.6-6.1 s).
 * The Desktop tests run **sequentially** (`tests/Mage.Desktop.Tests/WP-Main/NoParallelization.cs`): the ROM / `Version` / `Settings` / `Ui.Services` / `FormMain.Instance` / open windows are process wide, and `Pump()` runs dispatcher jobs.
   Tests that change process wide state put it back (e.g. `Program.VibecodedFeatures`, `FileDialogs.TestHandler`, the recent offsets list); every test that needs a clean screen starts with `TestUtil.CloseAllWindows()`.
-* Nothing in the suite is flaky as far as 5 runs can tell, and the possible sources were checked: the timing assertions have two orders of magnitude of headroom (edit + render + upload median 0.4 ms against a 50 ms limit, Debug build); the polling waits
-  (animation timers, backup service, script output) wait *for the condition* with a 4-20 s deadline instead of sleeping a fixed time; modal dialogs opened by the code under test are answered by `TestUtil.WhenShown` / `AuditUtil.WhenModalShown`, which use a time based
-  deadline and close the dialog instead of blocking the run forever; there are no random inputs.
-* One outlier was seen once during the audit (a 4.5 minute Desktop run, all passing): it coincided with orphaned `testhost` processes from earlier runs that had been killed with `timeout` while a test was waiting for a dialog, which kept a core busy.
-  It could not be reproduced on a clean machine (6 more complete runs).
+* **One real flaky test was found and fixed** (the final audit hit it as a rare hang, about 1 run in 15, and once as a 4.5 minute run): `InteractionTests.CoreHooksAreWiredToTheMainWindow` ran a `BackupService` with a 50 ms interval while the test thread
+  called `HeadlessTestHelper.Pump()`. Every tick posts `FormMain.CreateBackup()` (two 16 MB ROM writes) to the UI thread and `Dispatcher.RunJobs()` runs until the queue is *empty*: as soon as one backup took longer than 50 ms (any disk hiccup) the timer
+  refilled the queue faster than it drained and `Pump()` never returned (low CPU, the stack of the stuck test host showed the UI thread inside `ByteStream.Export` -> `FormMain.CreateBackup`). The test now waits for the timer thread to raise the event, stops
+  the timer and only then pumps the (finite) queue. The same suite was then run 14 times in a row while a second process wrote 400 MB files in a loop (runs slow down from 63 s to 80-95 s, no hang).
+* Everything else that could be time dependent was checked: the timing assertions have two orders of magnitude of headroom (edit + render + upload median 0.4 ms against a 50 ms limit, Debug build); the polling waits (animation timers, script output) wait *for the condition* with a
+  4-20 s deadline instead of sleeping a fixed time; modal dialogs opened by the code under test are answered by `TestUtil.WhenShown` / `AuditUtil.WhenModalShown` (time based deadline, closes the dialog instead of blocking the run forever); there are no random inputs.
+* The settings directory of the tests (`MAGE_CONFIG_DIR`) is private to each test process (`mage-desktop-tests-config-<pid>`, deleted at exit), so no run starts with the recent files / config of an earlier run.
 * Test hooks (all `null` / off in the real application): `FileDialogs.TestHandler` (answers every file / folder picker), `FormMain.SkipUnsavedChangesPrompt`, the `*Override` file dialog hooks of individual windows,
   `RecentOffsetsMenu.ChooseBookmarkOverride`, `FormUpdateAvailable.OpenUrlOverride`, `HelpViewer.LaunchOverride`, `MAGE_CONFIG_DIR` (settings folder).
 

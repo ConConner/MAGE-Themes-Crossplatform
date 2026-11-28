@@ -14,13 +14,14 @@ internal static class TestUtil
     /// </summary>
     public static void WhenShown<T>(Action<T> action) where T : Window
     {
-        int attempts = 0;
+        // time based deadline (a count of re-posts can run out in microseconds when the window appears after a thread pool hop)
+        var clock = System.Diagnostics.Stopwatch.StartNew();
         void Try()
         {
             T w = WindowManager.GetOpen<T>().LastOrDefault();
             if (w == null)
             {
-                if (++attempts > 500) throw new TimeoutException("window " + typeof(T).Name + " never appeared");
+                if (clock.Elapsed > TimeSpan.FromSeconds(20)) throw new TimeoutException("window " + typeof(T).Name + " never appeared");
                 Dispatcher.UIThread.Post(Try, DispatcherPriority.Background);
                 return;
             }
