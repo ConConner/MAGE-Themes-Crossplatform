@@ -58,7 +58,7 @@
           <TextBlock Name="label_gfxNum" Grid.Row="4" Grid.Column="0" Text="Graphics:" VerticalAlignment="Center" />
           <ComboBox Name="comboBox_gfxNum" Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="1" Width="80" Margin="8,0,0,0" SelectionChanged="comboBox_gfxNum_SelectedIndexChanged" />
           <TextBlock Name="label_gfxDirection" Grid.Row="6" Grid.Column="0" Text="Direction:" VerticalAlignment="Center" />
-          <ComboBox Name="comboBox_gfxDirection" Grid.Row="6" Grid.Column="1" Width="110" Margin="8,0,0,0" SelectedIndex="0" SelectionChanged="control_ValueChanged">
+          <ComboBox Name="comboBox_gfxDirection" Grid.Row="6" Grid.Column="1" Width="110" Margin="8,0,0,0" SelectedIndex="0">
             <ComboBoxItem Content="None" />
             <ComboBoxItem Content="Normal" />
             <ComboBoxItem Content="Alternate" />
@@ -85,7 +85,7 @@
           <TextBlock Name="label_palNum" Grid.Row="2" Grid.Column="0" Text="Palette:" VerticalAlignment="Center" />
           <ComboBox Name="comboBox_palNum" Grid.Row="2" Grid.Column="2" Width="80" SelectionChanged="comboBox_paletteNum_SelectedIndexChanged" />
           <TextBlock Name="label_palDirection" Grid.Row="4" Grid.Column="0" Text="Direction:" VerticalAlignment="Center" />
-          <ComboBox Name="comboBox_palDirection" Grid.Row="4" Grid.Column="2" Width="110" SelectedIndex="0" SelectionChanged="control_ValueChanged">
+          <ComboBox Name="comboBox_palDirection" Grid.Row="4" Grid.Column="2" Width="110" SelectedIndex="0">
             <ComboBoxItem Content="None" />
             <ComboBoxItem Content="Normal" />
             <ComboBoxItem Content="Alternate" />

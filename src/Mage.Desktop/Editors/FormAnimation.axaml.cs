@@ -50,6 +50,9 @@ namespace mage
             }
             textBox_gfxPalOffset.PropertyChanged += (s, e) => { if (e.Property == TextBox.TextProperty) textBox_gfxPalOffset_TextChanged(s, e); };
 
+            comboBox_gfxDirection.SelectionChanged += (s, e) => control_ValueChanged(s, e);
+            comboBox_palDirection.SelectionChanged += (s, e) => control_ValueChanged(s, e);
+
             Initialize(window, number);
 
             Closed += (s, e) => animTimer?.Stop();
