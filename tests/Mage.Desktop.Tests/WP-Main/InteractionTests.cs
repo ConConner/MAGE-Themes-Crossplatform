@@ -351,6 +351,31 @@ public class InteractionTests
     }
 
     [AvaloniaFact]
+    public void RoomNumbersFollowTheHexSetting()
+    {
+        if (!HasRom) return;
+        WithTwoRoms((romUi, _, ui) =>
+        {
+            var main = MainTestHelper.OpenMain(romUi);
+            main.JumpToRoom(0, 12);
+            var combo = main.Find<ComboBox>("comboBox_room");
+            Assert.Equal(12, combo.SelectedIndex);
+            bool hex = Hex.ToHex;
+            try
+            {
+                Hex.ToHex = !hex;
+                main.UpdateRoomNumbers();
+                HeadlessTestHelper.Pump();
+                Assert.Equal(Hex.ToString(12), combo.Items[12]);
+                Assert.Equal(12, combo.SelectedIndex);   // the selection survives the relabelling
+                Assert.Equal(12, main.Room.RoomID);
+            }
+            finally { Hex.ToHex = hex; }
+            main.Close();
+        });
+    }
+
+    [AvaloniaFact]
     public void CoreHooksAreWiredToTheMainWindow()
     {
         if (!HasRom) return;

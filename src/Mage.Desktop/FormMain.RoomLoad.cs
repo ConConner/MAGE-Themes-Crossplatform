@@ -492,10 +492,16 @@ public partial class FormMain
 
     public void UpdateRoomNumbers()
     {
+        // PORT-NOTE: replacing an item of an Avalonia ComboBox drops the selection (WinForms kept it) -> restore it without reloading the room
+        int selected = comboBox_room.SelectedIndex;
+        bool prevSkip = skipEvents;
+        skipEvents = true;
         for (int i = 0; i < comboBox_room.Items.Count; i++)
         {
             comboBox_room.Items[i] = Hex.ToString(i);
         }
+        comboBox_room.SelectedIndex = selected;
+        skipEvents = prevSkip;
     }
 
     #endregion

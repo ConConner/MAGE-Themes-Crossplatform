@@ -4,7 +4,7 @@
         xmlns:ui="using:mage.UI"
         x:Class="mage.FormEditDoor"
         Title="Edit Door"
-        Width="430" SizeToContent="Height" CanResize="False"
+        Width="490" SizeToContent="Height" CanResize="False"
         WindowStartupLocation="CenterOwner"
         Icon="avares://MAGE/Assets/mage.ico">
   <DockPanel>
