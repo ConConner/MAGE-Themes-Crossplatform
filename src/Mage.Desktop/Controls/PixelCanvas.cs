@@ -160,6 +160,8 @@ public class PixelCanvas : Control
     // ------------------------------------------------------------------------------------------------
     public event EventHandler<PixelPointerEventArgs> PixelPointerPressed;
     public event EventHandler<PixelPointerEventArgs> PixelPointerMoved;
+    /// <summary>Button released. For the right button the attached <c>ContextMenu</c> / <c>ContextFlyout</c> opens after this event
+    /// (like on any control); set <c>Handled</c> to suppress it.</summary>
     public event EventHandler<PixelPointerEventArgs> PixelPointerReleased;
     public event EventHandler<PixelPointerEventArgs> PixelPointerExited;
     /// <summary>Mouse wheel; set <c>Handled</c> to keep the surrounding ScrollViewer from scrolling (zoom with Ctrl+wheel etc.).</summary>
@@ -408,13 +410,16 @@ public class PixelCanvas : Control
 
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
-        base.OnPointerReleased(e);
         PointerUpdateKind kind = e.GetCurrentPoint(this).Properties.PointerUpdateKind;
         var args = Make(e, e.InitialPressMouseButton, kind);
         // capture is released once all buttons are up
         if (!args.Properties.IsLeftButtonPressed && !args.Properties.IsRightButtonPressed && !args.Properties.IsMiddleButtonPressed)
             e.Pointer.Capture(null);
         PixelPointerReleased?.Invoke(this, args);
+        // Control raises ContextRequested (-> attached ContextMenu / ContextFlyout) from its OnPointerReleased for a right click,
+        // but only for an event that is not handled yet: a PixelPointerReleased handler that sets Handled suppresses the menu.
+        if (args.Handled) e.Handled = true;
+        base.OnPointerReleased(e);
         e.Handled = true;
     }
 

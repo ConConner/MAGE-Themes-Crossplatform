@@ -11,6 +11,9 @@ internal static class ImageCodec
     public static Bitmap Decode(byte[] encoded)
     {
         if (encoded == null) throw new ArgumentNullException(nameof(encoded));
+        // GDI+ decodes palette PNGs / GIFs to indexed bitmaps (indices + palette preserved).
+        var indexed = PngIndexed.TryDecode(encoded) ?? GifDecoder.TryDecode(encoded);
+        if (indexed != null) return indexed;
         ImageResult img;
         try
         {
@@ -41,6 +44,12 @@ internal static class ImageCodec
 
     public static void Encode(Bitmap bmp, Stream stream, ImageFormat format)
     {
+        if (ReferenceEquals(format, ImageFormat.Png) && Image.IsIndexed(bmp.PixelFormat))
+        {
+            PngIndexed.Write(bmp, stream); // GDI+ writes palette PNGs for indexed bitmaps
+            return;
+        }
+
         int w = bmp.Width, h = bmp.Height;
         byte[] bgra = bmp.ToBgra32();
 

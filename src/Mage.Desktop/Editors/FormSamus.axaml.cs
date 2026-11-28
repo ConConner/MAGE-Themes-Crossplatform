@@ -2633,17 +2633,6 @@ public partial class FormSamus : Window
         MouseStartLocation = null;
         PartsStartLocation = null;
         FinishModifyingActionGroup();
-
-        // PORT-NOTE (infrastructure): PixelCanvas marks the press as handled, so Avalonia never raises ContextRequested for it and the
-        // attached ContextMenu does not open on a right click. Open it here (WinForms opened the menu on the mouse up as well).
-        if (e.IsRight && !contextMenu_oam.IsOpen && oam != null && !PlayingAnimation)
-        {
-            // (posted: opened inside the release event the popup would be light-dismissed by that same event)
-            Dispatcher.UIThread.Post(() =>
-            {
-                if (!contextMenu_oam.IsOpen && PrepareContextMenu()) contextMenu_oam.Open(tileDisplay_oam);
-            }, DispatcherPriority.Input);
-        }
     }
     #endregion
 

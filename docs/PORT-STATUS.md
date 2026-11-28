@@ -53,7 +53,7 @@ Deviations from GDI+ / things to know
   pixels whose RGB equals the key (alpha ignored) become (0,0,0,0).
 * `Bitmap` reads after `Dispose` throw `ObjectDisposedException` (GDI+: `ArgumentException`).
 * Alpha blending rounds to nearest (+-1 compared to GDI+), straight alpha everywhere (GDI+ also premultiplies internally).
-* Decoding always yields Format32bppArgb (GDI+ would give 8bppIndexed for palette PNG/GIF); `Save` of a 24/32bppRgb/555
+* Decoding yields Format32bppArgb except palette PNGs and GIFs, see "Infra fixups" (since then like GDI+); `Save` of a 24/32bppRgb/555
   bitmap writes RGB-only PNG, of Argb formats RGBA.
 * `BitmapData` got internal bookkeeping fields (still the contract's public surface).
 
@@ -611,8 +611,7 @@ and `FormWeapon` are real `.axaml` + code-behind ports (stubs removed); the publ
 * **Zoom** values stay shifts (0..4 = 100..1600 %, `Program.Config.SamusEditor*` unchanged), `PixelCanvas.Zoom = 1 << shift`. `CenterOamView` posts at `Loaded` priority (the scroll extent only exists after layout).
 * **`TextChanged` is asynchronous in Avalonia** (see WP-Editors-Misc): all `loading` / `loadingPart` guarded text boxes (Samus part / duration, Animation delay / states / palette, Weapon value) observe `TextBox.TextProperty` instead of the event. Without it, loading a part would have created undo entries.
 * **Context menu**: WinForms had two menus (`contextMenu_oam` for a selection, `contextMenu_oamNoSelection`) assigned on mouse down. There is one `ContextMenu` on the OAM canvas that contains the items of both; the matching ones are shown when it opens (`contextMenu_oam_Opening` / `PrepareContextMenu`). No menu in pencil mode, like before.
-* **Infrastructure issue (PixelCanvas)**: `PixelCanvas.OnPointerPressed` sets `e.Handled`, so Avalonia never raises `ContextRequested` for a right click on it and an attached `ContextMenu` does not open (verified in isolation with a plain `Border` for comparison). FormSamus works around it by opening the menu itself from the right-button release (posted at `Input` priority). Fix: don't mark the press as handled for the right button (or raise `ContextRequested` from the canvas).
-* **Mage.Drawing issue**: PNGs are written as RGB and read as 32bpp (indexed formats are not preserved), so *Import frame graphics* always takes the "closest palette colour" path of `GetPaletteIndices` (the 4/8 bpp branch is ported but unused for PNG): export → import of unchanged graphics maps pixels with duplicate palette colours to the first index. With GDI+ the indices of an indexed PNG survived. Fix would be indexed PNG read / write in `Mage.Drawing` (or `ImageCodec.Decode` returning an indexed bitmap for palette PNGs).
+* **Infra fixups (resolved)**: the `PixelCanvas` context-menu workaround and the indexed PNG limitation are gone, see "Infra fixups". Export / import of frame graphics keeps the palette indices (palette PNG, 4bpp), duplicate palette colours included; the "closest colour" branch of `GetPaletteIndices` is only used for non-indexed images (as in the original).
 * **Clipboard**: `Clipboard.SetDataAsJson("MageOamEditor_Parts", ...)` -> the same JSON (UTF-8 bytes) in a custom platform format of that name, via `IClipboard.SetDataAsync`. Cross-window paste with the FormOam port works only if that port uses the same encoding.
 * **Paste location**: the original asked `Cursor.Position`; the port remembers the last mouse pixel over the OAM canvas (cleared on exit), otherwise it centres in the visible area as before.
 * **Import / export dialogs**: the file dialog part of the handlers is split from the work: `FormSamus.ExportAnimation(path)` / `ImportFrameGfx(path)` are public so tests can run them.
@@ -630,3 +629,37 @@ Ctrl+C / V / X / Z / Shift+Z, H, Delete, arrow keys, context menu content per se
 ### Not verified / remarks
 * Native file dialogs (Export / Import menu items) and the real clipboard of a desktop session (headless clipboard only); focus / cursor shapes on a real display; Fusion (the Samus editor is ZM-only in the original, the Animation / Weapon editors follow `Version`).
 * `FormGraphicsNew` / `FormPaletteNew` are still stubs (Edit buttons only call the documented static API).
+
+## Infra fixups
+
+**Status: done** (branch `t3/infra-fixups-indexed-png`).
+
+### Indexed PNG / GIF fidelity (`Mage.Drawing`, like GDI+)
+* `Save(..., ImageFormat.Png)` of a `Format4bppIndexed` / `Format8bppIndexed` bitmap writes a **palette PNG** (`PngIndexed.Write`: colour type 3,
+  bit depth 4 / 8, `PLTE` with all 16 / 256 entries, `tRNS` (trimmed after the last entry with alpha < 255) only when needed, per-row adaptive filter,
+  `IDAT` through `ZLibStream`, own CRC32). Other formats / BMP / GIF / JPEG saves are unchanged.
+* `Bitmap.Decode` / `Image.FromFile` / `FromStream` / `new Bitmap(path|stream)`: **non-interlaced palette PNGs** (bit depth 1, 2, 4, 8) are decoded by
+  `PngIndexed.TryDecode` (inflate, all 5 unfilters, unpack) to `Format4bppIndexed` (bit depth <= 4) or `Format8bppIndexed` (8) keeping the exact indices;
+  palette = PLTE (+ tRNS alpha), padded to 16 / 256 entries with opaque black (our `ColorPalette` rule). Everything else (RGB(A), grey, 16 bit, interlaced
+  palette PNG, corrupt data) takes the old StbImageSharp -> Format32bppArgb path.
+* **GIF** (`GifDecoder`): first frame, global or local colour table, interlaced or not, transparent index (alpha 0 in the palette) -> `Format8bppIndexed`
+  with the 256 entry palette. Only when the first frame covers the whole logical screen at 0,0 (that is what `GifEncoder` / MAGE's GIFs look like); a
+  partial frame, a missing colour table or any parse problem falls back to Stb (32bpp, composited). **Not done**: 8bpp indexed *BMP* decoding stays 32bpp
+  (StbImageSharp); GDI+ would give `Format8bppIndexed`. 1bpp has no `PixelFormat` here, so 1 / 2 bit PNGs become 4bpp.
+* Callers checked (`grep FromFile|FromStream|new Bitmap(path)|Bitmap.Decode`): `Draw.BitmapFromFile` users (`PortImage`, `Quantize`, the Import tools,
+  `FormGraphicsNew`) use `GetPixel` / `Width` / `PixelFormat` only (the original code had the same indexed input; `FormImportRLEBG` still rejects non-32bpp
+  as the original does); `Properties.Resources` bitmaps `test_play`, `test_cancel`, `item_*`, `magePNG` are palette PNGs and now indexed, which only
+  `BitmapConversion.ToAvalonia` (`CopyToBgra32`, any format) consumes; `ClipboardService` decodes PNGs written by `Save` (RGB(A) unless the source was
+  indexed, converted by `ToBgra32`). FormSamus frame-graphics export -> import now keeps the indices (test `ExportGifAndImportFrameGraphicsRoundTrip`).
+* Tests: `tests/Mage.Drawing.Tests/IndexedCodecTests.cs` (round trip 4 / 8 bpp incl. odd widths, palette + transparency, chunk layout, tRNS trimming,
+  decoding with an independent test PNG writer for bit depth 1/2/4/8 x filter 0..4, split IDAT, short PLTE, fallbacks, GIF with global / local table, interlace,
+  transparency, 256 colours, our `GifEncoder` output incl. code size growth), `tests/Mage.Core.Tests/IndexedImageTests.cs` (indexed resources / `Draw.BitmapFromFile` / `PortImage`).
+
+### PixelCanvas context menu
+* `ContextMenu` / `ContextFlyout` on a `PixelCanvas` open on right-click release (Avalonia's `Control` raises `ContextRequested` from its pointer-released handling). In
+  the headless tests the menu **did already open** with the old code (the WP-Editors-Samus note could not be reproduced); what was wrong is that a
+  `PixelPointerReleased` handler could not suppress it, because `base.OnPointerReleased` ran before the Pixel event. Now the Pixel event runs first and
+  `args.Handled` marks the pointer event handled before `base` runs, so setting `Handled` on the release suppresses the menu (the Pixel* events themselves are
+  unchanged and still raised for every button). Tests: `tests/Mage.Desktop.Tests/PixelCanvasContextMenuTests.cs`.
+* `FormSamus` no longer opens its menu manually from the right-button release (the workaround block was removed; `RightClickOpensTheContextMenuAndAddsAPartAtThatPosition` passes without it).
+  `FormOam` registers its own `ContextRequested` handler and was not touched.
