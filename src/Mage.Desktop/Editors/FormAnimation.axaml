@@ -35,13 +35,13 @@
 
       <!-- graphics -->
       <TabItem Name="tabPage_graphics" Header="Graphics">
-        <Grid Margin="6" ColumnDefinitions="Auto,40,Auto,*" RowDefinitions="Auto,8,Auto,8,Auto,8,Auto,8,Auto,8,Auto">
+        <Grid Margin="6" ColumnDefinitions="Auto,8,Auto,40,Auto" RowDefinitions="Auto,8,Auto,8,Auto,8,Auto,8,Auto,8,Auto">
           <!-- preview + view/palette -->
-          <Border Grid.Row="0" Grid.RowSpan="3" Grid.Column="0" Grid.ColumnSpan="2" HorizontalAlignment="Left" VerticalAlignment="Top"
+          <Border Grid.Row="0" Grid.RowSpan="3" Grid.Column="0" Grid.ColumnSpan="3" HorizontalAlignment="Left" VerticalAlignment="Top"
                   BorderBrush="{DynamicResource MageSecondaryOutlineBrush}" BorderThickness="1" MinWidth="130" MinHeight="66">
             <c:PixelCanvas Name="gfxView_gfx" Zoom="4" HorizontalAlignment="Left" VerticalAlignment="Top" />
           </Border>
-          <StackPanel Grid.Row="0" Grid.RowSpan="3" Grid.Column="2" Grid.ColumnSpan="2" Spacing="8" Margin="0,0,0,0">
+          <StackPanel Grid.Row="0" Grid.RowSpan="3" Grid.Column="4" Spacing="8">
             <StackPanel Orientation="Horizontal" Spacing="8">
               <TextBlock Name="label_gfxView" Text="View:" VerticalAlignment="Center" Width="50" />
               <ComboBox Name="comboBox_gfxView" Width="90" SelectionChanged="comboBox_gfxView_SelectedIndexChanged">
@@ -56,19 +56,19 @@
           </StackPanel>
 
           <TextBlock Name="label_gfxNum" Grid.Row="4" Grid.Column="0" Text="Graphics:" VerticalAlignment="Center" />
-          <ComboBox Name="comboBox_gfxNum" Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="1" Width="80" Margin="8,0,0,0" SelectionChanged="comboBox_gfxNum_SelectedIndexChanged" />
+          <ComboBox Name="comboBox_gfxNum" Grid.Row="4" Grid.Column="2" Width="80" SelectionChanged="comboBox_gfxNum_SelectedIndexChanged" />
           <TextBlock Name="label_gfxDirection" Grid.Row="6" Grid.Column="0" Text="Direction:" VerticalAlignment="Center" />
-          <ComboBox Name="comboBox_gfxDirection" Grid.Row="6" Grid.Column="1" Width="110" Margin="8,0,0,0" SelectedIndex="0">
+          <ComboBox Name="comboBox_gfxDirection" Grid.Row="6" Grid.Column="2" Width="110" SelectedIndex="0">
             <ComboBoxItem Content="None" />
             <ComboBoxItem Content="Normal" />
             <ComboBoxItem Content="Alternate" />
           </ComboBox>
           <TextBlock Name="label_gfxDelay" Grid.Row="8" Grid.Column="0" Text="Delay:" VerticalAlignment="Center" />
-          <c:HexTextBox Name="textBox_gfxDelay" Grid.Row="8" Grid.Column="1" Width="80" HorizontalAlignment="Left" Margin="8,0,0,0" />
+          <c:HexTextBox Name="textBox_gfxDelay" Grid.Row="8" Grid.Column="2" Width="80" HorizontalAlignment="Left" />
           <TextBlock Name="label_gfxStates" Grid.Row="10" Grid.Column="0" Text="States:" VerticalAlignment="Center" />
-          <c:HexTextBox Name="textBox_gfxStates" Grid.Row="10" Grid.Column="1" Width="80" HorizontalAlignment="Left" Margin="8,0,0,0" />
+          <c:HexTextBox Name="textBox_gfxStates" Grid.Row="10" Grid.Column="2" Width="80" HorizontalAlignment="Left" />
 
-          <StackPanel Grid.Row="4" Grid.RowSpan="7" Grid.Column="3" Spacing="8" VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="0,0,0,0">
+          <StackPanel Grid.Row="4" Grid.RowSpan="7" Grid.Column="4" Spacing="8" VerticalAlignment="Bottom" HorizontalAlignment="Left">
             <Button Name="button_gfxEdit" Content="Edit" Width="88" HorizontalContentAlignment="Center" Click="button_gfxEdit_Click" />
             <Button Name="button_gfxApply" Content="Apply" Width="88" IsEnabled="False" HorizontalContentAlignment="Center" Click="button_gfxApply_Click" />
             <Button Name="button_gfxClose" Content="Close" Width="88" HorizontalContentAlignment="Center" Click="button_gfxClose_Click" />
