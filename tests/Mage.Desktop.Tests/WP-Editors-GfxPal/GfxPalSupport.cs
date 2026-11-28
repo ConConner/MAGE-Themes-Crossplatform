@@ -7,6 +7,7 @@ using mage.Controls;
 using mage.Theming;
 using System;
 using System.IO;
+using System.Linq;
 
 namespace mage.Desktop.Tests.GfxPal;
 
@@ -52,6 +53,24 @@ internal static class GfxPalSupport
     {
         w.KeyPress(key, m, (PhysicalKey)Enum.Parse(typeof(PhysicalKey), key.ToString()), null);
         w.KeyRelease(key, m, (PhysicalKey)Enum.Parse(typeof(PhysicalKey), key.ToString()), null);
+    }
+
+    /// <summary>
+    /// Runs <paramref name="action"/> (posted to the dispatcher) as soon as a window of type <typeparamref name="T"/> opens.
+    /// Unlike <c>TestUtil.WhenShown</c> this does not poll, so it also works when the dialog is opened from a simulated key / pointer event
+    /// (the headless input helpers drain the dispatcher queue before delivering the event).
+    /// </summary>
+    public static void OnShown<T>(Action<T> action) where T : Window
+    {
+        EventHandler handler = null;
+        handler = (_, _) =>
+        {
+            T w = mage.UI.WindowManager.GetOpen<T>().LastOrDefault();
+            if (w == null) return;
+            mage.UI.WindowManager.OpenWindowsChanged -= handler;
+            Avalonia.Threading.Dispatcher.UIThread.Post(() => action(w), Avalonia.Threading.DispatcherPriority.Background);
+        };
+        mage.UI.WindowManager.OpenWindowsChanged += handler;
     }
 
     public static void Dark() => ThemeManager.Apply(ThemeColors.StandardDark);
