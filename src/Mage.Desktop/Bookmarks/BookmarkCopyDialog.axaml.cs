@@ -29,6 +29,8 @@ public partial class BookmarkCopyDialog : MageDialog
         InitializeComponent();
         AcceptButton = button_ok;
         CancelButton = button_cancel;
+        mage.Options.OptionsUtil.ExclusiveRadios(radio_global, radio_project);
+        mage.Options.OptionsUtil.ExclusiveRadios(radio_createCollection, radio_addToExisting);
         button_ok.Click += button_ok_Click;
         button_cancel.Click += button_cancel_Click;
         radio_global.IsCheckedChanged += radio_global_CheckedChanged;
@@ -43,13 +45,18 @@ public partial class BookmarkCopyDialog : MageDialog
         radio_project.IsChecked = true;
         radio_createCollection.IsChecked = true;
 
-        if (parent == null) return;
-        radio_global.IsEnabled = parent.LastCollectionUsed.Box != parent.listbox_globalCollections;
-        if (parent.LastCollectionUsed.Box == parent.listbox_projectCollections)
+        if (parent != null)
         {
-            radio_project.IsEnabled = false;
-            radio_global.IsChecked = true;
+            radio_global.IsEnabled = parent.LastCollectionUsed.Box != parent.listbox_globalCollections;
+            if (parent.LastCollectionUsed.Box == parent.listbox_projectCollections)
+            {
+                radio_project.IsEnabled = false;
+                radio_global.IsChecked = true;
+            }
         }
+        // PORT-NOTE: the original filled the list only when the radio buttons changed, so "add to existing" showed an empty list for the
+        // initially selected project collections until the user toggled the target; fill it for the initial state, too
+        radio_global_CheckedChanged(null, null);
     }
 
     private void button_ok_Click(object sender, RoutedEventArgs e)

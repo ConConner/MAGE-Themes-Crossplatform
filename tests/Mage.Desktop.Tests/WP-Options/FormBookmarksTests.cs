@@ -68,7 +68,7 @@ public class FormBookmarksTests
             HeadlessTestHelper.Pump();
             BookmarkFolder collection = BookmarkManager.InternalCollections[0];
             Assert.Equal(Describe(collection.Items), DescribeNodes(Find<TreeView>(form, "tree_bookmarks")).Replace("]", "]"));
-            Assert.Equal(AppState.Config.BookmarkLastUsedCollectionIndex, 0);
+            Assert.Equal(0, AppState.Config.BookmarkLastUsedCollectionIndex);
             // internal collections are read only: no edit buttons, details are read only
             Assert.False(Find<Control>(form, "panel_treeViewControls").IsVisible);
             Assert.True(Find<Control>(form, "group_details").IsVisible);
@@ -270,6 +270,10 @@ public class FormBookmarksTests
             form.ClickNode(NodeNamed(form, "Deep"));
             var preview = new BookmarkCopyDialog(NodeNamed(form, "Deep").Item, form);
             preview.Show();
+            Assert.False(Find<RadioButton>(preview, "radio_project").IsEnabled);   // the project collections are the source
+            Assert.True(Find<RadioButton>(preview, "radio_global").IsChecked);
+            Assert.False(Find<RadioButton>(preview, "radio_project").IsChecked);   // radio buttons exclude each other
+            Assert.Equal(new[] { "Source", "Source1" }, Find<ListBox>(preview, "list_collections").Items.Cast<string>());
             Shot(preview, "BookmarkCopyDialog");
             preview.Close();
             TestUtil.WhenShown<BookmarkCopyDialog>(d =>

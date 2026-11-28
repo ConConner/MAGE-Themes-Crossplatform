@@ -34,8 +34,8 @@
       </Grid>
       <ctl:Seperator Orientation="Horizontal" HorizontalAlignment="Stretch" />
       <TextBlock Name="label_numberBase" Text="Number Base:" />
-      <RadioButton Name="radio_hex" GroupName="numberBase" Content="(HEX) Represent numbers as Hexadecimal" />
-      <RadioButton Name="radio_dec" GroupName="numberBase" Content="(DEC) Represent numbers as Decimal" />
+      <RadioButton Name="radio_hex" Content="(HEX) Represent numbers as Hexadecimal" />
+      <RadioButton Name="radio_dec" Content="(DEC) Represent numbers as Decimal" />
       <ctl:Seperator Orientation="Horizontal" HorizontalAlignment="Stretch" />
       <CheckBox Name="checkBox_hideTooltips" Content="Disable Tooltips" />
     </StackPanel>

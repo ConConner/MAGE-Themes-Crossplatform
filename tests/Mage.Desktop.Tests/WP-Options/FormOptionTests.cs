@@ -429,4 +429,53 @@ public class FormOptionTests
             }
         });
     }
+
+    [AvaloniaFact]
+    public void DefaultViewPageKeepsAndChangesTheNumberBaseOnlyOnUserInput()
+    {
+        TestUtil.CloseAllWindows();
+        bool saved = Hex.ToHex;
+        var main = new FormMain();   // (stub window) the page mirrors its check items
+        try
+        {
+            foreach (bool start in new[] { true, false })
+            {
+                Hex.ToHex = start;
+                var form = OpenApp("Default View");
+                form.Show();
+                HeadlessTestHelper.Pump();
+                var page = (PageDefaults)form.CurrentPage.Value.Page;
+                Assert.Equal(start, Hex.ToHex);   // showing the page must not change anything
+                Assert.Equal(start, Find<RadioButton>(page, "radio_hex").IsChecked);
+                Assert.Equal(!start, Find<RadioButton>(page, "radio_dec").IsChecked);
+                SelectPage(form, "Updates");
+                SelectPage(form, "Default View");
+                HeadlessTestHelper.Pump();
+                Assert.Equal(start, Hex.ToHex);
+
+                // the user picks the other base
+                Find<RadioButton>(page, start ? "radio_dec" : "radio_hex").IsChecked = true;
+                Assert.Equal(!start, Hex.ToHex);
+                form.Close();
+            }
+
+            // check boxes mirror the main window's default view menu items and write them back
+            Hex.ToHex = saved;
+            var f2 = OpenApp("Default View");
+            f2.Show();
+            HeadlessTestHelper.Pump();
+            var p2 = (PageDefaults)f2.CurrentPage.Value.Page;
+            bool bg1 = main.menuItem_defaultBG1.IsChecked;
+            Find<CheckBox>(p2, "checkBox_bg1").IsChecked = !bg1;
+            Assert.Equal(!bg1, main.menuItem_defaultBG1.IsChecked);
+            // breakable and values exclude each other
+            Find<CheckBox>(p2, "checkBox_breakable").IsChecked = true;
+            Find<CheckBox>(p2, "checkBox_values").IsChecked = true;
+            Assert.False(Find<CheckBox>(p2, "checkBox_breakable").IsChecked);
+            Assert.True(main.menuItem_defaultClipValues.IsChecked);
+            Assert.False(main.menuItem_defaultClipBreakable.IsChecked);
+            f2.Close();
+        }
+        finally { Hex.ToHex = saved; TestUtil.CloseAllWindows(); }
+    }
 }

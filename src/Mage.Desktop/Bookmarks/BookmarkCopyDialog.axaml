@@ -16,14 +16,14 @@
       <TextBlock Name="label_bookmarkName" Text="Bookmark:" TextTrimming="CharacterEllipsis" />
       <HeaderedContentControl Name="group_copyTo" Classes="group" Header="Copy Bookmark to:">
         <StackPanel Spacing="4">
-          <RadioButton Name="radio_global" GroupName="target" Content="Global Bookmark Collections" />
-          <RadioButton Name="radio_project" GroupName="target" Content="Project Bookmark Collections" />
+          <RadioButton Name="radio_global" Content="Global Bookmark Collections" />
+          <RadioButton Name="radio_project" Content="Project Bookmark Collections" />
         </StackPanel>
       </HeaderedContentControl>
       <HeaderedContentControl Name="group_collection" Classes="group" Header="Collection">
         <StackPanel Spacing="4">
-          <RadioButton Name="radio_createCollection" GroupName="mode" Content="Create new Bookmark Collection" />
-          <RadioButton Name="radio_addToExisting" GroupName="mode" Content="Add to existing Bookmark Collection" />
+          <RadioButton Name="radio_createCollection" Content="Create new Bookmark Collection" />
+          <RadioButton Name="radio_addToExisting" Content="Add to existing Bookmark Collection" />
           <ListBox Name="list_collections" Height="110" />
         </StackPanel>
       </HeaderedContentControl>

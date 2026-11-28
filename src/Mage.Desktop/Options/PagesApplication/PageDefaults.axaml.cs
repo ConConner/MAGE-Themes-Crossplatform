@@ -12,6 +12,7 @@ public partial class PageDefaults : UserControl, IReloadablePage
     public PageDefaults()
     {
         InitializeComponent();
+        OptionsUtil.ExclusiveRadios(radio_hex, radio_dec);   // no GroupName: see OptionsUtil.ExclusiveRadios
 
         foreach (CheckBox cb in new[] { checkBox_bg0, checkBox_bg1, checkBox_bg2, checkBox_bg3, checkBox_collision, checkBox_sprites,
                      checkBox_spriteOutlines, checkBox_doors, checkBox_scrolls, checkBox_screenOutlines })
