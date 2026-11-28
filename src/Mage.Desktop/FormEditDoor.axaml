@@ -1,0 +1,74 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:mage"
+        xmlns:ui="using:mage.UI"
+        x:Class="mage.FormEditDoor"
+        Title="Edit Door"
+        Width="430" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Icon="avares://MAGE/Assets/mage.ico">
+  <DockPanel>
+    <Border DockPanel.Dock="Bottom" Padding="8,3" Background="{DynamicResource MagePanelBackgroundBrush}" BorderBrush="{DynamicResource MageSecondaryOutlineBrush}" BorderThickness="0,1,0,0">
+      <TextBlock Name="statusLabel_changes" Text="-" />
+    </Border>
+    <StackPanel Margin="12" Spacing="8">
+      <local:GroupPanel Header="Edit" Name="groupBox_edit">
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+          <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="6">
+            <TextBlock Name="label_type" Text="Type:" VerticalAlignment="Center" />
+            <ComboBox Grid.Column="1" Grid.ColumnSpan="2" Name="comboBox_type" HorizontalAlignment="Stretch" SelectionChanged="ValueChangedSel" />
+            <CheckBox Grid.Row="1" Grid.ColumnSpan="3" Name="checkBox_event" Content="Loads event based room" IsCheckedChanged="ValueChanged" />
+            <CheckBox Grid.Row="2" Grid.ColumnSpan="3" Name="checkBox_location" Content="Displays location name" IsCheckedChanged="ValueChanged" />
+            <TextBlock Grid.Row="3" Name="label_width" Text="Width:" VerticalAlignment="Center" />
+            <TextBox Grid.Row="3" Grid.Column="1" Name="textBox_width" Width="56" HorizontalAlignment="Left" TextChanged="ValueChangedText" />
+            <TextBlock Grid.Row="4" Name="label_height" Text="Height:" VerticalAlignment="Center" />
+            <TextBox Grid.Row="4" Grid.Column="1" Name="textBox_height" Width="56" HorizontalAlignment="Left" TextChanged="ValueChangedText" />
+          </Grid>
+          <Grid Grid.Column="1" ColumnDefinitions="Auto,*,Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="6" RowSpacing="6">
+            <TextBlock Name="label_ownerRoom" Text="Owner room:" VerticalAlignment="Center" />
+            <TextBox Grid.Column="3" Name="textBox_ownerRoom" Width="56" TextChanged="ValueChangedText" />
+            <TextBlock Grid.Row="1" Name="label_connectedDoor" Text="Connected door:" VerticalAlignment="Center" />
+            <TextBox Grid.Row="1" Grid.Column="3" Name="textBox_connectedDoor" Width="56" TextChanged="ValueChangedText" />
+            <TextBlock Grid.Row="2" Name="label_xExitDistance" Text="X exit distance:" VerticalAlignment="Center" />
+            <Button Grid.Row="2" Grid.Column="2" Name="button_preset_x" Padding="3" Click="button_preset_x_Click" ToolTip.Tip="Presets"><Image Source="{ui:Icon shortcut_shot}" Width="16" Height="16" /></Button>
+            <TextBox Grid.Row="2" Grid.Column="3" Name="textBox_xExitDistance" Width="56" TextChanged="ValueChangedText" />
+            <TextBlock Grid.Row="3" Name="label_yExitDistance" Text="Y exit distance:" VerticalAlignment="Center" />
+            <Button Grid.Row="3" Grid.Column="2" Name="button_preset_y" Padding="3" Click="button_preset_y_Click" ToolTip.Tip="Presets"><Image Source="{ui:Icon shortcut_shot}" Width="16" Height="16" /></Button>
+            <TextBox Grid.Row="3" Grid.Column="3" Name="textBox_yExitDistance" Width="56" TextChanged="ValueChangedText" />
+            <CheckBox Grid.Row="4" Grid.ColumnSpan="4" Name="checkBox_autoConnect" Content="Auto link destination door" IsCheckedChanged="checkBox_autoConnect_CheckedChanged" />
+          </Grid>
+        </Grid>
+      </local:GroupPanel>
+
+      <local:GroupPanel Header="Setups" Name="grp_setup" IsEnabled="False">
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+          <TextBlock Name="lbl_door_found" Text="No adjacent door found." VerticalAlignment="Center" />
+          <Button Grid.Column="1" Name="btn_setup" Content="Auto Setup" MinWidth="86" Click="btn_setup_Click" />
+          <Button Grid.Column="2" Name="btn_auto_link" Content="Only Link" MinWidth="86" Click="btn_auto_link_Click" />
+        </Grid>
+      </local:GroupPanel>
+
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+        <local:GroupPanel Header="Info" Name="groupBox_info">
+          <Grid ColumnDefinitions="Auto,Auto,Auto,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="14" RowSpacing="4">
+            <TextBlock Grid.Column="1" Name="label_area" Text="Area" Opacity="0.7" />
+            <TextBlock Grid.Column="2" Name="label_room" Text="Room" Opacity="0.7" />
+            <TextBlock Grid.Column="3" Name="label_door" Text="Door" Opacity="0.7" />
+            <TextBlock Grid.Row="1" Name="label_source" Text="Current:" />
+            <TextBlock Grid.Row="1" Grid.Column="1" Name="label_srcArea" Text="Area" />
+            <TextBlock Grid.Row="1" Grid.Column="2" Name="label_srcRoom" Text="0" />
+            <TextBlock Grid.Row="1" Grid.Column="3" Name="label_srcDoor" Text="0" />
+            <TextBlock Grid.Row="2" Name="label_destination" Text="Destination:" />
+            <TextBlock Grid.Row="2" Grid.Column="1" Name="label_dstArea" Text="Area" />
+            <TextBlock Grid.Row="2" Grid.Column="2" Name="label_dstRoom" Text="0" />
+            <TextBlock Grid.Row="2" Grid.Column="3" Name="label_dstDoor" Text="0" />
+          </Grid>
+        </local:GroupPanel>
+        <StackPanel Grid.Column="1" Spacing="8" VerticalAlignment="Bottom">
+          <Button Name="button_apply" Content="Apply" MinWidth="86" IsEnabled="False" Click="button_apply_Click" />
+          <Button Name="button_close" Content="Close" MinWidth="86" Click="button_close_Click" />
+        </StackPanel>
+      </Grid>
+    </StackPanel>
+  </DockPanel>
+</Window>

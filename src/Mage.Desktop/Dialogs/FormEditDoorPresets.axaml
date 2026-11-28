@@ -1,0 +1,19 @@
+<ui:MageDialog xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:mage.UI"
+        x:Class="mage.FormEditDoorPresets"
+        Title="Distance Presets"
+        SizeToContent="WidthAndHeight" CanResize="False"
+        WindowStartupLocation="CenterOwner">
+  <Grid Margin="12" RowDefinitions="47,47,47,47,47" ColumnDefinitions="47,47,47,47,47" RowSpacing="6" ColumnSpacing="6">
+    <Button Grid.Row="0" Grid.Column="2" Name="button_y_n2" Content="-2 Tile" Click="button_y_n2_Click" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Padding="0" />
+    <Button Grid.Row="1" Grid.Column="2" Name="button_y_n1" Content="-1 Tile" Click="button_y_n1_Click" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Padding="0" />
+    <Button Grid.Row="2" Grid.Column="0" Name="button_x_n2" Content="-2 Tile" Click="button_x_n2_Click" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Padding="0" />
+    <Button Grid.Row="2" Grid.Column="1" Name="button_x_n1" Content="-1 Tile" Click="button_x_n1_Click" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Padding="0" />
+    <Image Grid.Row="2" Grid.Column="2" Name="pictureBox1" Source="{ui:Icon toolbar_outline_doors}" Width="16" Height="16" />
+    <Button Grid.Row="2" Grid.Column="3" Name="button_x1" Content="1 Tile" Click="button_x1_Click" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Padding="0" />
+    <Button Grid.Row="2" Grid.Column="4" Name="button_x2" Content="2 Tile" Click="button_x2_Click" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Padding="0" />
+    <Button Grid.Row="3" Grid.Column="2" Name="button_y1" Content="1 Tile" Click="button_y1_Click" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Padding="0" />
+    <Button Grid.Row="4" Grid.Column="2" Name="button_y2" Content="2 Tile" Click="button_y2_Click" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Padding="0" />
+  </Grid>
+</ui:MageDialog>
