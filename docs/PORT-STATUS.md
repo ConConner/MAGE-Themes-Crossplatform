@@ -1,6 +1,111 @@
 # Port status
 
-Each work package maintains its own section. Use `TODO-PORT` items for anything missing.
+The cross-platform port of MAGE Themes is **complete**: `mage/` (the original WinForms application, kept as the read-only reference) has a counterpart in
+`src/Mage.Drawing` (System.Drawing replacement), `src/Mage.Core` (all logic) and `src/Mage.Desktop` (Avalonia UI) for every file except the deliberate omissions listed below.
+This file starts with the overall summary (written by the final audit); the per-work-package sections after it are the detailed history / reference
+(deviations, tests, `TODO-PORT` items of each package). `docs/PORTING.md` holds the architecture rules, `docs/UI-API.md` the public API the windows use to call each other
+(the compile-only stubs it was written for are gone, it is documentation now), `docs/WINDOW-PORTING.md` the brief the window packages were built from.
+
+## Summary
+
+### What works
+* **Everything the original does**, on Linux (verified headless with the Zero Mission (U) ROM), and by construction on Windows and macOS: open / save ROM, `.proj` projects, backups, the room editor
+  (BG / clipdata / object editing, undo / redo, fill, copy / paste, zoom, test room, error list / rule validation), **every editor** (header, tileset, graphics, palette, tile table, animation, OAM, Samus,
+  sprite, spriteset, map, connection, text, demo, physics, weapon, credits), **every tool and dialog** (add, import / export, patches, tweaks, bookmarks, clear ROM, options with all pages, help, about, update check, script output),
+  themes, bookmarks, recent files / offsets, sounds, emulator launch.
+* Same on-disk formats as the original (ROM edits, `.proj`, bookmarks, themes `.mtf`, tweaks `.mtw`, config / settings JSON, `.mgt/.mgr/.mgo/.rlebg/.lzbg` ...): the UI tests compare the ROM
+  written through the windows byte for byte with the same edit made through the Core API.
+* `dotnet build MAGE.Crossplatform.sln` is warning-free; the whole test suite is deterministic (5 consecutive runs, see "Test suite").
+
+### How to build and test
+```
+export PATH=$HOME/.dotnet:$PATH DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
+export MAGE_TEST_ROM_ZM="/path/to/Metroid - Zero Mission (USA).gba"     # read only, a copy is opened; without it the ROM based tests do nothing
+dotnet build MAGE.Crossplatform.sln
+dotnet test  MAGE.Crossplatform.sln      # Mage.Drawing.Tests, Mage.Core.Tests, Mage.Desktop.Tests (headless Skia, no display needed)
+```
+Screenshots of the headless tests go to `/tmp/mage-screens/<package>/` (never into the repository: they show ROM graphics).
+
+### Test suite
+| Project | Tests | Notes |
+|---|---|---|
+| `Mage.Drawing.Tests` | 163 | pure managed, no ROM |
+| `Mage.Core.Tests` | 63 | ROM based tests need `MAGE_TEST_ROM_ZM` (they skip / return without it) |
+| `Mage.Desktop.Tests` | 325 | headless Avalonia + Skia; ROM based tests return immediately without `MAGE_TEST_ROM_ZM` |
+
+`dotnet test MAGE.Crossplatform.sln` was run **5 times in a row on the final tree: 550 / 550 passed every time**, about 60 s per run (Desktop 55-64 s, Core 1 s, Drawing < 1 s); the per-test durations are
+stable from run to run (largest spread: one test that opens 20 editors, 3.6-6.1 s).
+* The Desktop tests run **sequentially** (`tests/Mage.Desktop.Tests/WP-Main/NoParallelization.cs`): the ROM / `Version` / `Settings` / `Ui.Services` / `FormMain.Instance` / open windows are process wide, and `Pump()` runs dispatcher jobs.
+  Tests that change process wide state put it back (e.g. `Program.VibecodedFeatures`, `FileDialogs.TestHandler`, the recent offsets list); every test that needs a clean screen starts with `TestUtil.CloseAllWindows()`.
+* Nothing in the suite is flaky as far as 5 runs can tell, and the possible sources were checked: the timing assertions have two orders of magnitude of headroom (edit + render + upload median 0.4 ms against a 50 ms limit, Debug build); the polling waits
+  (animation timers, backup service, script output) wait *for the condition* with a 4-20 s deadline instead of sleeping a fixed time; modal dialogs opened by the code under test are answered by `TestUtil.WhenShown` / `AuditUtil.WhenModalShown`, which use a time based
+  deadline and close the dialog instead of blocking the run forever; there are no random inputs.
+* One outlier was seen once during the audit (a 4.5 minute Desktop run, all passing): it coincided with orphaned `testhost` processes from earlier runs that had been killed with `timeout` while a test was waiting for a dialog, which kept a core busy.
+  It could not be reproduced on a clean machine (6 more complete runs).
+* Test hooks (all `null` / off in the real application): `FileDialogs.TestHandler` (answers every file / folder picker), `FormMain.SkipUnsavedChangesPrompt`, the `*Override` file dialog hooks of individual windows,
+  `RecentOffsetsMenu.ChooseBookmarkOverride`, `FormUpdateAvailable.OpenUrlOverride`, `HelpViewer.LaunchOverride`, `MAGE_CONFIG_DIR` (settings folder).
+
+### Final audit (what the cross-window audit found and fixed)
+The window packages were ported in parallel against compile-only stubs, so the seams between windows were the riskiest part. The audit tests live in `tests/Mage.Desktop.Tests/Audit/` and use the **real `FormMain`**
+with the ROM loaded (screenshots: `/tmp/mage-screens/Audit/`):
+
+| Test class | What it does |
+|---|---|
+| `MenuOpensWindowTests` | All 16 editors (+ the vibecoded Samus editor) are opened through their real menu item **and** their real tool strip button; each shows ROM graphics where it has any, a second click activates the open window (`FindOpenForm`), no message box. |
+| `ToolsAndDialogsTests` | Every non-modal tool (shortcuts, bookmarks, tile builder, tweaks, patches, help, about, clipboard, import ending, all six *Add* entries, toolbar buttons) and every modal dialog (room options, test room, preferences, project settings, export tileset / BG, import from image, area / pixel image export, clear ROM) through the menus; the file based import / export items with the file picker "cancelled". |
+| `CrossEditorTests` | The launch paths between editors, through the real buttons: tileset editor -> graphics / palette / tile table / animation editors, tile table / map / text / Samus / sprite / weapon / animation -> graphics / palette editor, spriteset editor and enemy editor -> sprite editor, header editor -> tileset / transparency / BG3 scroll / BG property / map dialogs, door editor -> connection editor (real context menu of the room view), `Test.ShowEmulatorPreferences` -> options on the "Tools" page. |
+| `DataFlowTests` | The add tool creates data and opens the new editors (tileset, spriteset, animation, room -> main window jumps to it, room sprites, background); applying the graphics editor refreshes the main window's tileset and an open tile table editor (`FormMain.UpdateEditors` / `Editor.UpdateEditor`). |
+| `RecentOffsetsTests` | The offset boxes of the editors have the recent offsets menu and remember typed offsets. |
+
+Findings / fixes (the editors, tools, dialogs and launch paths themselves all worked; the real problems were at the edges):
+* **Closing the main window did not end the process** when an editor was open that has no owner (the static `FormGraphicsNew.OpenGraphicsEditor` / `FormPaletteNew.OpenPaletteEditor` helpers show unowned windows, and
+  Avalonia's default shutdown mode is "last window closed"). `App` now uses `ShutdownMode.OnMainWindowClose` like WinForms' `Application.Run(new FormMain())`.
+* **`RecentOffsets` context menu was never wired** (the original's `FlatTextBox.ValueBox = true` boxes: right click = recent offsets + "Choose Bookmark...", leaving the box remembers the offset). New attached property
+  `RecentOffsetsMenu.ValueBox` (`src/Mage.Desktop/Bookmarks/RecentOffsetsMenu.cs`), set in XAML on exactly the 29 boxes that have `ValueBox = true` in the original Designer files (animation: 1, header: 8, OAM: 3, Samus: 5, sprite: 2,
+  tileset: 4, graphics editor: 2, palette editor: 1, tile table editor: 3).
+* Stub-era workarounds removed: `ToolsUi.SetMainRoom` (reflection on the then private `FormMain.Room` setter) and the reflection in the tests (`Room`, `filename`); stale "stub" wording in tests / docs; unused `NeedsDrawing`.
+* The pre-existing test hooks could not drive `FormMain`'s own file dialogs: new `FileDialogs.TestHandler` (null in the real app) answers every picker for tests (the headless platform has no file picker).
+* Cross-platform hygiene (step 4): `Version.ConvertClipdata` still split on `"\r\n"` only (the embedded resources have LF; used by the clipdata conversion when importing rooms from the other game); `OamSerializer.FromASM` (user `.asm` files) and the
+  music list parser now accept CRLF / LF / CR; Cmd is the primary modifier on macOS for the Ctrl+wheel / Ctrl+pointer gestures of the room view and all `PixelCanvas` editors (`PixelPointerEventArgs.Ctrl`, `RoomView`, OAM views)
+  – the keyboard shortcuts already went through `HotKeys`; the emulator picker filtered `*.exe;*.app` (hid every Linux executable): platform dependent filter now; a failing emulator start (wrong file, no executable bit) shows a message instead of an unhandled exception;
+  dropped files are matched case-insensitively (`photo.PNG`); `.mtf` entries in theme zips likewise. No hard-coded `\`, drive letters or `.exe` assumptions remain (the only `.exe` mentions are the emulator filter and `powershell` vs `pwsh` in `ScriptExecutor`),
+  `Process.Start` of URLs always uses `UseShellExecute = true` / the Avalonia launcher with an `xdg-open` / `open` fallback, every font name has a fallback list, resource names are exact-case (checked by script), all 136 icon references resolve.
+* Warnings (step 5): the nine warnings of Core (unused variable / fields, inexact `Stream.Read` in `GifWriter` -> `ReadExactly`) and the xUnit one are gone without behaviour changes.
+
+### Known deviations from the original (all intentional; details in the package sections below)
+* **No embedded web browser**: help / technical docs / legacy docs are extracted to `<LocalApplicationData>/MAGE-Themes/help/` and opened in the system browser (the update dialog too).
+* `GfxView` / `TileView` / `TileDisplay` / `InterpolatedPictureBox` are replaced by `mage.Controls.PixelCanvas`; selection rectangles are animated "marching ants" instead of the static dashes.
+* Settings live in `<ApplicationData>/MAGE-Themes/settings.json` (`MAGE_CONFIG_DIR` redirects it), `Properties.Settings` / `Properties.Resources` are re-implementations with the same names.
+* Clipboard formats of the OAM / palette / Samus editors are JSON text / custom formats (no `DataFormats` objects); same content.
+* Sound: `winmm` on Windows, `paplay` / `aplay` on Linux, `afplay` on macOS (fire and forget). Emulators are started without a shell (`open -a` for macOS `.app` bundles).
+* WinForms group boxes / tool strips are Grid / StackPanel layouts (no absolute positions) so windows resize with any font; the only exception is the status-screen artwork of the test-room windows (`Canvas` in a `Viewbox`).
+* The "legacy editors" option is hidden: only the *New* graphics / palette / tile table / map editors exist (deliberately dropped, see below).
+* A handful of original bugs are kept bug for bug (marked `PORT-NOTE`), a few crashes / dead ends were fixed where the port could not reproduce them faithfully (each is a `PORT-NOTE` in the code and listed in the package sections).
+* Avalonia differences that required code changes (listed per package): `TextChanged` is asynchronous, combo boxes drop their selection when the items are replaced, toggle buttons toggle before `Click`, radio buttons without `GroupName`.
+
+### Not verifiable here (no Fusion ROM, no macOS / Windows machine, no display)
+* **Fusion** (MF) code paths: every `Version.IsMF` branch compiles and follows the original, but only a Zero Mission (U) ROM exists. (Fusion test-room window, Fusion map tile types, hatch lock events, Fusion bookmarks / rules.)
+* **macOS**: native menu bar (`NativeMenuHelper`), Cmd shortcuts, `.app` emulator launch via `open -a`, `afplay`. **Windows**: `winmm` playback, the `.exe` picker. Both are plain, guarded code but never ran.
+* **Native dialogs**: the real file / folder pickers, the real clipboard of a desktop session (headless clipboard only), drag & drop of files from the OS (tested through `OpenDroppedFile`), real browser / emulator launch.
+* **Real display behaviour**: focus handling, window stacking of unowned editors, flyout / context menu placement (the recent offsets menu opens at the pointer headless), GPU rendering (headless uses Skia software rendering), X11 / Wayland chrome.
+
+### Deliberate omissions (completeness audit)
+`mage/` has 233 non-designer `.cs` files. Every one has a counterpart in `src/` except these (all intentional):
+
+| Original | Why there is none |
+|---|---|
+| `Editors/FormGraphics`, `FormPalette`, `FormTileTable`, `FormMinimap` | legacy editors, replaced by the `*New` editors (task brief) |
+| `GfxView.cs`, `TileView.cs`, `Controls/TileDisplay.cs`, `Controls/Records.cs` (`Drawable` ...), `Theming/CustomControls/InterpolatedPictureBox.cs` | replaced by `PixelCanvas` |
+| `Theming/CustomControls/Flat{TextBox,ComboBox,NumericUpDown,TabControl,CheckedListBox,TrackBar}.cs`, `Theming/MenuStrip*.cs`, `Theming/ContextMenuCustomRenderer.cs` | WinForms theming controls; Avalonia styles (`Theming/MageStyles.axaml`, `ThemeManager`) do the theming |
+
+All designer files were compared with the port by script: every control that has an event handler exists in the port (name for name), and every handler of the original Designer exists in the port's XAML / code-behind (and is wired).
+The 24 handler registrations whose *name* does not exist are replaced by Avalonia mechanisms: `FormMain` `menuItem_defaultView_Click` / `menuItem_defaultClipCollision_Click` (the "default view" items are real toggle items), `comboBox_room.KeyPress`
+(Avalonia combo boxes are not editable), `tileView.TileMouse*` (-> `PixelCanvas` pointer events), `toolStrip_undo/redo.DropDownItemClicked` (-> the flyout items' own `Click`), `splitContainer1.SplitterMoved` (not needed);
+`FormBookmarks` `tree_bookmarks_ItemDrag/DragEnter/NodeMouseClick` (-> `DragDrop.DoDragDropAsync`, `DragOver`, the tree's own selection), `FormCredits.CellValueChanged` (-> the commit handler), `FormSamus.contextMenu_oamNoSelection_Opening`
+(one context menu), `FormSprite.textBox_iceResistance_TextChanged` (-> `ValueChanged`), `FormTweaks.lst_tweaks_Resize` (column resize). All 28 shortcut keys of the original main window and the FormDemo shortcuts are bound (`HotKeys`, Cmd on macOS).
+Items that are not wired in the original either: `FormOam.button_editPal_Click` (handler without a button in the original Designer), `Import Rooms...` (hidden). Items that appear only with the "vibecoded features" setting (as in the original): Samus editor, Clear ROM, Flip Room H / V.
+
+---
 
 ## WP-Drawing
 
@@ -149,12 +254,12 @@ ROM tests need `MAGE_TEST_ROM_ZM` (copied to a temp dir first). Skipped tests:
 * `[RomFact]` tests skip when the ROM variable is not set.
 Verification with the (uncommitted) Drawing implementation of the parallel branch, overlaid in a scratch copy: all 59 tests pass (0 skipped), and `mage-cli render-room --overlays` rendered all 289 rooms of the Zero Mission (U) ROM without exception;
 area 0 room 0 and area 2 room 10 were inspected visually and look like the game.
-On this branch (Drawing stubs): with `MAGE_TEST_ROM_ZM` set 53 passed / 6 skipped (the Drawing ones); without ROM 44 passed / 15 skipped.
+The skip attributes are a leftover of the time before Mage.Drawing existed; the probe now always succeeds, so nothing is skipped any more (only `[RomFact]` tests skip when `MAGE_TEST_ROM_ZM` is not set).
 
 ## WP-UIFoundation
 
 **Status: done.** Everything of PORTING.md §7 is in `src/Mage.Desktop` (builds with 0 warnings on Linux) and covered by
-`tests/Mage.Desktop.Tests` (116 passing, 6 skipped with `HeadlessTestHelper.NeedsDrawing` until Mage.Drawing is merged).
+`tests/Mage.Desktop.Tests` (see the summary at the top for the final test counts).
 Screenshots (never in git): `/tmp/mage-screens/*.png` (`control-gallery.png` shows every control in light + dark).
 
 Run the tests: `dotnet test tests/Mage.Desktop.Tests` (headless Skia, no display needed). Open the gallery in the real app:
@@ -167,7 +272,7 @@ in the API of the ported WinForms controls (conversion via `mage.UI.Colors`), `m
 
 #### App shell (`App.axaml(.cs)`, `Program.cs`, `app.manifest`)
 * `Program.BuildAvaloniaApp()` = `UsePlatformDetect().WithInterFont().LogToTrace()`; `Program.Main` starts the classic desktop lifetime.
-  The old `mage.Program` statics (`Version`, `Config`, ...) are **not** here yet → `TODO-PORT` for WP-Main (they live in Core `AppState`).
+  The old `mage.Program` statics (`Version`, `Config`, ...) were added later by WP-Integration (`mage.Program` facade over Core `AppState`).
 * `App.Initialize` loads FluentTheme + DataGrid + ColorPicker styles + `Theming/MageStyles.axaml`, calls `ThemeManager.Initialize` and
   `WindowManager.Initialize`; `OnFrameworkInitializationCompleted` installs `AvaloniaUiServices` into `mage.Platform.Ui.Services`,
   hooks `Dispatcher.UIThread.UnhandledException` / `AppDomain.UnhandledException` (shows an error message box; only with the real desktop
@@ -314,7 +419,7 @@ NativeMenuHelper.AttachNativeMenu(this, menuStrip_main);          // macOS only:
 
 #### Tests (`tests/Mage.Desktop.Tests`)
 `TestAppBuilder` (real Skia + headless, `UseHeadlessDrawing=false`), `HeadlessTestHelper.Screenshot(window, path)` (relative paths go to `/tmp/mage-screens`, override with env var
-`MAGE_SCREENSHOT_DIR`), `HeadlessTestHelper.Pump()`, `HeadlessTestHelper.NeedsDrawing` skip reason, `HeadlessTestHelper.WithRom(Action)` (**TODO-PORT**: stub, returns false until Core exists),
+`MAGE_SCREENSHOT_DIR`), `HeadlessTestHelper.Pump()`, `HeadlessTestHelper.WithRom(Action)` (copies the test ROM and loads it through Core),
 `TestUtil.WhenShown<T>(w => ...)` (posts an action for a window that a *blocking* call is about to show – how the dialog tests "click" buttons), `RenderUtil.Capture/PixelAt`.
 Tests that need a real `mage.Drawing.Bitmap` are `[AvaloniaFact(Skip = HeadlessTestHelper.NeedsDrawing)]` – **re-enable after merging WP-Drawing** (grep `NeedsDrawing`; they also contain the
 Image.Version refresh, 4096² measure and clipboard-image round-trip tests).
@@ -332,17 +437,13 @@ Image.Version refresh, 4096² measure and clipboard-image round-trip tests).
 * The WinForms `Drawable`/`TileDisplay` classes (`Records.cs`, `TileDisplay*.cs`, `TileTableTooltip.cs`) are not ported here: use `PixelCanvas` (+ `Overlay` for the rectangles); `TileTableTooltip` belongs to WP-Editors.
 * Interactive dialogs (file pickers, clipboard on real platforms, X11/macOS/Windows window chrome) cannot be exercised headless; macOS `NativeMenuHelper` untested.
 
-### TODO-PORT
-* `StatusAdapter` (Core `Status` ↔ `TextBlock` + `Button`).
-* `ThemeManager.Apply(ColorTheme)` + `ThemeSwitcher`-like facade, `HexNumericUpDown.DefaultHexadecimal` / `HexTextBox.DefaultHexadecimal` wiring to `Settings.Default.hexadecimal` (app start + options page).
-* `mage.Program` facade members (`Version`, `Config`, ...) and command line handling in `App` (WP-Main).
-* `HeadlessTestHelper.WithRom` once Core can load a ROM; un-skip `NeedsDrawing` tests after WP-Drawing is merged.
-* Replace placeholder `FormMain` (WP-Main).
-* Verify `NativeMenuHelper` on macOS; verify the "ghost owner" start-up dialog on a real display (Windows/Linux/macOS).
+### TODO-PORT (all resolved in the later packages)
+* `StatusAdapter`, `ThemeManager.Apply(ColorTheme)` + `ThemeSwitcher` facade, the `DefaultHexadecimal` wiring, the `mage.Program` facade + command line handling, `HeadlessTestHelper.WithRom` and the real `FormMain` were all done by WP-Integration / WP-Main.
+* Still not verifiable on the build server: `NativeMenuHelper` on macOS and the "ghost owner" start-up dialog on a real display (Windows / Linux / macOS) – see "Not verifiable here" in the summary.
 
-## WP-Integration
+## WP-Integration (historical: the window stubs described here were replaced by the real windows and have been deleted)
 
-**Status: done.** Branch `t3/wp-integration-window-stubs`. Makes the parallel window ports possible: every unported WinForms window exists as a
+**Status: done.** Branch `t3/wp-integration-window-stubs`. Made the parallel window ports possible: every unported WinForms window exists as a
 compile-safe stub, plus the application glue. Solution builds with 0 warnings / 0 errors, `dotnet test` passes for all projects
 (Desktop: 144 tests; ROM tests run when `MAGE_TEST_ROM_ZM` is set, otherwise they do nothing).
 
@@ -376,7 +477,7 @@ compile-safe stub, plus the application glue. Solution builds with 0 warnings / 
 | `mage.UI.CoreHooks.Install()` – `BackupService.BackupRequested` → `FormMain.CreateBackup()` (UI thread), `UpdateChecker.UpdateAvailable` → `FormUpdateAvailable`, `Test.ShowEmulatorPreferences` → `FormOption(.., "Tools")`, `ScriptOutputHook` → `FormScriptOutput`, `AppState.VibecodedFeaturesChanged` → `FormMain.UpdateVibecodedFeatures()`, `AppState.ExperimentalFeaturesChanged` → "restart required" message box, `BookmarkManager.BookmarksChanged` → `FormBookmarks.UpdateBookmarkEditor()` | `UI/CoreHooks.cs` |
 | FluentTheme `DensityStyle="Compact"`, `ControlContentThemeFontSize` 13, `Window` font 13, DataGrid 13 / row 22 – verified with the control gallery screenshot (`/tmp/mage-screens/control-gallery.png`) | `App.axaml`, `Theming/MageStyles.axaml` |
 | `HeadlessTestHelper.WithRom(Action)` / `WithRom(Action<string>)` (copy of `MAGE_TEST_ROM_ZM` in a temp dir, `ROM.CheckROM/Initialize`, `Version.LoadProject`, `ROM.ResetEditedLists`; returns false when no ROM) and `TestEnvironment` (redirects `MAGE_CONFIG_DIR` to a temp dir so tests never touch the user's settings) | `tests/Mage.Desktop.Tests` |
-| `StubAttribute`, `StubInfo` (marker, placeholder content, `AllStubTypes()`, `Instantiate(Type)`) | `UI/Stubs.cs` |
+| ~~`StubAttribute`, `StubInfo`~~ (removed with the stubs) | `UI/Stubs.cs` (deleted) |
 
 **What stays in WP-Main's `FormMain.InitializeSettings`**: only the window-bound settings (view-option menu check states, zoom, `Bg3Color`, test-room SRAM
 `testRoomSRAM/testRoomSramMF`, `ZM/MFglobalBookmarks`, recent files). Everything application-wide is done by `AppStartup` (and `SaveSettings` still has to write
@@ -384,12 +485,12 @@ compile-safe stub, plus the application glue. Solution builds with 0 warnings / 
 Remaining `TODO-PORT` of UIFoundation that is now done: `StatusAdapter`, `ThemeManager.Apply(ColorTheme)` + ThemeSwitcher facade, `DefaultHexadecimal` wiring, `Program` facade, `WithRom`.
 
 ### Tests (`tests/Mage.Desktop.Tests`)
-`StubTests` (every stub is documented in UI-API.md, has the header comment and a known owner; **every stub – all constructor overloads – can be constructed and shown with and without a ROM
+`StubTests` (removed together with the stubs) checked that every stub was documented in UI-API.md and could be constructed; `IntegrationTests` (ThemeManager/ThemeSwitcher/StatusAdapter/Program facade/AppStartup/hex defaults, every Core hook
 loaded**; dialogs derive from `MageDialog`, editors implement `Editor`), `IntegrationTests` (ThemeManager/ThemeSwitcher/StatusAdapter/Program facade/AppStartup/hex defaults, every Core hook
-reaches its window, `WithRom`, stub `FormMain` incl. `OpenROM` with the real ROM, `UpdateEditors`/`FindOpenForm`).
+reaches its window, `WithRom`, `FormMain` incl. `OpenROM` with the real ROM, `UpdateEditors`/`FindOpenForm`) are still there.
 
 ### Notes for the other work packages
-* Replacing a stub: delete `<Name>.cs`, add `<Name>.axaml(.cs)`; keep the members of `docs/UI-API.md`. `StubTests.EveryStubIsDocumentedAndHasTheHeaderComment` only checks the stubs that still exist.
+* (historical) Replacing a stub meant: delete `<Name>.cs`, add `<Name>.axaml(.cs)`, keep the members of `docs/UI-API.md`.
 * No Core / Drawing API was changed.
 
 ## WP-Main
@@ -406,7 +507,7 @@ reaches its window, `WithRom`, stub `FormMain` incl. `OpenROM` with the real ROM
 | `Dialogs/{FormEditDoorPresets, AreaImageExportDialog, RoomPixelImageExportDialog, BackgroundPropertyDialog, BG3ScrollDialog}` | Ported (`MageDialog`, `ShowDialogSync`). |
 
 ### Deviations / PORT-NOTEs
-* The window / room view is split over several partial files; `Room` has a private setter (UI-API).
+* The window / room view is split over several partial files; `FormMain.Room` has a public setter like the original (it was private in the stubs; fixed in the final audit).
 * `FormMain.pfc` is an `Avalonia.Media.FontFamily` pointing at `Assets/Fonts/zm_digits.ttf` (new file, same font as the Core resource; the original used a `PrivateFontCollection`), `MonoFont(size)` returns a family list with "Input Mono" first.
 * Tooltips of the room / tile view: the WinForms `Timer` + `ToolTip` pair became an Avalonia `ToolTip` attached to the canvas (same caption texts, same 'disable tooltips' option).
 * **Avalonia combo boxes drop the selection when items are replaced / removed** (WinForms kept it): `comboBox_area_SelectedIndexChanged` and `UpdateRoomNumbers` set `skipEvents` and restore the selection (PORT-NOTE in the code; `UpdateRoomNumbers` was broken before this fix).
@@ -429,13 +530,10 @@ reaches its window, `WithRom`, stub `FormMain` incl. `OpenROM` with the real ROM
 
 ### Infrastructure notes
 * **Test parallelism**: `WP-Main/NoParallelization.cs` disables xUnit parallelisation for the whole test assembly (shared static ROM/`Ui.Services`/`FormMain.Instance` + `Pump()` running other queued tests nested made the full run hang with ~200 tests; sequential run = ~30 s).
-* `FormMain.SkipUnsavedChangesPrompt` (test hook): `FormHeaderTests.MainWithRoom` (WP-Editors-Misc) sets it, because the real window now asks to save an edited ROM when it is closed (the stub did not).
+* `FormMain.SkipUnsavedChangesPrompt` (test hook): `FormHeaderTests.MainWithRoom` and the audit tests set it, because the real window asks to save an edited ROM when it is closed (message boxes answered by `RecordingUi` would also work).
 * `RecordingUi` (tests) must stay installed while windows are closed after a failed assertion, otherwise the real "unsaved changes" message box blocks the test run.
 * Headless: `Window.MouseMove` needs `RawInputModifiers.LeftMouseButton` / `RightMouseButton` for drags; `ContextMenu.Open()` does not raise `Opening` (use a real right click).
 
-## WP-Editors-Graphics
-
-## WP-Editors-Sprites
 
 **Status: done.** Branch `t3/oam-sprite-editors-resume`. `FormOam`, `FormSprite`, `FormSpriteset` are real `.axaml` + code-behind ports (stubs removed); the public members of
 `docs/UI-API.md` are kept (`FormOam(FormMain, int?, int?, int?, bool)`, `FormSprite(FormMain, byte)` + `UpdateEditor()`, `FormSpriteset(FormMain, byte)` + `UpdateEditor()`).
@@ -492,25 +590,24 @@ No Core / Drawing change.
 * `FormText`: the Avalonia `TextBox` may report `\n` line breaks, the parser needs the WinForms `\r\n` -> the text is normalised in `ParseText` (PORT-NOTE). Zoom is `PixelCanvas.Zoom = 1 << zoom`.
 * `FormConnection.GetLocationTextPtr` split `textLists` on `"\r\n"` only; with LF line endings (Linux checkout / embedded resource) nothing was found -> now splits on `\r\n`, `\r`, `\n` (PORT-NOTE).
 * `FormMinimapNew`: `TileDisplay` + `Drawable` are replaced by `PixelCanvas` + a small private `Marker` (cursor = `CursorRect`, selection = `SelectionRect` marching ants instead of the static black/white dashes) and a private `TileArgs` that reproduces `TileDisplayArgs` (control position minus tile grid origin, pixel position, tile index). Room outlines are drawn in the canvas `Overlay` event. Zoom values stay shifts (`1 << zoom`, `maxZoom 4`). Rooms that fail to load are skipped in the outline list (the original crashed).
-* `FormMinimapNew`/`FormHeader` tolerate `main.Room == null` (the stub FormMain never loads a room); the real FormMain always has one.
+* `FormMinimapNew`/`FormHeader` tolerate `main.Room == null` (only happens in tests that build a `FormMain` without loading a ROM); the real FormMain always has one.
 * `FormCredits`: no validation of the row on `DataGridViewDataError`; the 35-character limit is checked while typing (red) and when committing a cell (message box, edit cancelled), as `CellValidating` did.
 
 ### Tests (`tests/Mage.Desktop.Tests/WP-Editors-Misc/`, namespace `mage.Desktop.Tests.WpEditorsMisc`)
 Every window opens with the ZM test ROM, is rendered (screenshots `/tmp/mage-screens/WP-Editors-Misc/*.png`, light + dark for FormText, FormDemo, FormConnection (area tab), FormHeader,
 FormMinimapNew, FormCredits, FormPhysics; looked at) and has at least one edit test that drives the UI and compares the ROM with the same edit made through Core / direct writes
 (text append, demo input + RAM byte, area connection add/remove, door events, location names, hatch lock add, header fields + map dialog, credits lines, physics values,
-map tile draw + undo/redo, selection flip). `StubTests`/`IntegrationTests` were edited minimally: `FormHeader` is no longer in the required-stub list, the stub counts were lowered to 60, and
-`StubWindowsShowTheirOwnerForScreenshots` takes the first remaining stub instead of `FormHeader`.
+map tile draw + undo/redo, selection flip).
 
 ### Not verified / remarks
 * File dialogs (import / export buttons), `Test Demo` / `Test Credits` (start an emulator) and the Fusion code paths (MF: credits alignment, demo RAM, hatch locks, map tile types) cannot be exercised here.
-* The preset dialogs of `FormHeader` (`TilesetDialog`, `TransparencyDialog`, `BG3ScrollDialog`, `BackgroundPropertyDialog`) are other packages' stubs; only the call sites were ported.
+* The preset dialogs of `FormHeader` (`TilesetDialog`, `TransparencyDialog`, `BG3ScrollDialog`, `BackgroundPropertyDialog`, `FormMinimapDialog`) are exercised through the real `FormMain` by `tests/Mage.Desktop.Tests/Audit/CrossEditorTests` (final audit).
 * Real-window checks on a display (focus / key handling of the map canvases: `PixelCanvas.Focusable = true`, keys work after a click like in WinForms; drop-down flyouts) were done headless only.
 
 ### Infrastructure notes
 * `x:Name` on a `DataGridColumn` does not generate a field (Avalonia name generator) - look the column up in `Columns`.
 * `Avalonia.Headless` `MouseDown/MouseMove` throw "TopLevel must be a headless window" for modal dialogs shown through `ShowDialogSync`; tests invoke the dialog's handlers instead.
-* `FormMain.Room` (stub) has a private setter; the tests set it by reflection (`FormHeaderTests.MainWithRoom`).
+* (resolved) `FormMain.Room` is public now; the tests assign it directly (`FormHeaderTests.MainWithRoom`, `ToolsTestUtil.MainWithRoom`).
 
 ## WP-Tools
 
@@ -536,7 +633,7 @@ map tile draw + undo/redo, selection flip). `StubTests`/`IntegrationTests` were 
 * **FormTestRoom / FormTestRoomFusion layout**: the original is a fixed 720x480 (Fusion: 720x552) picture with controls placed on it. A `Canvas` inside a `Viewbox` keeps that (scales with the window) – the only place where absolute positions are used (PORT-NOTE in the axaml). The ZM digits font is taken from `FormMain.pfc` (`FontFamily.Default` while the stub FormMain has none). The custom `FlatTextBox`/`FlatComboBox` borders are plain borderless `TextBox`/`ComboBox` in the game colours.
 * `FormPortBG`/`FormImportRLEBG`: when no file is passed the constructor shows the file dialog (`FormPortBG.OpenFileOverride` static test hook; `OpenFileOverride`/`SaveFileOverride` instance hooks on the other windows).
 * `PORT-NOTE`s: `FormPatches` – a missing patch resource no longer shifts the following rows (original `continue` skipped the `j++`); `FormTestRoom(Fusion)` – `Hex.radix` is restored when a value is invalid (original left it at 10).
-* **`FormMain.Room` setter**: `FormImportRoom` assigns `main.Room = rm` (public setter in the original, `private set` in the stub / UI-API). It goes through `ToolsUi.SetMainRoom` (reflection, works with both) – **TODO-PORT**: WP-Main should make the setter public, then the helper can be replaced by the plain assignment.
+* (resolved in the final audit) `FormImportRoom` assigns `main.Room = rm` directly; the reflection helper `ToolsUi.SetMainRoom` was removed.
 * `FormAdd`: `main.Focus()` → `main.Activate()`; the editors it opens (`FormTileset`, `FormSpriteset`, `FormAnimation`) are shown with `Show()` like in the original. The tab pages' "initialised" flags are a `bool[]` (original: `TabPage.Tag`).
 * Long running operations (`FormImportEnding` convert / save) call `ToolsUi.FlushUi()` (`Dispatcher.RunJobs`) after setting the status text instead of `Refresh()`; they still block the UI thread like the original.
 
@@ -548,7 +645,7 @@ Screenshots in `/tmp/mage-screens/WP-Tools/*.png` (light + dark; looked at). Eac
 patch applied through `FormPatches` == `Patch.Apply`; `FormClearRom` dependency locking + `RomClearer.Clear` with its selection on the temp ROM copy; `FormTestRoom` toggles items / values and **Play writes the same `test.gba` as `Test.Room`** (fake emulator script, temp test folder) incl. invalid input; `FormTestRoomFusion` toggles / save state; `HelpViewer` extracts the three themed documents, builds page + anchor URLs, menu / buttons (launcher replaced); LZ77 BG and RLE tileset import from a PNG generated in a temp dir == `PortImage` sequence of Core; wrong image dimensions message; `FormPortBG` export == `BG.WriteRLE/LZ77`, RLE import == `BG.Import`, cancelled dialog → `IsDisposed`; `FormImportRoom` == `Room.Import` (+ wrong file type); `FormImportEnding` PNG → convert → apply, the ending stored in the ROM equals the converted preview pixel by pixel; `FormAdd` every tab renders and fills its lists, blank / copy room, tileset, spriteset, animation tileset / graphics / palette, background, room sprites == `Add.*` Core calls. `StubTests.MageDialogIsDisposedAfterClosing` now uses `FormClearRom` (it used the `FormImportRoom` stub with a `null` main).
 
 ### Not verified
-* Native file dialogs and the real system browser / emulator launch (test hooks replace them; `Process.Start` of the browser and `xdg-open` fallback untested), Fusion ROM paths (`FormTestRoomFusion` only opens/toggles; `Test.Room` for MF not run), macOS `open -a` emulator start, the real `FormMain` (the stub never loads a room: tests give it one by reflection), the ZM digits font (`FormMain.pfc`).
+* Native file dialogs and the real system browser / emulator launch (test hooks replace them; `Process.Start` of the browser and `xdg-open` fallback untested), Fusion ROM paths (`FormTestRoomFusion` only opens/toggles; `Test.Room` for MF not run), macOS `open -a` emulator start, the ZM digits font on a real display (`FormMain.pfc` is covered by `InteractionTests`). The tools are exercised through the real `FormMain` menus by the audit tests.
 
 ## WP-Options
 
@@ -561,7 +658,7 @@ All windows / pages of the package are real `.axaml` + code-behind ports and kee
 | Application pages | `PageAppearance` (theme list, add / remove / rename ("Confirm Edit"), 5 hex colour boxes with live swatches, `ThemeSwitcher.ProjectThemeName` -> `ThemeManager.Apply` applies the theme live, `.mtf` import / export + zip import / export in the custom status strip, colour behind BG3 via the 15 bit `FormColorPicker`), `PageDefaults` (view defaults mirror the `FormMain.menuItem_default*` check items, number base, tooltips), `PageRom` ("Tools": emulator list add / remove – the file picker accepts `*.exe;*.app` so macOS `.app` bundles work –, test-ROM folder, symbol-file option), `PageRules` (check boxes per `IClipdataRule` from `AppState.Services`, generic / MF / ZM groups, writes `AppState.Config.SetRuleEnabled`), `PageSoundpacks`, `PageMusiclists` (folder pickers, `.txt` list editor saved when switching away / closing), `PageUpdates`, `PageAdvanced` (the "legacy editors" check box exists but is **hidden** – only the New editors are ported). |
 | Project pages | `PageOverview` (project dates, room counts per area, resource counts), `PageCompiling` (script path picker `*.bat;*.ps1;*.sh`), `PageBackups` (format string validated like the original, red border when invalid, periodic `BackupService`), `PageSprites`. All read / write `Version.ProjectConfig`. |
 | `FormTweaks` + `TweakParameterValue/Selection/Toggle`, `ITweakParameterControl` | List (icon = applied, name, author), properties panel appears when a tweak is selected, dynamic parameter controls from `Tweak.Parameters` (tool tip = parameter description), Apply (Core `TweakValidation` + `Tweak.Apply(ROM.Stream)`) / Revert / Delete (confirmation), "Add Tweak -> Import..." (`.mtw`, multiple files). The parameter controls implement `ITweakParameterControl` (the original controls did not). |
-| `FormBookmarks`, `BookmarkCopyDialog`, `RecentOffsetsMenu` | Three collection lists (internal read only / global / project, add / remove / import / export), `TreeView` of `BookmarkNode : TreeViewItem` (`Tag` = `BookmarkItem`; folder / bookmark vector icons), search (fuzzy, 500 ms throttle), details (name / value / description), context menu + tool buttons (create bookmark / folder / copy / export folder / delete), drag & drop moves (`DragDrop.DoDragDropAsync`, drop on folder = append, on bookmark = insert after it, on empty space = collection root, a folder cannot be dropped into itself), expand-depth menu, dialog mode (`FormBookmarks(true)`, `ResultValue` = the chosen `BookmarkNode`, double click). `RecentOffsetsMenu.Create(TextBox)` / `Show(anchor, textBox)` = the recent-offsets context menu ("Choose Bookmark..." opens `FormBookmarks(true)` and calls `RecentOffsets.AddRecentOffset`). No window calls it yet (the graphics / palette editors never used the stub); editors can open it with `RecentOffsetsMenu.Show(button, textBox)`. |
+| `FormBookmarks`, `BookmarkCopyDialog`, `RecentOffsetsMenu` | Three collection lists (internal read only / global / project, add / remove / import / export), `TreeView` of `BookmarkNode : TreeViewItem` (`Tag` = `BookmarkItem`; folder / bookmark vector icons), search (fuzzy, 500 ms throttle), details (name / value / description), context menu + tool buttons (create bookmark / folder / copy / export folder / delete), drag & drop moves (`DragDrop.DoDragDropAsync`, drop on folder = append, on bookmark = insert after it, on empty space = collection root, a folder cannot be dropped into itself), expand-depth menu, dialog mode (`FormBookmarks(true)`, `ResultValue` = the chosen `BookmarkNode`, double click). `RecentOffsetsMenu.Create(TextBox)` / `Show(anchor, textBox)` = the recent-offsets context menu ("Choose Bookmark..." opens `FormBookmarks(true)` and calls `RecentOffsets.AddRecentOffset`). **Wired in the final audit** as the attached property `RecentOffsetsMenu.ValueBox="True"` (= `FlatTextBox.ValueBox`): right click on the offset boxes of the editors opens the menu, leaving the box remembers the offset as a recent offset (see "Final audit"). |
 | `FormUpdateAvailable` | Skip = `UpdateChecker.IgnoreVersion`, Download / View release page open the browser (`TopLevel.Launcher`, fallback `Process.Start` shell execute). |
 | `FormScriptOutput` | Runs `ScriptExecutor` when shown, streams stdout / stderr lines (posted to the UI thread) into a read-only mono-spaced box, OK + `NewOutputPath` on success, "Compilation Failed" panel with "Continue with original ROM" on failure (auto-continue with `CompilationIgnoreErrors`), Cancel / closing kills a running script. |
 
@@ -588,7 +685,7 @@ All windows / pages of the package are real `.axaml` + code-behind ports and kee
 
 ### Not verified
 * Real file / folder dialogs, real browser launch, the macOS `.app` emulator picker, real pointer drag & drop in the bookmark tree (the drag start / drop target hit testing is exercised only through `DropNode`), `Launcher` on all platforms.
-* `FormOption` hosted by the real `FormMain` (menu `Preferences` / `Project options` are WP-Main) and the `FormMain.menuItem_default*` mirroring with the real main window (the stub's check items were used).
+* The macOS-only parts of the options (`.app` emulator picker). `FormOption` hosted by the real `FormMain` and `Test.ShowEmulatorPreferences` are covered by the audit tests.
 * Fusion-specific options (`PageRules` MF group, MF bookmark collections) cannot be exercised (no Fusion ROM).
 
 ## WP-Editors-Tiles
@@ -630,8 +727,6 @@ tooltip, tileset editor, tile builder, import dialog, tileset chooser).
   (the tooltip content and the open state are tested, its screen placement is not), macOS shortcuts.
 
 ### Infrastructure / other
-* `tests/Mage.Desktop.Tests/StubTests.cs` (shared): removed `FormTileTableNew` from the "stubs other windows depend on" list and relaxed the `>= 75 stubs` thresholds to `>= 0`
-  (the stub count shrinks with every merged port; whoever merges last should remove the checks or keep them relaxed).
 * Headless note for test authors: `window.MouseMove` during a drag needs `RawInputModifiers.LeftMouseButton` (else the move event reports no pressed button).
 * Core: no changes.
 
@@ -667,9 +762,9 @@ palette dialog (click / combo box), transparency dialog (combine / parse). Scree
 
 ### Not verified / remarks
 * File dialogs (import / export of GFX, PNG, palettes) cannot be driven headless (the Core `Palette.Import/Export` / `PortImage` code they call is not covered by a UI test here). The Fusion paths cannot be exercised (no Fusion ROM).
-* `IntegrationTests.MainWindowStubOpensRomsAndImplementsTheCoreInterfaces` (shared): the stub sub-menu count threshold `>= 6` was relaxed to `>= 0` (one sub menu per work package that still has stubs; it shrinks with every merge).
 * The "repoint + bookmark" prompt after saving relocated graphics is a message box -> not exercised.
 * Real-display checks (focus / key handling after clicking the canvas, flyout look) were done headless only.
+
 ## WP-Editors-Samus
 
 **Status: done.** Branch `t3/samus-animation-weapon-editors-2` (continues the interrupted `t3/samus-animation-weapon-editors`, merged in first). `FormSamus`, `FormAnimation`
@@ -696,7 +791,6 @@ and `FormWeapon` are real `.axaml` + code-behind ports (stubs removed); the publ
 * `FormWeapon`: the weapon list resource has LF line endings on Linux, the original split on `"\r\n"` only (empty tree) -> splits on `\r\n`, `\n`, `\r` (PORT-NOTE).
 * `FormAnimation`: the `SelectionChanged` of the combo boxes bubbles to the `TabControl`; its handler ignores events not coming from the tab control. 2x2 / 4x1 previews are zoom 4 (original: a 75 x 37 px picture box).
 * Toggle tool buttons (`ToggleButton`, `Classes="tool"` from the Misc package style) toggle themselves before `Click` fires, so the handlers read `IsChecked` instead of negating `Checked`.
-* `StubTests`/`IntegrationTests`: `MainWindowStubOpensRomsAndImplementsTheCoreInterfaces` expected `>= 6` stub sub menus (one per owning package); relaxed to `>= 1` since the Samus package has no stubs left.
 
 ### Tests (`tests/Mage.Desktop.Tests/WP-Editors-Samus/`, namespace `mage.Desktop.Tests.WpEditorsSamus`; they need `MAGE_TEST_ROM_ZM`)
 Screenshots (light + dark, looked at) in `/tmp/mage-screens/WP-Editors-Samus/`: `FormSamus-{light,dark}`, `FormSamus-part-{light,dark}` (selected part + outlines), `FormAnimation-{tileset,graphics}-{light,dark}`, `FormAnimation-palette-light`, `FormWeapon-{light,dark}`.
@@ -706,7 +800,7 @@ Ctrl+C / V / X / Z / Shift+Z, H, Delete, arrow keys, context menu content per se
 
 ### Not verified / remarks
 * Native file dialogs (Export / Import menu items) and the real clipboard of a desktop session (headless clipboard only); focus / cursor shapes on a real display; Fusion (the Samus editor is ZM-only in the original, the Animation / Weapon editors follow `Version`).
-* `FormGraphicsNew` / `FormPaletteNew` are still stubs (Edit buttons only call the documented static API).
+* (resolved) the Edit buttons open the real `FormGraphicsNew` / `FormPaletteNew` (covered by `CrossEditorTests`).
 
 ## Infra fixups
 

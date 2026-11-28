@@ -36,6 +36,9 @@ public partial class App : Application
 
             var form = new FormMain();
             desktop.MainWindow = form;
+            // WinForms' Application.Run(new FormMain()) ended with the main form: editors that were opened without an owner (the static
+            // FormGraphicsNew / FormPaletteNew helpers) must not keep the process alive after the main window was closed.
+            desktop.ShutdownMode = ShutdownMode.OnMainWindowClose;
 
             // check for opening rom directly (first command line argument), like the original Program.Main
             string[] args = Program.CommandLineArgs;

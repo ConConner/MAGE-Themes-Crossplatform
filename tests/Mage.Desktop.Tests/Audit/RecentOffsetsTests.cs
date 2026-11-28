@@ -63,7 +63,8 @@ public class RecentOffsetsTests
     [AvaloniaFact]
     public void RightClickOpensTheMenuAndLeavingTheBoxRemembersTheOffset()
     {
-        AuditUtil.WithMain((main, ui) =>
+        var savedRecent = Program.Config.RecentOffsets.ToList();   // process wide state: put it back for the other tests
+        try { AuditUtil.WithMain((main, ui) =>
         {
             main.Click("menuItem_tilesetEditor");
             var ts = AuditUtil.Opened<FormTileset>();
@@ -102,6 +103,7 @@ public class RecentOffsetsTests
             AuditUtil.WhenModalShown(typeof(FormBookmarks), w => { shown = true; AuditUtil.Shot(w, "RecentOffsets-chooser"); w.Close(); });
             choose.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
             Assert.True(shown);
-        });
+        }); }
+        finally { Program.Config.RecentOffsets.Clear(); Program.Config.RecentOffsets.AddRange(savedRecent); }
     }
 }

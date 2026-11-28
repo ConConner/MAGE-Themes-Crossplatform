@@ -100,6 +100,27 @@ public class ToolsAndDialogsTests
     }
 
     [AvaloniaFact]
+    public void TestRoomWindowUsesTheDigitsFontOfTheMainWindow()
+    {
+        AuditUtil.WithMain((main, ui) =>
+        {
+            bool shown = false;
+            AuditUtil.WhenModalShown(typeof(FormTestRoom), w =>
+            {
+                shown = true;
+                // the status screen digits (original: main.pfc, the embedded "ZM digits" font)
+                foreach (string name in new[] { "txb_energy_cur", "txb_missile_cur", "textBox_xPos" })
+                    Assert.Equal(main.pfc, w.Find<TextBox>(name).FontFamily);
+                Assert.True(Avalonia.Media.FontManager.Current.TryGetGlyphTypeface(new Avalonia.Media.Typeface(main.pfc), out var glyphs));
+                Assert.Contains("ZM digits", glyphs.FamilyName);
+                w.Close();
+            });
+            main.Click("menuItem_testRoom");
+            Assert.True(shown);
+        });
+    }
+
+    [AvaloniaFact]
     public void AreaPixelImageDialogAsksForColoursFirst()
     {
         AuditUtil.WithMain((main, ui) =>
