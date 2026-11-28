@@ -1419,11 +1419,16 @@ namespace mage.Editors
         #endregion
 
         #region Import/Export
+        /// <summary>Test hook: replaces the native "open file" dialog of the raw tile table import (null result = cancelled).</summary>
+        public Func<string> OpenFileOverride { get; set; }
+        /// <summary>Test hook: replaces the native "save file" dialogs of the tile table / image export (null result = cancelled).</summary>
+        public Func<string> SaveFileOverride { get; set; }
+
         private void statusButton_import_Click(object sender, RoutedEventArgs e)
         {
             if (tableView.Image == null) return;
 
-            string file = FileDialogs.OpenFile(this, "Import tile table", "All files (*.*)|*.*");
+            string file = OpenFileOverride != null ? OpenFileOverride() : FileDialogs.OpenFile(this, "Import tile table", "All files (*.*)|*.*");
             if (file == null) return;
 
             try
@@ -1448,7 +1453,7 @@ namespace mage.Editors
         {
             if (tableView.Image == null) return;
 
-            string file = FileDialogs.SaveFile(this, "Export tile table", "All files (*.*)|*.*");
+            string file = SaveFileOverride != null ? SaveFileOverride() : FileDialogs.SaveFile(this, "Export tile table", "All files (*.*)|*.*");
             if (file == null) return;
 
             ByteStream output = new ByteStream();
@@ -1465,7 +1470,7 @@ namespace mage.Editors
                 return;
             }
 
-            string file = FileDialogs.SaveFile(this, "Export tile table image", "PNG files (*.png)|*.png", "tiletable.png");
+            string file = SaveFileOverride != null ? SaveFileOverride() : FileDialogs.SaveFile(this, "Export tile table image", "PNG files (*.png)|*.png", "tiletable.png");
             if (file == null) return;
 
             tableView.Image.Save(file);

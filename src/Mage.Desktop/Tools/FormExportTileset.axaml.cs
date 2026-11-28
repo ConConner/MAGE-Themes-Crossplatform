@@ -29,10 +29,13 @@ namespace mage
             comboBox_tileset.SelectedIndex = 0;
         }
 
+        /// <summary>Test hook: replaces the native "save file" dialog (null result = cancelled).</summary>
+        public Func<string> SaveFileOverride { get; set; }
+
         private void button_ok_Click(object sender, RoutedEventArgs e)
         {
             // get filename
-            string filename = FileDialogs.SaveFile(this, "Export Tileset", "MAGE tileset (*.mgt)|*.mgt");
+            string filename = SaveFileOverride != null ? SaveFileOverride() : FileDialogs.SaveFile(this, "Export Tileset", "MAGE tileset (*.mgt)|*.mgt");
             if (filename != null)
             {
                 // get tileset
