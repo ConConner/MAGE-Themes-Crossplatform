@@ -2,7 +2,7 @@
   "branches": ["main"],
   "repository": {
     "type": "git",
-    "url": "https://github.com/ConConner/MAGE-Themes.git"
+    "url": "https://github.com/ConConner/MAGE-Themes-Crossplatform.git"
   },
   "plugins": [
     "@semantic-release/commit-analyzer",
