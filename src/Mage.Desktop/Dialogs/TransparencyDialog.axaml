@@ -1,0 +1,67 @@
+<ui:MageDialog xmlns="https://github.com/avaloniaui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:ui="using:mage.UI"
+               xmlns:ctl="using:mage.Controls"
+               x:Class="mage.Dialogs.TransparencyDialog"
+               Title="Transparency"
+               SizeToContent="WidthAndHeight"
+               WindowStartupLocation="CenterOwner">
+  <!-- port of mage/Dialogs/TransparencyDialog.cs (+ .Designer.cs): BLDALPHA / BG0 priority helper for the header's transparency byte -->
+  <StackPanel Margin="12" Spacing="4" Width="352">
+    <Grid ColumnDefinitions="*,Auto">
+      <TextBlock x:Name="lbl_bg0Position" Text="BG0 Position (Z-Axis)" FontWeight="Bold" TextDecorations="Underline" VerticalAlignment="Center" />
+      <ctl:HexTextBox x:Name="textBox_Value_Dialog" Grid.Column="1" Width="52" MaxLength="2" ToolTip.Tip="Transparency value" />
+    </Grid>
+    <Button x:Name="btn_overBG1_overSprite" Tag="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Click="buttonPositionClicked">
+      <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Over BG1, Over Sprites" /><TextBlock Grid.Column="1" Text="None" /></Grid>
+    </Button>
+    <Button x:Name="btn_overBG2_overSprite" Tag="1" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Click="buttonPositionClicked">
+      <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Over BG2 Over Sprites" /></Grid>
+    </Button>
+    <Button x:Name="btn_overBG2_underSprite" Tag="2" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Click="buttonPositionClicked">
+      <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Over BG2 Under Sprites" /></Grid>
+    </Button>
+    <Button x:Name="btn_overBG3_underSprite" Tag="3" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Click="buttonPositionClicked">
+      <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Over BG3 Under Sprites" /></Grid>
+    </Button>
+    <TextBlock x:Name="lbl_colorIntensities" Text="Color Intensity" FontWeight="Bold" TextDecorations="Underline" HorizontalAlignment="Center" Margin="0,10,0,0" />
+    <Grid ColumnDefinitions="*,*">
+      <TextBlock x:Name="lbl_eva" Text="BG0" HorizontalAlignment="Left" />
+      <TextBlock x:Name="lbl_layersbeneath" Grid.Column="1" Text="Layers Beneath BG0" HorizontalAlignment="Right" />
+    </Grid>
+    <Button x:Name="button0" Tag="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Click="buttonTransparencyClicked">
+      <Grid ColumnDefinitions="*,*"><TextBlock Text="EVA = 16" /><TextBlock Grid.Column="1" Text="EVB = 0" /></Grid>
+    </Button>
+    <Button x:Name="button1" Tag="1" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Click="buttonTransparencyClicked">
+      <Grid ColumnDefinitions="*,*"><TextBlock Text="EVA = 16" /><TextBlock Grid.Column="1" Text="EVB = 7" /></Grid>
+    </Button>
+    <Button x:Name="button2" Tag="2" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Click="buttonTransparencyClicked">
+      <Grid ColumnDefinitions="*,*"><TextBlock Text="EVA = 16" /><TextBlock Grid.Column="1" Text="EVB = 10" /></Grid>
+    </Button>
+    <Button x:Name="button3" Tag="3" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Click="buttonTransparencyClicked">
+      <Grid ColumnDefinitions="*,*"><TextBlock Text="EVA = 16" /><TextBlock Grid.Column="1" Text="EVB = 13" /></Grid>
+    </Button>
+    <Button x:Name="button4" Tag="4" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Click="buttonTransparencyClicked">
+      <Grid ColumnDefinitions="*,*"><TextBlock Text="EVA = 16" /><TextBlock Grid.Column="1" Text="EVB = 16" /></Grid>
+    </Button>
+    <Button x:Name="button5" Tag="5" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Click="buttonTransparencyClicked">
+      <Grid ColumnDefinitions="*,*"><TextBlock Text="EVA = 0" /><TextBlock Grid.Column="1" Text="EVB = 16" /></Grid>
+    </Button>
+    <Button x:Name="button6" Tag="6" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Click="buttonTransparencyClicked">
+      <Grid ColumnDefinitions="*,*"><TextBlock Text="EVA = 3" /><TextBlock Grid.Column="1" Text="EVB = 13" /></Grid>
+    </Button>
+    <Button x:Name="button7" Tag="7" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Click="buttonTransparencyClicked">
+      <Grid ColumnDefinitions="*,*"><TextBlock Text="EVA = 6" /><TextBlock Grid.Column="1" Text="EVB = 10" /></Grid>
+    </Button>
+    <Button x:Name="button8" Tag="8" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Click="buttonTransparencyClicked">
+      <Grid ColumnDefinitions="*,*"><TextBlock Text="EVA = 9" /><TextBlock Grid.Column="1" Text="EVB = 7" /></Grid>
+    </Button>
+    <Button x:Name="button9" Tag="9" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Click="buttonTransparencyClicked">
+      <Grid ColumnDefinitions="*,*"><TextBlock Text="EVA = 11" /><TextBlock Grid.Column="1" Text="EVB = 5" /></Grid>
+    </Button>
+    <Button x:Name="button10" Tag="10" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Click="buttonTransparencyClicked">
+      <Grid ColumnDefinitions="*,*"><TextBlock Text="EVA = 13" /><TextBlock Grid.Column="1" Text="EVB = 3" /></Grid>
+    </Button>
+    <Button x:Name="btn_apply" Content="Apply" Width="88" HorizontalAlignment="Center" Margin="0,10,0,0" Click="returnCombined" />
+  </StackPanel>
+</ui:MageDialog>

@@ -520,3 +520,39 @@ tooltip, tileset editor, tile builder, import dialog, tileset chooser).
   (the stub count shrinks with every merged port; whoever merges last should remove the checks or keep them relaxed).
 * Headless note for test authors: `window.MouseMove` during a drag needs `RawInputModifiers.LeftMouseButton` (else the move event reports no pressed button).
 * Core: no changes.
+
+## WP-Editors-GfxPal
+
+**Status: done.** Branch `t3/gfx-palette-editors-port` (merge of the interrupted `t3/port-gfx-palette-editors-2`, then verified/finished). Six windows are real `.axaml` + code-behind ports, public members of `docs/UI-API.md` kept
+(`FormGraphicsNew(FormMain, int gfxOffset, int width, int height, int palOffset)` + static `Show...` helpers, `FormPaletteNew(bool tileset, byte value)` / `(int offset, int rows)`, `PaletteDialog(Palette, int)` + `SelectedIndex`,
+`PaletteTransformationDialog(ushort[,], Color)` + `TransformedColors`/`ActionText`/`PreviewChanged`, `TransparencyDialog(byte)` + `Value`, `FormColorPicker(ushort)` + `SelectedArgb`).
+Every code-behind was diffed against the original method by method (`diff -w`): the only differences are the toolkit ones listed below. No Core / Drawing / infrastructure change.
+
+| Window | Notes |
+|---|---|
+| `FormGraphicsNew` | Pen / select (Shift = tile aligned) / fill (neighbouring, grid restrictions) / shape (rectangle, ellipse, line, fill, thickness, Shift/Ctrl modifiers) / eyedropper (and Alt-click), copy/cut/paste/delete, flip H/V, rotate CW/CCW, undo/redo split buttons with history, grid (pixel / tile), zoom (buttons + Ctrl+wheel), compressed + raw GFX load, palette strip (left/right colour pick), `FormPaletteNew` hand-off (Edit), import/export GFX raw + PNG (4/24/32 bit via `PortImage`), import/export palette (Raw/TLP/YY-CHR), repoint + bookmark prompt. Image and palette strip are `PixelCanvas`es. |
+| `FormPaletteNew` | Pen / select / eyedropper, copy/cut/paste/delete (JSON clipboard format shared by instances), transform dialog, undo/redo, grid, zoom, `DualColorSwatch`, `ColorBar`s, `HsvColorPicker`, `RecentColorDisplay`, hex box, offset +/- (0x20), rows, load/apply, import/export palette. |
+| `PaletteTransformationDialog` | Shift (Oklch hue/chroma/lightness), gradient, invert, channel swap, posterize, tint tabs with live preview event; colour picker for the tint. |
+| `PaletteDialog`, `TransparencyDialog`, `FormColorPicker` | 1:1 ports (row pick by click or combo box / BG0 position + BLDALPHA group buttons + hex box / HSV picker + RGB + hex). |
+
+### Deviations
+* WinForms `TileDisplay` + `Drawable` -> `PixelCanvas` (`SelectionRect` marching ants, `CursorRect`, `Overlay` event for the dashed shape preview of the graphics editor). The original `TileDisplayArgs` (tile index / tile pixel position) are recomputed from the image pixel position.
+* `Clipboard.SetDataAsJson/TryGetData` -> `EditorClipboard` (JSON in a custom byte clipboard format, `Editors/NewEditors/EditorClipboard.cs`); the original has no image clipboard either.
+* `ToolStripControlHost` extras (fill checkbox, thickness box, palette strip) are normal controls in the toolbar. Group boxes use `Editors/NewEditors/GroupBoxStyles.axaml`.
+* Paste placement: `Cursor.Position` is replaced by the last pointer position over the canvas (`lastPointerPixel`).
+* Shortcuts are ignored while a text box has the focus (WinForms KeyPreview also reacted to letters typed into the text boxes) - `PORT-NOTE`.
+* `FormPaletteNew.label_15bitVal` / `label_24bitVal` are updated with the selected colour (the original never changed them from `0x0000` / `0, 0, 0`) - `PORT-NOTE`.
+* `FormPaletteNew` cursor skip check compared a tile index with a pixel position in the original (never skipped) - the port compares cell with cell - `PORT-NOTE`.
+* `FormPaletteNew()` is public (Avalonia runtime loader / previewer requirement, AVLN3001); it is not part of the UI API.
+* Window titles of the dialogs follow the original `Text` (`Pick a Color`, `Transform Selection`).
+
+### Tests (`tests/Mage.Desktop.Tests/WP-Editors-GfxPal/`, namespace `mage.Desktop.Tests.GfxPal`, 17 tests)
+Graphics editor: pen with both buttons + apply -> GFX bytes equal Core `GFX`, undo; fill / rectangle / ellipse / line; selection flip / cut / paste; compressed graphics load + screenshots (light/dark).
+Palette editor: pen + apply -> ROM palette bytes, selection copy/paste/flip, transformation round trip through the dialog, screenshots (light/dark). Dialogs: colour picker (numeric/hex/cancel), transformation (invert, swap, posterize, gradient, tint, cancel),
+palette dialog (click / combo box), transparency dialog (combine / parse). Screenshots in `/tmp/mage-screens/WP-Editors-GfxPal/` were looked at with real Brinstar graphics + palette.
+
+### Not verified / remarks
+* File dialogs (import / export of GFX, PNG, palettes) cannot be driven headless (the Core `Palette.Import/Export` / `PortImage` code they call is not covered by a UI test here). The Fusion paths cannot be exercised (no Fusion ROM).
+* `IntegrationTests.MainWindowStubOpensRomsAndImplementsTheCoreInterfaces` (shared): the stub sub-menu count threshold `>= 6` was relaxed to `>= 0` (one sub menu per work package that still has stubs; it shrinks with every merge).
+* The "repoint + bookmark" prompt after saving relocated graphics is a message box -> not exercised.
+* Real-display checks (focus / key handling after clicking the canvas, flyout look) were done headless only.

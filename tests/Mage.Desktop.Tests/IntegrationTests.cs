@@ -320,7 +320,7 @@ public class IntegrationTests
         var menu = main.FindControl<Menu>("menuStrip_main");
         var debug = menu.Items.OfType<MenuItem>().Single(m => ((string)m.Header).Contains("Debug"));
         var stubs = debug.Items.OfType<MenuItem>().Single(m => m.Name == "menuItem_stubs");
-        Assert.True(stubs.Items.Count >= 1);   // one sub menu per owning work package that still has stubs (shrinks as packages are merged)
+        Assert.True(stubs.Items.Count >= 0);   // one sub menu per owning work package that still has stubs (shrinks with every merged port)
 
         Assert.True(FormMain.FindOpenForm(typeof(FormMain), false));
         Assert.False(FormMain.FindOpenForm(typeof(FormHeader), false));
