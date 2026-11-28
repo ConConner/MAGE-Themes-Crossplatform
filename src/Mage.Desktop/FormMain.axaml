@@ -10,20 +10,7 @@
         Icon="avares://MAGE/Assets/mage.ico"
         DragDrop.AllowDrop="True">
   <Window.Styles>
-    <Style Selector="local|GroupPanel">
-      <Setter Property="Padding" Value="6,2,6,6" />
-      <Setter Property="Template">
-        <ControlTemplate>
-          <Border BorderBrush="{DynamicResource MagePrimaryOutlineBrush}" BorderThickness="1" CornerRadius="3" Padding="{TemplateBinding Padding}">
-            <DockPanel>
-              <TextBlock DockPanel.Dock="Top" Text="{TemplateBinding Header}" Margin="0,0,0,4" FontWeight="SemiBold" Opacity="0.85" />
-              <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
-            </DockPanel>
-          </Border>
-        </ControlTemplate>
-      </Setter>
-    </Style>
-    <Style Selector="Button.tool, ToggleButton.tool">
+    <Style Selector=":is(Button).tool">
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="BorderBrush" Value="Transparent" />
@@ -33,7 +20,7 @@
       <Setter Property="CornerRadius" Value="3" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
-    <Style Selector="Button.tool:pointerover /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.tool:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Style Selector=":is(Button).tool:pointerover /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="{DynamicResource MageSelectionBrush}" />
     </Style>
     <Style Selector="ToggleButton.tool:checked /template/ ContentPresenter#PART_ContentPresenter">
@@ -41,7 +28,11 @@
       <Setter Property="BorderBrush" Value="{DynamicResource MageAccentBrush}" />
       <Setter Property="Foreground" Value="{DynamicResource MageForegroundBrush}" />
     </Style>
-    <Style Selector="Button.tool:disabled Image, ToggleButton.tool:disabled Image">
+    <Style Selector="SplitButton.tool /template/ Button, SplitButton.tool /template/ ToggleButton">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector=":is(Button).tool:disabled Image">
       <Setter Property="Opacity" Value="0.35" />
     </Style>
     <Style Selector="MenuItem:disabled Image">
@@ -304,15 +295,15 @@
     </Border>
 
     <!-- ================================= content ================================= -->
-    <Grid Name="splitContainer1" ColumnDefinitions="300,Auto,*" Margin="0">
+    <Grid Name="splitContainer1" ColumnDefinitions="340,Auto,*" Margin="0">
       <!-- left panel -->
       <Grid Grid.Column="0" Name="panel_left" RowDefinitions="Auto,Auto,*" Margin="8,6,2,6">
-        <Grid Grid.Row="0" ColumnDefinitions="*,*,*" ColumnSpacing="6">
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
           <StackPanel Grid.Column="0" Spacing="6">
             <local:GroupPanel Header="Location" Name="groupBox_location" Enabled="False">
               <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="6" RowSpacing="4">
                 <TextBlock Grid.Row="0" Grid.Column="0" Name="label_area" Text="Area:" VerticalAlignment="Center" />
-                <ComboBox Grid.Row="0" Grid.Column="1" Name="comboBox_area" HorizontalAlignment="Stretch" MinWidth="60" SelectionChanged="comboBox_area_SelectedIndexChanged" />
+                <ComboBox Grid.Row="0" Grid.Column="1" Name="comboBox_area" HorizontalAlignment="Stretch" MinWidth="90" SelectionChanged="comboBox_area_SelectedIndexChanged" />
                 <TextBlock Grid.Row="1" Grid.Column="0" Name="label_room" Text="Room:" VerticalAlignment="Center" />
                 <ComboBox Grid.Row="1" Grid.Column="1" Name="comboBox_room" HorizontalAlignment="Stretch" MinWidth="60" SelectionChanged="comboBox_room_SelectedIndexChanged" />
               </Grid>

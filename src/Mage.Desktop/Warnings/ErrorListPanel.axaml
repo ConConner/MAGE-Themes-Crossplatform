@@ -1,0 +1,36 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="mage.Warnings.ErrorListPanel"
+             Height="160">
+  <Border Name="border_outer" BorderThickness="1" BorderBrush="{DynamicResource MagePrimaryOutlineBrush}">
+    <DockPanel>
+      <Border DockPanel.Dock="Top" Name="grip" Height="4" Cursor="SizeNorthSouth" Background="Transparent" />
+      <Border DockPanel.Dock="Top" Name="header" Height="24" Cursor="Hand" Background="{DynamicResource MagePanelBackgroundBrush}">
+        <TextBlock Name="label_title" VerticalAlignment="Center" Margin="6,0,0,0" />
+      </Border>
+      <Grid DockPanel.Dock="Top" Name="columnHeader" ColumnDefinitions="24,90,160,*" Height="22">
+        <TextBlock Grid.Column="1" Text="Position" VerticalAlignment="Center" Margin="6,0" FontWeight="SemiBold" />
+        <TextBlock Grid.Column="2" Text="Rule" VerticalAlignment="Center" Margin="6,0" FontWeight="SemiBold" />
+        <TextBlock Grid.Column="3" Text="Description" VerticalAlignment="Center" Margin="6,0" FontWeight="SemiBold" />
+      </Grid>
+      <ListBox Name="list" SelectionMode="Single" Padding="0" BorderThickness="0" Background="{DynamicResource MageInputBackgroundBrush}">
+        <ListBox.Styles>
+          <Style Selector="ListBoxItem">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="MinHeight" Value="20" />
+          </Style>
+        </ListBox.Styles>
+        <ListBox.ItemTemplate>
+          <DataTemplate>
+            <Grid ColumnDefinitions="24,90,160,*" Height="20">
+              <Image Grid.Column="0" Source="{Binding Icon}" Width="16" Height="16" />
+              <TextBlock Grid.Column="1" Text="{Binding Position}" VerticalAlignment="Center" Margin="6,0" />
+              <TextBlock Grid.Column="2" Text="{Binding Rule}" VerticalAlignment="Center" Margin="6,0" TextTrimming="CharacterEllipsis" />
+              <TextBlock Grid.Column="3" Text="{Binding Message}" VerticalAlignment="Center" Margin="6,0" TextTrimming="CharacterEllipsis" />
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </DockPanel>
+  </Border>
+</UserControl>

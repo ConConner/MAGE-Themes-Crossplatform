@@ -38,6 +38,7 @@ public partial class FormMain
         Closed += (_, _) => { if (Instance == this) Instance = null; };
 
         AppStartup.Initialize();   // idempotent; normally already done by App
+        errorList.WarningIcon = Properties.Resources.error;
 
         InitializeSettings();
         DisplayRecentFiles();
@@ -511,13 +512,13 @@ public partial class FormMain
 
     private void FormMain_DragOver(object sender, DragEventArgs e)
     {
-        var files = e.Data.GetFiles();
-        e.DragEffects = files != null && files.Count() == 1 ? DragDropEffects.Copy : DragDropEffects.None;
+        var files = e.DataTransfer.TryGetFiles();
+        e.DragEffects = files != null && files.Length == 1 ? DragDropEffects.Copy : DragDropEffects.None;
     }
 
     private void FormMain_DragDrop(object sender, DragEventArgs e)
     {
-        var files = e.Data.GetFiles()?.ToList();
+        var files = e.DataTransfer.TryGetFiles()?.ToList();
         if (files == null || files.Count != 1) return;
         string path = files[0].TryGetLocalPath();
         if (path == null) return;

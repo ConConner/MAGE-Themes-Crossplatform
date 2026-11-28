@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -134,24 +135,45 @@ public class ToolToggle : ToggleButton
 
     public string ToolTipText { get => ToolTip.GetTip(this) as string; set => ToolTip.SetTip(this, string.IsNullOrEmpty(value) ? null : value); }
 
-    public bool Checked { get => IsChecked == true; set => IsChecked = value; }
+    public new bool Checked { get => IsChecked == true; set => IsChecked = value; }
     public bool Enabled { get => IsEnabled; set => IsEnabled = value; }
     public bool Visible { get => IsVisible; set => IsVisible = value; }
 }
 
-/// <summary>Simple replacement for the WinForms <c>GroupBox</c>: header text above a bordered content area.</summary>
+/// <summary>Simple replacement for the WinForms <c>GroupBox</c>: header text above a bordered content area (template built in code so every window can use it).</summary>
 public class GroupPanel : ContentControl
 {
     public static readonly StyledProperty<string> HeaderProperty = AvaloniaProperty.Register<GroupPanel, string>(nameof(Header));
     public string Header { get => GetValue(HeaderProperty); set => SetValue(HeaderProperty, value); }
     protected override Type StyleKeyOverride => typeof(GroupPanel);
     public bool Enabled { get => IsEnabled; set => IsEnabled = value; }
+
+    public GroupPanel()
+    {
+        Padding = new Thickness(6, 2, 6, 6);
+        Template = new Avalonia.Controls.Templates.FuncControlTemplate<GroupPanel>((owner, scope) =>
+        {
+            var title = new TextBlock { Margin = new Thickness(0, 0, 0, 4), FontWeight = FontWeight.SemiBold, Opacity = 0.85 };
+            title.Bind(TextBlock.TextProperty, owner.GetObservable(HeaderProperty));
+            DockPanel.SetDock(title, Dock.Top);
+            var presenter = new ContentPresenter { Name = "PART_ContentPresenter" };
+            presenter.Bind(ContentPresenter.ContentProperty, owner.GetObservable(ContentProperty));
+            presenter.Bind(ContentPresenter.ContentTemplateProperty, owner.GetObservable(ContentTemplateProperty));
+            var dock = new DockPanel();
+            dock.Children.Add(title);
+            dock.Children.Add(presenter);
+            var border = new Border { BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(3), Child = dock };
+            border.Bind(Border.PaddingProperty, owner.GetObservable(PaddingProperty));
+            border.Bind(Border.BorderBrushProperty, border.GetResourceObservable("MagePrimaryOutlineBrush"));
+            return border;
+        });
+    }
 }
 
 /// <summary>CheckBox with the WinForms <c>Checked</c>/<c>Enabled</c> properties (the main window code is ported 1:1).</summary>
 public class OptionCheckBox : CheckBox
 {
     protected override Type StyleKeyOverride => typeof(CheckBox);
-    public bool Checked { get => IsChecked == true; set => IsChecked = value; }
+    public new bool Checked { get => IsChecked == true; set => IsChecked = value; }
     public bool Enabled { get => IsEnabled; set => IsEnabled = value; }
 }
