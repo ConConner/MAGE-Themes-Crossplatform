@@ -43,8 +43,11 @@ public class TestRoomHelpTests
 
     private static FormMain MainFor(int area, int room, string romPath)
     {
-        FormMain main = ToolsTestUtil.MainWithRoom(area, room);
-        typeof(FormMain).GetProperty("filename").GetSetMethod(true).Invoke(main, new object[] { romPath });
+        // the real window opens the ROM file like a user would (sets filename, loads the room)
+        var main = new FormMain { SkipUnsavedChangesPrompt = true };
+        main.Show();
+        main.OpenROM(romPath);
+        main.JumpToRoom(area, room);
         return main;
     }
 

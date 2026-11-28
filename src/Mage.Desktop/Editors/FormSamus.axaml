@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:rom="using:mage.Bookmarks"
         xmlns:ui="using:mage.UI"
         xmlns:c="using:mage.Controls"
         x:Class="mage.FormSamus"
@@ -71,13 +72,13 @@
               <TextBlock Grid.Row="2" Grid.Column="0" Name="label_animation" Text="Animation:" VerticalAlignment="Center" />
               <ComboBox Grid.Row="2" Grid.Column="2" Grid.ColumnSpan="3" Name="comboBox_animation" HorizontalAlignment="Stretch" SelectionChanged="comboBox_animation_SelectedIndexChanged" />
               <TextBlock Grid.Row="4" Grid.Column="0" Name="label_animOffset" Text="Offset:" VerticalAlignment="Center" />
-              <c:HexTextBox Grid.Row="4" Grid.Column="2" Name="textBox_animOffset" />
+              <c:HexTextBox Grid.Row="4" Grid.Column="2" Name="textBox_animOffset" rom:RecentOffsetsMenu.ValueBox="True" />
               <Button Grid.Row="4" Grid.Column="4" Name="button_go" Content="Go" Width="60" HorizontalContentAlignment="Center" Click="button_go_Click" />
               <TextBlock Grid.Row="6" Grid.Column="0" Name="label_palettePreset" Text="Palette:" VerticalAlignment="Center" />
               <ComboBox Grid.Row="6" Grid.Column="2" Grid.ColumnSpan="3" Name="comboBox_palettePreset" HorizontalAlignment="Stretch" SelectionChanged="comboBox_palettePreset_SelectedIndexChanged" />
               <TextBlock Grid.Row="8" Grid.Column="0" Name="label_palOffset" Text="Pal. Data:" VerticalAlignment="Center" />
               <Grid Grid.Row="8" Grid.Column="2" Grid.ColumnSpan="3" ColumnDefinitions="*,6,Auto,6,Auto">
-                <c:HexTextBox Grid.Column="0" Name="textBox_palOffset" />
+                <c:HexTextBox Grid.Column="0" Name="textBox_palOffset" rom:RecentOffsetsMenu.ValueBox="True" />
                 <Button Grid.Column="2" Name="button_loadPalette" Content="Load" Width="50" HorizontalContentAlignment="Center" Click="button_loadPalette_Click" />
                 <Button Grid.Column="4" Name="button_editPalette" Content="Edit" Width="50" HorizontalContentAlignment="Center" Click="button_editPal_Click" />
               </Grid>
@@ -113,7 +114,7 @@
             <Grid ColumnDefinitions="Auto,6,*,6,Auto" RowDefinitions="Auto,4,Auto,4,Auto,10,Auto,4,Auto,4,Auto,10,Auto,4,Auto">
               <!-- top -->
               <TextBlock Grid.Row="0" Grid.Column="0" Name="label_top" Text="Top:" VerticalAlignment="Center" />
-              <c:HexTextBox Grid.Row="0" Grid.Column="2" Name="textBox_topOffset" />
+              <c:HexTextBox Grid.Row="0" Grid.Column="2" Name="textBox_topOffset" rom:RecentOffsetsMenu.ValueBox="True" />
               <Button Grid.Row="0" Grid.Column="4" Name="button_topUnique" Content="Make Unique" HorizontalContentAlignment="Center" Click="button_topUnique_Click" />
               <TextBlock Grid.Row="2" Grid.Column="0" Name="label_topTiles" Text="Tiles:" VerticalAlignment="Center" />
               <StackPanel Grid.Row="2" Grid.Column="2" Grid.ColumnSpan="3" Orientation="Horizontal" Spacing="6">
@@ -123,7 +124,7 @@
               <TextBlock Grid.Row="4" Grid.Column="2" Grid.ColumnSpan="3" Classes="shared" Name="label_topShared" Text="" />
               <!-- bottom -->
               <TextBlock Grid.Row="6" Grid.Column="0" Name="label_bottom" Text="Bottom:" VerticalAlignment="Center" />
-              <c:HexTextBox Grid.Row="6" Grid.Column="2" Name="textBox_bottomOffset" />
+              <c:HexTextBox Grid.Row="6" Grid.Column="2" Name="textBox_bottomOffset" rom:RecentOffsetsMenu.ValueBox="True" />
               <Button Grid.Row="6" Grid.Column="4" Name="button_bottomUnique" Content="Make Unique" HorizontalContentAlignment="Center" Click="button_bottomUnique_Click" />
               <TextBlock Grid.Row="8" Grid.Column="0" Name="label_bottomTiles" Text="Tiles:" VerticalAlignment="Center" />
               <StackPanel Grid.Row="8" Grid.Column="2" Grid.ColumnSpan="3" Orientation="Horizontal" Spacing="6">
@@ -133,7 +134,7 @@
               <TextBlock Grid.Row="10" Grid.Column="2" Grid.ColumnSpan="3" Classes="shared" Name="label_bottomShared" Text="" />
               <!-- OAM -->
               <TextBlock Grid.Row="12" Grid.Column="0" Name="label_oamOffset" Text="OAM:" VerticalAlignment="Center" />
-              <c:HexTextBox Grid.Row="12" Grid.Column="2" Name="textBox_oamOffset" />
+              <c:HexTextBox Grid.Row="12" Grid.Column="2" Name="textBox_oamOffset" rom:RecentOffsetsMenu.ValueBox="True" />
               <Button Grid.Row="12" Grid.Column="4" Name="button_oamUnique" Content="Make Unique" HorizontalContentAlignment="Center" Click="button_oamUnique_Click" />
               <TextBlock Grid.Row="14" Grid.Column="2" Grid.ColumnSpan="3" Classes="shared" Name="label_oamShared" Text="" />
             </Grid>

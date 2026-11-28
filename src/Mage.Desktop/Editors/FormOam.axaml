@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:rom="using:mage.Bookmarks"
         xmlns:ctl="using:mage.Controls"
         xmlns:ui="using:mage.UI"
         x:Class="mage.FormOam"
@@ -81,16 +82,16 @@
               <TextBlock Classes="groupTitle" Text="Data Control" />
               <Grid ColumnDefinitions="Auto,6,*,6,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="5">
                 <TextBlock Grid.Row="0" x:Name="label_imageOffset" Text="Graphics:" VerticalAlignment="Center" />
-                <ctl:HexTextBox Grid.Row="0" Grid.Column="2" x:Name="textBox_imageOffset" />
+                <ctl:HexTextBox Grid.Row="0" Grid.Column="2" x:Name="textBox_imageOffset" rom:RecentOffsetsMenu.ValueBox="True" />
                 <CheckBox Grid.Row="0" Grid.Column="4" x:Name="checkBox_compressed" Content="Compressed" IsCheckedChanged="checkBox_compressed_CheckedChanged" />
                 <TextBlock Grid.Row="1" x:Name="label_paletteOffset" Text="Palette:" VerticalAlignment="Center" />
-                <ctl:HexTextBox Grid.Row="1" Grid.Column="2" x:Name="textBox_palOffset" />
+                <ctl:HexTextBox Grid.Row="1" Grid.Column="2" x:Name="textBox_palOffset" rom:RecentOffsetsMenu.ValueBox="True" />
                 <StackPanel Grid.Row="1" Grid.Column="4" Orientation="Horizontal" Spacing="4">
                   <Button x:Name="button_decreasePalette" Classes="small" Content="-" Click="button_decreasePalette_Click" />
                   <Button x:Name="button_increasePalette" Classes="small" Content="+" Click="button_increasePalette_Click" />
                 </StackPanel>
                 <TextBlock Grid.Row="2" x:Name="label_OAMOffset" Text="OAM:" VerticalAlignment="Center" />
-                <ctl:HexTextBox Grid.Row="2" Grid.Column="2" x:Name="textBox_oamOffset" />
+                <ctl:HexTextBox Grid.Row="2" Grid.Column="2" x:Name="textBox_oamOffset" rom:RecentOffsetsMenu.ValueBox="True" />
                 <Button Grid.Row="2" Grid.Column="4" x:Name="button_imageGo" Content="Go" MinWidth="76" HorizontalContentAlignment="Center" Click="button_go_Click" />
               </Grid>
             </StackPanel>

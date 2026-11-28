@@ -264,7 +264,7 @@ public class IntegrationTests
         TestUtil.CloseAllWindows();
         var main = new FormMain();
         main.Show();
-        AppState.VibecodedFeatures = true;     // -> FormMain.Instance.UpdateVibecodedFeatures() (no-op in the stub, must not throw)
+        AppState.VibecodedFeatures = true;     // -> FormMain.Instance.UpdateVibecodedFeatures() (must not throw)
         AppState.VibecodedFeatures = false;
         RaiseStaticEvent(typeof(BackupService), "BackupRequested");    // thread-pool event -> posted to the UI thread -> FormMain.CreateBackup()
         HeadlessTestHelper.Pump();
@@ -304,7 +304,7 @@ public class IntegrationTests
     }
 
     [AvaloniaFact]
-    public void MainWindowStubOpensRomsAndImplementsTheCoreInterfaces()
+    public void MainWindowOpensRomsAndImplementsTheCoreInterfaces()
     {
         TestUtil.CloseAllWindows();
         var main = new FormMain();
@@ -317,7 +317,7 @@ public class IntegrationTests
         Assert.False(options.ViewSprites);
         Assert.IsAssignableFrom<Editor>(main);
 
-        var menu = main.FindControl<Menu>("menuStrip");   // WP-Main: the real menu bar replaced the stub's Debug menu
+        var menu = main.FindControl<Menu>("menuStrip");
         Assert.Equal(7, menu.Items.OfType<MenuItem>().Count());
 
         Assert.True(FormMain.FindOpenForm(typeof(FormMain), false));
@@ -333,7 +333,7 @@ public class IntegrationTests
             Assert.Equal(path, main.filename);
             Assert.Equal("test.gba - MAGE", main.Title);
             Assert.NotNull(ROM.Stream);
-            HeadlessTestHelper.Screenshot(main, "formmain-stub-rom.png");
+            HeadlessTestHelper.Screenshot(main, "formmain-rom.png");
         });
 
         main.Close();

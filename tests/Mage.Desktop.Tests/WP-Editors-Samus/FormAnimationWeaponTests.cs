@@ -314,7 +314,7 @@ public class FormWeaponTests
     }
 
     [AvaloniaFact]
-    public void EditButtonsOpenTheGraphicsAndPaletteEditorsThroughTheStubApi()
+    public void EditButtonsOpenTheGraphicsAndPaletteEditors()
     {
         Assert.True(HeadlessTestHelper.WithRom(() =>
         {

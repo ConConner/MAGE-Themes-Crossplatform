@@ -11,11 +11,11 @@ namespace mage.Desktop.Tests.WpEditorsMisc;
 
 public class FormHeaderTests
 {
-    /// <summary>The window stub of FormMain never loads a room: give it one (what the real FormMain does after opening a ROM).</summary>
+    /// <summary>A main window without a loaded ROM file but with a current room (the editors only need <c>main.Room</c>); the room setter is public like in the original.</summary>
     internal static FormMain MainWithRoom(int area, int room)
     {
         var main = new FormMain { SkipUnsavedChangesPrompt = true };   // (the real window would ask to save the ROM edited by the test when it is closed)
-        typeof(FormMain).GetProperty("Room").GetSetMethod(true).Invoke(main, new object[] { new Room(area, room) });
+        main.Room = new Room(area, room);
         return main;
     }
 

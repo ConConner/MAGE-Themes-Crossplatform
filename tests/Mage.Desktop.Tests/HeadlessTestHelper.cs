@@ -11,10 +11,6 @@ namespace mage.Desktop.Tests;
 /// <summary>Shared constants and helpers for headless UI tests.</summary>
 public static class HeadlessTestHelper
 {
-    /// <summary>Skip reason for tests that need the real <c>mage.Drawing</c> implementation (Bitmap bodies were API stubs when the UI foundation was written).
-    /// Remove the Skip once Mage.Drawing is merged.</summary>
-    public const string NeedsDrawing = "needs Mage.Drawing implementation";
-
     /// <summary>Directory for screenshots (never inside the repository: they may show ROM graphics).</summary>
     public static string ScreenshotDirectory { get; } = Environment.GetEnvironmentVariable("MAGE_SCREENSHOT_DIR") ?? "/tmp/mage-screens";
 
