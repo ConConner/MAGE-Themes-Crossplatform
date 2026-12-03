@@ -474,6 +474,12 @@ public class FormOptionTests
             Assert.False(Find<CheckBox>(p2, "checkBox_breakable").IsChecked);
             Assert.True(main.menuItem_defaultClipValues.IsChecked);
             Assert.False(main.menuItem_defaultClipBreakable.IsChecked);
+            // "Hide air values" is an application setting (on by default)
+            bool hideAir = Program.Config.HideAirClipValues;
+            Assert.Equal(hideAir, Find<CheckBox>(p2, "checkBox_hideAirValues").IsChecked);
+            Find<CheckBox>(p2, "checkBox_hideAirValues").IsChecked = !hideAir;
+            Assert.Equal(!hideAir, Program.Config.HideAirClipValues);
+            Find<CheckBox>(p2, "checkBox_hideAirValues").IsChecked = hideAir;
             f2.Close();
         }
         finally { Hex.ToHex = saved; TestUtil.CloseAllWindows(); }

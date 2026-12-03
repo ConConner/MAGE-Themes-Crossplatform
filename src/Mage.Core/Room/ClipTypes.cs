@@ -541,6 +541,10 @@ public class ClipTypes
                 int u = x * 16;
                 int v = y * 16;
                 ushort clipVal = clip.blocks[x, y];
+
+                // Don't draw air clipdata
+                if (clipVal == 0 && AppState.Config.HideAirClipValues) continue;
+
                 // fill with color
                 SolidBrush sb = new SolidBrush(GetColorFromHue(clipVal));
                 g.FillRectangle(sb, u, v, 16, 16);

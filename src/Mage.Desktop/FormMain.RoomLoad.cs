@@ -490,6 +490,12 @@ public partial class FormMain
         roomView.RedrawAll();
     }
 
+    public void RedrawRoom()
+    {
+        if (room == null) return;
+        roomView.RedrawAll();
+    }
+
     public void UpdateRoomNumbers()
     {
         // PORT-NOTE: replacing an item of an Avalonia ComboBox drops the selection (WinForms kept it) -> restore it without reloading the room

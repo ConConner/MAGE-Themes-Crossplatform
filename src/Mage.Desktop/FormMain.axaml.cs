@@ -237,6 +237,9 @@ public partial class FormMain
 
     private void recentItem_Click(object sender, RoutedEventArgs e)
     {
+        // PORT-NOTE: opening the ROM rebuilds the recent files list, which detaches the clicked item from the menu before Avalonia can
+        // close it (the menu stayed open), so the menu is closed first.
+        menuStrip.Close();
         if (!CheckUnsaved()) { return; }
 
         // open ROM

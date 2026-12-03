@@ -159,7 +159,8 @@ public class TestRoomHelpTests
             ToolsTestUtil.Light();
             FormMain main = ToolsTestUtil.MainWithRoom(0, 1);
             var save = new sRamMf { CurrentEnergy = 299, MaxEnergy = 399, SecurityHatchLevel = SecurityHatchLevel.Level2, EventCounter = 0x12, DebugMenu = true };
-            var form = new FormTestRoomFusion(main, save);
+            save.BeamStatus |= BeamStatus.IceBeam;
+            var form = new FormTestRoomFusion(main, save) { Width = 720, Height = 552 };
             form.Show();
             HeadlessTestHelper.Pump();
             ToolsTestUtil.Shot(form, "FormTestRoomFusion-light");
@@ -171,7 +172,23 @@ public class TestRoomHelpTests
             Assert.Equal(Hex.ToString(0x12), form.FindControl<TextBox>("textBox_event").Text);
             Assert.Equal(2, form.FindControl<ComboBox>("cbb_lock_level").SelectedIndex);
             Assert.True(form.FindControl<PictureBoxInterpolation>("chb_debug").Checked);
+            Assert.True(form.FindControl<PictureBoxInterpolation>("chb_ice").Checked);
 
+            // the value boxes keep their game colours (and so hide the values on the picture) while hovered or focused, and are 23 high
+            var energy = form.FindControl<TextBox>("txb_energy_cur");
+            var missile = form.FindControl<TextBox>("txb_missile_max");
+            Assert.Equal(23, energy.Bounds.Height);
+            energy.Focus();
+            var hover = Avalonia.VisualExtensions.TranslatePoint(missile, new Avalonia.Point(missile.Bounds.Width - 4, 4), form)!.Value;
+            Avalonia.Headless.HeadlessWindowExtensions.MouseMove(form, hover);
+            byte[] px = RenderUtil.Capture(form, out int pw, out _);
+            Assert.True(missile.IsPointerOver);
+            var focusedPx = Avalonia.VisualExtensions.TranslatePoint(energy, new Avalonia.Point(4, 4), form)!.Value;
+            Assert.Equal(System.Drawing.Color.FromArgb(0x21, 0x21, 0x4A), RenderUtil.PixelAt(px, pw, (int)focusedPx.X, (int)focusedPx.Y));
+            Assert.Equal(System.Drawing.Color.FromArgb(0x21, 0x21, 0x4A), RenderUtil.PixelAt(px, pw, (int)hover.X, (int)hover.Y));
+
+            form.FindControl<PictureBoxInterpolation>("chb_ice").PerformClick();
+            Assert.False(save.BeamStatus.HasFlag(BeamStatus.IceBeam));
             form.FindControl<PictureBoxInterpolation>("chb_wave").PerformClick();
             form.FindControl<PictureBoxInterpolation>("chb_diffusion").PerformClick();
             form.FindControl<PictureBoxInterpolation>("chb_gravity").PerformClick();

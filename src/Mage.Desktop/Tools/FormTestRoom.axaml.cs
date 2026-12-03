@@ -67,6 +67,7 @@ public partial class FormTestRoom : MageDialog
         {
             tb.Background = back;
             tb.Foreground = fore;
+            tb.CaretBrush = fore;
             tb.FontFamily = font;
             tb.BorderThickness = new Avalonia.Thickness(0);
         }

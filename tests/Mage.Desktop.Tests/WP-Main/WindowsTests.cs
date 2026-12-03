@@ -114,6 +114,11 @@ public class WindowsTests
             HeadlessTestHelper.Pump();
             Shot(win, "FormEditDoor");
             Door before = (Door)main.Room.doorList[0].Copy();
+            // all door types are listed (designer items + game specific ones) and the door's type is selected
+            var type = win.Find<ComboBox>("comboBox_type");
+            Assert.Equal(Version.IsMF ? 4 : 6, type.ItemCount);
+            Assert.Equal("Area connection", type.Items[0]);
+            Assert.Equal((before.type & 0xF) - 1, type.SelectedIndex);
             win.Find<TextBox>("textBox_xExitDistance").Text = "10";
             win.Find<TextBox>("textBox_yExitDistance").Text = "F0";
             win.Find<TextBox>("textBox_height").Text = Hex.ToString(before.yEnd - before.yStart + 2);
@@ -124,6 +129,7 @@ public class WindowsTests
             Assert.Equal(0x10, after.xExitDistance);
             Assert.Equal(0xF0, after.yExitDistance);
             Assert.Equal(before.yEnd + 1, after.yEnd);
+            Assert.Equal(before.type & 0xF, after.type & 0xF);
             Assert.True(main.Room.undoRedo.CanUndo);
 
             // invalid values are reported, not thrown

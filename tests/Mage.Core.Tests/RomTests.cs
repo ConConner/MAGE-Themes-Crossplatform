@@ -232,6 +232,43 @@ public class RomTests
         Assert.True(anyColour);
     }
 
+    [RomDrawingFact]
+    public void ClipValuesOfAirAreHiddenWhenEnabled()
+    {
+        using var rom = new RomFixture();
+        bool saved = AppState.Config.HideAirClipValues;
+        try
+        {
+            Room room = new Room(0, 0);
+            ushort[,] blocks = room.Clip.blocks;
+            (int x, int y) air = (-1, -1), solid = (-1, -1);
+            for (int y = 0; y < room.Height; y++)
+                for (int x = 0; x < room.Width; x++)
+                {
+                    if (blocks[x, y] == 0 && air.x < 0) air = (x, y);
+                    if (blocks[x, y] != 0 && solid.x < 0) solid = (x, y);
+                }
+            Assert.True(air.x >= 0 && solid.x >= 0);
+
+            System.Drawing.Color Draw(bool hide, (int x, int y) block)
+            {
+                AppState.Config.HideAirClipValues = hide;
+                var image = new mage.Drawing.Bitmap(room.Width * 16, room.Height * 16, mage.Drawing.PixelFormat.Format32bppArgb);
+                using (var g = mage.Drawing.Graphics.FromImage(image))
+                {
+                    g.Clear(System.Drawing.Color.Magenta);
+                    room.backgrounds.clipTypes.DrawValues(g, new System.Drawing.Rectangle(0, 0, image.Width, image.Height));
+                }
+                return image.GetPixel(block.x * 16 + 1, block.y * 16 + 1);
+            }
+
+            Assert.Equal(System.Drawing.Color.Magenta.ToArgb(), Draw(true, air).ToArgb());
+            Assert.NotEqual(System.Drawing.Color.Magenta.ToArgb(), Draw(false, air).ToArgb());
+            Assert.NotEqual(System.Drawing.Color.Magenta.ToArgb(), Draw(true, solid).ToArgb());
+        }
+        finally { AppState.Config.HideAirClipValues = saved; }
+    }
+
     private sealed class AllOff : mage.Platform.IRoomViewOptions
     {
         public int EnemySet => 0;

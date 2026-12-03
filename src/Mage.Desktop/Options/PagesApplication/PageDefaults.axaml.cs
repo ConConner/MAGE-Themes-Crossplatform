@@ -21,6 +21,7 @@ public partial class PageDefaults : UserControl, IReloadablePage
         checkBox_values.IsCheckedChanged += checkBox_values_CheckedChanged;
         radio_hex.IsCheckedChanged += radio_hex_CheckedChanged;
         checkBox_hideTooltips.IsCheckedChanged += checkBox_hideTooltips_CheckedChanged;
+        checkBox_hideAirValues.IsCheckedChanged += checkBox_hideAirValues_CheckedChanged;
 
         // This page uses a very stupid workaround to set these values because Biospark made bad decisions
         LoadPage();
@@ -55,6 +56,8 @@ public partial class PageDefaults : UserControl, IReloadablePage
             checkBox_screenOutlines.IsChecked = Checked(p.menuItem_defaultScreens);
             checkBox_hideTooltips.IsChecked = Checked(p.menuItem_tooltips);
         }
+
+        checkBox_hideAirValues.IsChecked = Program.Config.HideAirClipValues;
 
         radio_hex.IsChecked = Hex.ToHex;
         radio_dec.IsChecked = !Hex.ToHex;
@@ -103,6 +106,13 @@ public partial class PageDefaults : UserControl, IReloadablePage
         if (p == null) return;
         p.menuItem_tooltips.IsChecked = hide;
         p.HideTooltips(hide);
+    }
+
+    private void checkBox_hideAirValues_CheckedChanged(object sender, RoutedEventArgs e)
+    {
+        if (init) return;
+        Program.Config.HideAirClipValues = checkBox_hideAirValues.IsChecked == true;
+        Parent?.RedrawRoom();
     }
 
     private void checkBox_breakable_CheckedChanged(object sender, RoutedEventArgs e)

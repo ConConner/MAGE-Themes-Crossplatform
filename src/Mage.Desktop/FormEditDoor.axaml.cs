@@ -61,7 +61,10 @@ namespace mage
 
             Door door = room.doorList[doorNum];
 
-            // type
+            // type (the first three come from the designer in the original)
+            comboBox_type.Items.Add("Area connection");
+            comboBox_type.Items.Add("No hatch");
+            comboBox_type.Items.Add("Open hatch");
             if (Version.IsMF)
             {
                 comboBox_type.Items.Add("Hatch (can lock)");

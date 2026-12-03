@@ -20,6 +20,7 @@
             <CheckBox Name="checkBox_collision" Content="View collision outlines" />
             <CheckBox Name="checkBox_breakable" Content="View breakable blocks" />
             <CheckBox Name="checkBox_values" Content="View block values" />
+            <CheckBox Name="checkBox_hideAirValues" Content="Hide air values" />
           </StackPanel>
         </opt:OptionGroup>
         <opt:OptionGroup Name="group_roomObjects" Grid.Column="2" Header="Room Objects">
