@@ -28,7 +28,7 @@ public partial class FormTestRoomFusion : MageDialog
 
         btn_play.Click += button_go_Click;
         btn_cancel.Click += button_cancel_Click;
-        foreach (PictureBoxInterpolation pb in new[] { chb_charge, chb_wide, chb_plasma, chb_wave })
+        foreach (PictureBoxInterpolation pb in new[] { chb_charge, chb_wide, chb_plasma, chb_wave, chb_ice })
             pb.Click += chb_beam_status_Clicked;
         foreach (PictureBoxInterpolation pb in new[] { chb_missile, chb_super, chb_ice_missiles, chb_diffusion, chb_bombs, chb_pbs })
             pb.Click += chb_missile_bomb_status_Clicked;
@@ -50,7 +50,7 @@ public partial class FormTestRoomFusion : MageDialog
         pbx_lock_display.Picture = Properties.Resources.lock_fusion_0;
         btn_play.Picture = Properties.Resources.test_play_fusion;
         btn_cancel.Picture = Properties.Resources.test_cancel_fusion;
-        foreach (PictureBoxInterpolation pb in new[] { chb_wide, chb_charge, chb_ice_missiles, chb_wave, chb_plasma, chb_varia, chb_gravity, chb_morph,
+        foreach (PictureBoxInterpolation pb in new[] { chb_wide, chb_charge, chb_ice, chb_ice_missiles, chb_wave, chb_plasma, chb_varia, chb_gravity, chb_morph,
             chb_diffusion, chb_speed, chb_hijump, chb_screw, chb_space, chb_super, chb_pbs })
         {
             pb.Picture = Properties.Resources.item_disabled_fusion;
@@ -74,11 +74,13 @@ public partial class FormTestRoomFusion : MageDialog
         {
             tb.Background = numBack;
             tb.Foreground = numFore;
+            tb.CaretBrush = numFore;
         }
         foreach (TextBox tb in new[] { textBox_xPos, textBox_yPos, textBox_event })
         {
             tb.Background = posBack;
             tb.Foreground = posFore;
+            tb.CaretBrush = posFore;
         }
         foreach (TextBox tb in new[] { txb_missile_cur, txb_missile_max, txb_energy_cur, txb_energy_max, txb_power_cur, txb_power_max,
             textBox_xPos, textBox_yPos, textBox_event })
@@ -116,6 +118,7 @@ public partial class FormTestRoomFusion : MageDialog
         if (save.BeamStatus.HasFlag(BeamStatus.WideBeam)) ItemToggle(chb_wide);
         if (save.BeamStatus.HasFlag(BeamStatus.PlasmaBeam)) ItemToggle(chb_plasma);
         if (save.BeamStatus.HasFlag(BeamStatus.WaveBeam)) ItemToggle(chb_wave);
+        if (save.BeamStatus.HasFlag(BeamStatus.IceBeam)) ItemToggle(chb_ice);
 
         if (save.MissileBombStatus.HasFlag(MissileBombStatus.Missiles)) ItemToggle(chb_missile);
         if (save.MissileBombStatus.HasFlag(MissileBombStatus.SuperMissiles)) ItemToggle(chb_super);

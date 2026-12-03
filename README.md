@@ -22,7 +22,7 @@
 
 MAGE X Themes is a **separate fork** of [MAGE Themes](https://github.com/ConConner/MAGE-Themes) that runs on
 **Windows, Linux and macOS**. The Windows-only WinForms UI of MAGE Themes was ported to [Avalonia](https://avaloniaui.net/);
-the editor features match **MAGE Themes 1.27.0**. MAGE X Themes has its own version numbers (starting at 1.0.0) and its own releases.
+the editor features match **MAGE Themes 1.28.0**. MAGE X Themes has its own version numbers (starting at 1.0.0) and its own releases.
 
 File formats (ROM edits, `.proj` project files, bookmarks, themes, settings) are unchanged and compatible with MAGE Themes.
 
