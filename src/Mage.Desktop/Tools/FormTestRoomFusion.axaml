@@ -9,14 +9,19 @@
   <!-- PORT-NOTE: the original is a fixed 720x552 picture (status screen) with controls placed on it, so a Canvas inside a Viewbox
        is used here (scales with the window) instead of Grid/StackPanel. -->
   <Window.Styles>
+    <!-- Original: FlatTextBox, fixed 23px high, 16pt game font, no border. -->
     <Style Selector="TextBox.game">
       <Setter Property="BorderThickness" Value="0" />
-      <Setter Property="Padding" Value="2,0" />
-      <Setter Property="VerticalContentAlignment" Value="Center" />
-      <Setter Property="FontSize" Value="20" />
+      <Setter Property="Padding" Value="2,4,2,0" />
+      <Setter Property="VerticalContentAlignment" Value="Top" />
+      <Setter Property="FontSize" Value="21.333" />
       <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Height" Value="23" />
     </Style>
+    <!-- Fluent replaces the background while hovered (semi-transparent) or focused (white); the game colours must stay (they hide the
+         values drawn on the status screen picture). -->
     <Style Selector="TextBox.game:focus /template/ Border#PART_BorderElement, TextBox.game:pointerover /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="{Binding $parent[TextBox].Background}" />
       <Setter Property="BorderThickness" Value="0" />
     </Style>
   </Window.Styles>
@@ -43,15 +48,15 @@
       <local:PictureBoxInterpolation x:Name="chb_pbs" Canvas.Left="480" Canvas.Top="153" Width="21" Height="21" Tag="PowerBombs" Cursor="Hand" />
       <local:PictureBoxInterpolation x:Name="chb_missile" Canvas.Left="48" Canvas.Top="294" Width="21" Height="21" Tag="Missiles" Cursor="Hand" />
       <local:PictureBoxInterpolation x:Name="chb_debug" Canvas.Left="480" Canvas.Top="462" Width="21" Height="21" Tag="SpaceJump" Cursor="Hand" />
-      <TextBox x:Name="textBox_xPos" Classes="game" Canvas.Left="74" Canvas.Top="438" Width="44" Height="30" />
-      <TextBox x:Name="textBox_yPos" Classes="game" Canvas.Left="146" Canvas.Top="438" Width="44" Height="30" />
-      <TextBox x:Name="txb_missile_cur" Classes="game" Canvas.Left="308" Canvas.Top="73" Width="73" Height="30" />
-      <TextBox x:Name="txb_missile_max" Classes="game" Canvas.Left="407" Canvas.Top="73" Width="70" Height="30" />
-      <TextBox x:Name="txb_energy_cur" Classes="game" Canvas.Left="43" Canvas.Top="73" Width="98" Height="30" />
-      <TextBox x:Name="txb_energy_max" Classes="game" Canvas.Left="167" Canvas.Top="73" Width="94" Height="30" />
-      <TextBox x:Name="txb_power_cur" Classes="game" Canvas.Left="548" Canvas.Top="73" Width="50" Height="30" />
-      <TextBox x:Name="txb_power_max" Classes="game" Canvas.Left="624" Canvas.Top="73" Width="47" Height="30" />
-      <TextBox x:Name="textBox_event" Classes="game" Canvas.Left="564" Canvas.Top="485" Width="107" Height="30" />
+      <TextBox x:Name="textBox_xPos" Classes="game" Canvas.Left="74" Canvas.Top="438" Width="44" TextAlignment="Left" MaxLength="2" />
+      <TextBox x:Name="textBox_yPos" Classes="game" Canvas.Left="146" Canvas.Top="438" Width="44" TextAlignment="Left" MaxLength="2" />
+      <TextBox x:Name="txb_missile_cur" Classes="game" Canvas.Left="308" Canvas.Top="73" Width="73" TextAlignment="Right" MaxLength="4" />
+      <TextBox x:Name="txb_missile_max" Classes="game" Canvas.Left="407" Canvas.Top="73" Width="70" TextAlignment="Left" MaxLength="4" />
+      <TextBox x:Name="txb_energy_cur" Classes="game" Canvas.Left="43" Canvas.Top="73" Width="98" TextAlignment="Right" MaxLength="4" />
+      <TextBox x:Name="txb_energy_max" Classes="game" Canvas.Left="167" Canvas.Top="73" Width="94" TextAlignment="Left" MaxLength="4" />
+      <TextBox x:Name="txb_power_cur" Classes="game" Canvas.Left="548" Canvas.Top="73" Width="50" TextAlignment="Right" MaxLength="2" />
+      <TextBox x:Name="txb_power_max" Classes="game" Canvas.Left="624" Canvas.Top="73" Width="47" TextAlignment="Left" MaxLength="2" />
+      <TextBox x:Name="textBox_event" Classes="game" Canvas.Left="564" Canvas.Top="485" Width="107" TextAlignment="Left" MaxLength="2" />
       <local:PictureBoxInterpolation x:Name="pbx_lock_display" Canvas.Left="48" Canvas.Top="516" Width="282" Height="18" />
       <ComboBox x:Name="cbb_lock_level" Canvas.Left="142" Canvas.Top="485" Width="121" SelectedIndex="0">
         <ComboBoxItem Content="LV0 (White)" />

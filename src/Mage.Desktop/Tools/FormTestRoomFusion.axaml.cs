@@ -74,11 +74,13 @@ public partial class FormTestRoomFusion : MageDialog
         {
             tb.Background = numBack;
             tb.Foreground = numFore;
+            tb.CaretBrush = numFore;
         }
         foreach (TextBox tb in new[] { textBox_xPos, textBox_yPos, textBox_event })
         {
             tb.Background = posBack;
             tb.Foreground = posFore;
+            tb.CaretBrush = posFore;
         }
         foreach (TextBox tb in new[] { txb_missile_cur, txb_missile_max, txb_energy_cur, txb_energy_max, txb_power_cur, txb_power_max,
             textBox_xPos, textBox_yPos, textBox_event })
