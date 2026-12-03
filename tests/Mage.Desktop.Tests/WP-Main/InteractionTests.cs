@@ -351,6 +351,38 @@ public class InteractionTests
     }
 
     [AvaloniaFact]
+    public void ClickingARecentFileClosesTheMenu()
+    {
+        if (!HasRom) return;
+        WithTwoRoms((romUi, romCore, ui) =>
+        {
+            var main = MainTestHelper.OpenMain(romUi);
+            main.OpenROM(romCore);   // romUi is now the second recent file
+            HeadlessTestHelper.Pump();
+            var file = main.Find<MenuItem>("menuStrip_file");
+            var recent = main.Find<MenuItem>("menuItem_recentFiles");
+
+            // a real click: open File > Recent Files and click the entry with the mouse
+            main.Click(file, 5, 5);
+            Assert.True(file.IsSubMenuOpen);
+            recent.IsSubMenuOpen = true;
+            HeadlessTestHelper.Pump();
+            var item = recent.Items.OfType<MenuItem>().First(i => (string)i.Tag == romUi);
+            var popup = TopLevel.GetTopLevel(item)!;
+            Avalonia.Point p = Avalonia.VisualExtensions.TranslatePoint(item, new Avalonia.Point(10, 5), popup)!.Value;
+            popup.MouseMove(p);
+            popup.MouseDown(p, MouseButton.Left);
+            popup.MouseUp(p, MouseButton.Left);
+            HeadlessTestHelper.Pump();
+
+            Assert.Equal(romUi, Properties.Settings.Default.recentFiles[0]);
+            Assert.False(recent.IsSubMenuOpen);
+            Assert.False(file.IsSubMenuOpen);
+            Assert.False(main.Find<Menu>("menuStrip").IsOpen);
+        });
+    }
+
+    [AvaloniaFact]
     public void SettingsAreSavedOnCloseAndLoadedByTheNextWindow()
     {
         if (!HasRom) return;
