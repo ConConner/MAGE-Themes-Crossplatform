@@ -159,6 +159,7 @@ public class TestRoomHelpTests
             ToolsTestUtil.Light();
             FormMain main = ToolsTestUtil.MainWithRoom(0, 1);
             var save = new sRamMf { CurrentEnergy = 299, MaxEnergy = 399, SecurityHatchLevel = SecurityHatchLevel.Level2, EventCounter = 0x12, DebugMenu = true };
+            save.BeamStatus |= BeamStatus.IceBeam;
             var form = new FormTestRoomFusion(main, save);
             form.Show();
             HeadlessTestHelper.Pump();
@@ -171,7 +172,10 @@ public class TestRoomHelpTests
             Assert.Equal(Hex.ToString(0x12), form.FindControl<TextBox>("textBox_event").Text);
             Assert.Equal(2, form.FindControl<ComboBox>("cbb_lock_level").SelectedIndex);
             Assert.True(form.FindControl<PictureBoxInterpolation>("chb_debug").Checked);
+            Assert.True(form.FindControl<PictureBoxInterpolation>("chb_ice").Checked);
 
+            form.FindControl<PictureBoxInterpolation>("chb_ice").PerformClick();
+            Assert.False(save.BeamStatus.HasFlag(BeamStatus.IceBeam));
             form.FindControl<PictureBoxInterpolation>("chb_wave").PerformClick();
             form.FindControl<PictureBoxInterpolation>("chb_diffusion").PerformClick();
             form.FindControl<PictureBoxInterpolation>("chb_gravity").PerformClick();
