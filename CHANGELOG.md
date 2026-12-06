@@ -1,3 +1,10 @@
+## [1.1.1](https://github.com/ConConner/MAGE-Themes-Crossplatform/compare/v1.1.0...v1.1.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* macOS app zip unpacks straight to MAGE X Themes.app ([40e3ae9](https://github.com/ConConner/MAGE-Themes-Crossplatform/commit/40e3ae9c60fcdf76554679a5c41b09a835020443))
+
 # [1.1.0](https://github.com/ConConner/MAGE-Themes-Crossplatform/compare/v1.0.0...v1.1.0) (2026-12-03)
 
 
