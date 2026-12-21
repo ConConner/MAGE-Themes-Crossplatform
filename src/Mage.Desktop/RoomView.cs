@@ -10,6 +10,7 @@ using mage.Drawing;
 using mage.Warnings;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Pen = Avalonia.Media.Pen;
 using Brushes = Avalonia.Media.Brushes;
@@ -79,9 +80,10 @@ public class RoomView : UserControl
     private readonly RoomCanvas canvas;
 
     // rule warnings
-    private IReadOnlyDictionary<(int x, int y), List<ClipdataError>> errors;
+    private IReadOnlyList<RuleError> errors;
     private readonly List<DRect> errorRects = new();
-    public DPoint? HighlightedWarning = null;
+    /// <summary>Area of the warning selected in the warning list, in tile units.</summary>
+    public DRect? HighlightedWarning = null;
     private float pulsePhase;
     private int dashOffset;
 
@@ -90,9 +92,12 @@ public class RoomView : UserControl
         get
         {
             if (HighlightedWarning is null) return new DRect(-1, -1, 0, 0);
-            return new DRect((HighlightedWarning.Value.X * 16) << zoom, (HighlightedWarning.Value.Y * 16) << zoom, 16 << zoom, 16 << zoom);
+            return TileAreaToView(HighlightedWarning.Value);
         }
     }
+
+    private DRect TileAreaToView(DRect area) =>
+        new((area.X * 16) << zoom, (area.Y * 16) << zoom, (area.Width * 16) << zoom, (area.Height * 16) << zoom);
 
     // pens (original: GDI pens)
     private static readonly Avalonia.Media.Pen RedPen = new(Brushes.Red, 1);
@@ -316,11 +321,9 @@ public class RoomView : UserControl
         errorRects.Clear();
         if (errors is null) return;
 
-        foreach (var ((x, y), errList) in errors)
-        {
-            if (errList.Count <= 0) continue;
-            errorRects.Add(new DRect((x * 16) << zoom, (y * 16) << zoom, 16 << zoom, 16 << zoom));
-        }
+        // several warnings can share an area; draw each area once so the alpha doesn't stack
+        foreach (var area in errors.Select(e => e.Area).Distinct())
+            errorRects.Add(TileAreaToView(area));
     }
 
     // ---------------------------------------------------------------- pointer events (raised by the canvas)
@@ -429,7 +432,7 @@ public class RoomView : UserControl
             bool highlightedStillThere = false;
             foreach (DRect rect in view.errorRects)
             {
-                if (rect.Location == hl.Location)
+                if (rect == hl)
                 {
                     highlightedStillThere = true;
                     continue;

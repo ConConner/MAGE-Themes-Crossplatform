@@ -318,7 +318,7 @@ public class WindowsTests
                 for (r = 0; r < Version.RoomsPerArea[a] && found < 0; r++)
                 {
                     main.JumpToRoom(a, r);
-                    if (main.roomRuleValidator != null && main.roomRuleValidator.Errors.Any(kv => kv.Value.Count > 0)) found = 1;
+                    if (main.roomRuleValidator != null && main.roomRuleValidator.Errors.Count > 0) found = 1;
                 }
             if (found < 0) { o.WriteLine("no room with warnings in this ROM"); return; }
             a--; r--;
@@ -326,20 +326,54 @@ public class WindowsTests
             var panel = main.Find<ErrorListPanel>("errorList");
             Assert.True(panel.IsVisible);
             Assert.True(panel.Items.Count > 0);
-            Assert.Equal(main.roomRuleValidator.Errors.Values.Sum(l => l.Count), panel.Items.Count);
+            Assert.Equal(main.roomRuleValidator.Errors.Count, panel.Items.Count);
             panel.Collapsed = false;
             HeadlessTestHelper.Pump();
             Shot(main, "FormMain-warnings");
             var roomView = main.Find<RoomView>("roomView");
             Assert.Null(roomView.HighlightedWarning);
             panel.Activate(0);
-            Assert.Equal(new Point(panel.Items[0].X, panel.Items[0].Y), roomView.HighlightedWarning);
+            Assert.Equal(panel.Items[0].Area, roomView.HighlightedWarning);
 
             // fixing the block clears the warning list (the validator is updated by EditBlocks)
             Program.Config.WarningsEnabled = false;
             main.RoomRuleValidationSettingsChanged();
             Assert.False(panel.IsVisible);
             Assert.Null(AppState.RoomRuleValidator);
+        });
+    }
+
+    [AvaloniaFact]
+    public void DoorOutsideOfTheRoomIsAWarningThatFollowsUndo()
+    {
+        WithMain((main, ui) =>
+        {
+            Program.Config.WarningsEnabled = true;
+            main.RoomRuleValidationSettingsChanged();
+            Room room = main.Room;
+            if (room.doorList.Count == 0) { o.WriteLine("first room has no doors"); return; }
+            var validator = main.roomRuleValidator;
+            Assert.NotNull(validator);
+            int before = validator.ObjectErrors.Count;
+
+            // stretch the first door past the right border of the room
+            Door door = (Door)room.doorList[0].Copy();
+            door.xEnd = (byte)(room.Width + 1);
+            main.PerformAction(new mage.Actions.RoomEditor.EditRoomObject(door, 0, false));
+            HeadlessTestHelper.Pump();
+            var error = Assert.Single(validator.ObjectErrors.Skip(before));
+            Assert.IsType<mage.Warnings.Rules.ObjectOutOfBoundsRule>(error.Rule);
+            Assert.Equal(door.TileBounds, error.Area);
+            var panel = main.Find<ErrorListPanel>("errorList");
+            Assert.Contains(error, panel.Items);
+            panel.Activate(panel.Items.ToList().IndexOf(error));
+            Assert.Equal(door.TileBounds, main.Find<RoomView>("roomView").HighlightedWarning);
+
+            main.Room.undoRedo.Undo(main.Room);
+            HeadlessTestHelper.Pump();
+            Assert.Equal(before, validator.ObjectErrors.Count);
+            Program.Config.WarningsEnabled = false;
+            main.RoomRuleValidationSettingsChanged();
         });
     }
 }

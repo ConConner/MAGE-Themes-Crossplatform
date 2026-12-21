@@ -1138,8 +1138,8 @@ public partial class FormMain
 
     #endregion
 
-    private void errorList_ErrorActivated(ClipdataError obj)
+    private void errorList_ErrorActivated(RuleError obj)
     {
-        roomView.HighlightedWarning = new(obj.X, obj.Y);
+        roomView.HighlightedWarning = obj.Area;
     }
 }

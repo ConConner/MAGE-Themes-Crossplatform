@@ -21,14 +21,14 @@ public partial class ErrorListPanel : UserControl
 {
     private const int HeaderHeight = 24;
 
-    private ClipdataError[] _items = Array.Empty<ClipdataError>();
+    private RuleError[] _items = Array.Empty<RuleError>();
     private bool _collapsed;
     private double _expandedHeight = 160;
     private bool _suppressActivate;
     private RuleValidator _source;
     private Bitmap _icon;
 
-    public event Action<ClipdataError> ErrorActivated;
+    public event Action<RuleError> ErrorActivated;
 
     /// <summary>One row of the list.</summary>
     public sealed class Row
@@ -37,7 +37,7 @@ public partial class ErrorListPanel : UserControl
         public string Position { get; init; }
         public string Rule { get; init; }
         public string Message { get; init; }
-        public ClipdataError Error { get; init; }
+        public RuleError Error { get; init; }
     }
 
     public ErrorListPanel()
@@ -111,18 +111,17 @@ public partial class ErrorListPanel : UserControl
         SetErrors(validator.Errors);
     }
 
-    public void SetErrors(IReadOnlyDictionary<(int x, int y), List<ClipdataError>> errors)
+    public void SetErrors(IEnumerable<RuleError> errors)
     {
         _items = errors
-            .OrderBy(kv => kv.Key.y)
-            .ThenBy(kv => kv.Key.x)
-            .SelectMany(kv => kv.Value)
+            .OrderBy(e => e.Y)
+            .ThenBy(e => e.X)
             .ToArray();
         Rebuild();
     }
 
     /// <summary>The warnings currently shown (for tests).</summary>
-    public IReadOnlyList<ClipdataError> Items => _items;
+    public IReadOnlyList<RuleError> Items => _items;
 
     private void Rebuild()
     {
@@ -132,7 +131,7 @@ public partial class ErrorListPanel : UserControl
             list.ItemsSource = _items.Select(err => new Row
             {
                 Icon = _icon,
-                Position = $"({Hex.ToString(err.X)}, {Hex.ToString(err.Y)})",
+                Position = err.PositionText,
                 Rule = err.Rule?.Name ?? string.Empty,
                 Message = err.Message,
                 Error = err,

@@ -330,7 +330,7 @@ public partial class FormMain
 
     public void ResetRoomRuleValidator()
     {
-        roomRuleValidator = ActivatorUtilities.CreateInstance<RuleValidator>(Program.Services, room.backgrounds);
+        roomRuleValidator = ActivatorUtilities.CreateInstance<RuleValidator>(Program.Services, room);
         AppState.RoomRuleValidator = roomRuleValidator;
         roomRuleValidator.ErrorsChanged += roomView.OnErrorsChanged;
         roomRuleValidator.ValidateRoom();
@@ -482,6 +482,8 @@ public partial class FormMain
         enemySet = comboBox_spriteset.SelectedIndex;
         room.SetEnemyList(enemySet);
         if (skipEvents) { return; }
+
+        roomRuleValidator?.OnObjectsChanged();
 
         bool exists = (room.enemyList.Count > 0);
         menuItem_outlineSprites.Enabled = exists;

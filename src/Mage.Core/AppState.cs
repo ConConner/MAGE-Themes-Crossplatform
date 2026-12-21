@@ -16,7 +16,7 @@ public static class AppState
 {
     private static IServiceProvider services;
 
-    /// <summary>DI container with all <see cref="IClipdataRule"/> implementations of the Core assembly registered.
+    /// <summary>DI container with all rule (<see cref="IRule"/>) implementations of the Core assembly registered.
     /// Built lazily on first access (AppState.ConfigureServices in the original); the desktop may also call <see cref="ConfigureServices"/> at start-up.</summary>
     public static IServiceProvider Services
     {
@@ -24,17 +24,24 @@ public static class AppState
         set => services = value;
     }
 
-    /// <summary>Builds the service provider by scanning the Core assembly for IClipdataRule implementations.</summary>
+    /// <summary>Builds the service provider by scanning the Core assembly for rule implementations.</summary>
     public static IServiceProvider ConfigureServices()
     {
         var serviceCollection = new ServiceCollection();
 
-        var ruleInterface = typeof(IClipdataRule);
+        // Every rule is registered once as a singleton and exposed under IRule (all rules,
+        // used by the settings page) and under its specific rule interface (used by the validator).
+        Type[] ruleInterfaces = [typeof(IRule), typeof(IClipdataRule), typeof(IRoomObjectRule)];
         var ruleTypes = Assembly.GetExecutingAssembly()
             .GetTypes()
-            .Where(t => ruleInterface.IsAssignableFrom(t) && !t.IsInterface && !t.IsAbstract);
+            .Where(t => typeof(IRule).IsAssignableFrom(t) && !t.IsInterface && !t.IsAbstract);
 
-        foreach (var ruleType in ruleTypes) serviceCollection.AddSingleton(ruleInterface, ruleType);
+        foreach (var ruleType in ruleTypes)
+        {
+            serviceCollection.AddSingleton(ruleType);
+            foreach (var ruleInterface in ruleInterfaces.Where(i => i.IsAssignableFrom(ruleType)))
+                serviceCollection.AddSingleton(ruleInterface, sp => sp.GetRequiredService(ruleType));
+        }
 
         services = serviceCollection.BuildServiceProvider();
         return services;

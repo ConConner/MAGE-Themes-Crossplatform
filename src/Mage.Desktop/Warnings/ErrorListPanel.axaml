@@ -8,7 +8,7 @@
       <Border DockPanel.Dock="Top" Name="header" Height="24" Cursor="Hand" Background="{DynamicResource MagePanelBackgroundBrush}">
         <TextBlock Name="label_title" VerticalAlignment="Center" Margin="6,0,0,0" />
       </Border>
-      <Grid DockPanel.Dock="Top" Name="columnHeader" ColumnDefinitions="24,90,160,*" Height="22">
+      <Grid DockPanel.Dock="Top" Name="columnHeader" ColumnDefinitions="24,110,160,*" Height="22">
         <TextBlock Grid.Column="1" Text="Position" VerticalAlignment="Center" Margin="6,0" FontWeight="SemiBold" />
         <TextBlock Grid.Column="2" Text="Rule" VerticalAlignment="Center" Margin="6,0" FontWeight="SemiBold" />
         <TextBlock Grid.Column="3" Text="Description" VerticalAlignment="Center" Margin="6,0" FontWeight="SemiBold" />
@@ -22,7 +22,7 @@
         </ListBox.Styles>
         <ListBox.ItemTemplate>
           <DataTemplate>
-            <Grid ColumnDefinitions="24,90,160,*" Height="20">
+            <Grid ColumnDefinitions="24,110,160,*" Height="20">
               <Image Grid.Column="0" Source="{Binding Icon}" Width="16" Height="16" />
               <TextBlock Grid.Column="1" Text="{Binding Position}" VerticalAlignment="Center" Margin="6,0" />
               <TextBlock Grid.Column="2" Text="{Binding Rule}" VerticalAlignment="Center" Margin="6,0" TextTrimming="CharacterEllipsis" />
