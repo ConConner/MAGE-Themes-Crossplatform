@@ -276,4 +276,33 @@ public class GraphicsEditorTests
             w.Close();
         });
     }
+
+    [AvaloniaFact]
+    public void TypingAnOffsetDetectsCompression()
+    {
+        HeadlessTestHelper.WithRom(() =>
+        {
+            Tileset ts = GfxPalSupport.BrinstarTileset();
+            Assert.NotNull(GFX.TryLoadCompressed(ROM.Stream, ts.LZ77gfx.Offset));
+            Assert.Null(GFX.TryLoadCompressed(ROM.Stream, ts.palette.Offset));
+            Assert.Null(GFX.TryLoadCompressed(ROM.Stream, ROM.Stream.Length - 2));
+
+            // opened as uncompressed: the caller's choice is kept, only the tooltip tells what detection thinks
+            FormGraphicsNew w = Open(out int off, out _);
+            var compressed = Find<CheckBox>(w, "checkBox_compressed");
+            var offset = Find<TextBox>(w, "textBox_imageOffset");
+            Assert.False(compressed.IsChecked);
+            Assert.Equal("Detected as LZ77 compressed graphics", ToolTip.GetTip(compressed));
+
+            offset.Text = Hex.ToString(ts.palette.Offset);
+            Assert.False(compressed.IsChecked);
+            Assert.Equal("Not detected as compressed graphics", ToolTip.GetTip(compressed));
+            offset.Text = Hex.ToString(off);
+            Assert.True(compressed.IsChecked);
+            offset.Text = "zz";     // still typing: nothing changes
+            Assert.True(compressed.IsChecked);
+            Assert.Null(ToolTip.GetTip(compressed));
+            w.Close();
+        });
+    }
 }
