@@ -344,6 +344,8 @@ public partial class FormMain
 
     public void ToggleEditMode()
     {
+        SetDoorMode(false);
+
         // update UI
         bool val = toolStrip_editBGs.Checked;
         menuItem_editObjects.Checked = val;
@@ -441,6 +443,7 @@ public partial class FormMain
             menuItem_editBG2.Checked = checkBox_editBG2.Checked = false;
             menuItem_viewBG0.Checked = checkBox_viewBG0.Checked = true;
         }
+        LeaveDoorModeOnLayerChange();
         UpdateLayerMoveControls();
     }
     private void checkBox_editBG1_CheckedChanged(object sender, RoutedEventArgs e)
@@ -452,6 +455,7 @@ public partial class FormMain
             menuItem_editBG2.Checked = checkBox_editBG2.Checked = false;
             menuItem_viewBG1.Checked = checkBox_viewBG1.Checked = true;
         }
+        LeaveDoorModeOnLayerChange();
         UpdateLayerMoveControls();
     }
     private void checkBox_editBG2_CheckedChanged(object sender, RoutedEventArgs e)
@@ -463,11 +467,13 @@ public partial class FormMain
             menuItem_editBG1.Checked = checkBox_editBG1.Checked = false;
             menuItem_viewBG2.Checked = checkBox_viewBG2.Checked = true;
         }
+        LeaveDoorModeOnLayerChange();
         UpdateLayerMoveControls();
     }
     private void checkBox_editCLP_CheckedChanged(object sender, RoutedEventArgs e)
     {
         menuItem_editCLP.Checked = !menuItem_editCLP.Checked;
+        LeaveDoorModeOnLayerChange();
     }
 
     private void comboBox_spriteset_SelectedIndexChanged(object sender, SelectionChangedEventArgs e)

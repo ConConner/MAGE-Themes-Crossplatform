@@ -474,6 +474,8 @@ public partial class FormMain
         comboBox_clipdata.SelectedIndex = 0;
         skipEvents = false;
 
+        UpdateDoorToolbar();
+
         // enable controls
         EnableControls(true);
         UpdateCompilationButton();
@@ -634,6 +636,7 @@ public partial class FormMain
     private void SetupEvents()
     {
         roomView.Scrolled += roomView_Scrolled;
+        InitDoorToolbar();
         roomView.RoomMouseDown += roomView_MouseDown;
         roomView.RoomMouseMove += roomView_MouseMove;
         roomView.RoomMouseUp += roomView_MouseUp;

@@ -71,6 +71,7 @@
         <local:CheckMenuItem Header="BG Editing Mode" Name="menuItem_editBGs" IconName="shortcut_speed" Click="menuItem_editMode_Click" />
         <local:CheckMenuItem Header="Object Editing Mode" Name="menuItem_editObjects" IconName="toolbar_edit_objects" Click="menuItem_editMode_Click" />
         <local:CheckMenuItem Header="Fill Editing Mode" Name="menuItem_fill" IconName="fill_bucket" Click="toolStrip_fill_Click" />
+        <local:CheckMenuItem Header="Door Placing Mode" Name="menuItem_door" IconName="shortcut_hatch_blue" Click="toolStrip_door_Click" />
         <Separator />
         <local:CheckMenuItem Header="Use Selected Clipdata" Name="menuItem_forceClipdata" Click="menuItem_forceClipdata_Click" />
         <Separator />
@@ -370,6 +371,7 @@
             <local:ToolToggle Name="toolStrip_editBGs" IconName="shortcut_speed" ToolTipText="BG editing mode" Click="menuItem_editMode_Click" />
             <local:ToolToggle Name="toolStrip_editObjects" IconName="toolbar_edit_objects" ToolTipText="Object editing mode" Click="menuItem_editMode_Click" />
             <local:ToolToggle Name="toolStrip_fill" IconName="fill_bucket" ToolTipText="Fill editing mode" Click="toolStrip_fill_Click" />
+            <local:ToolToggle Name="toolStrip_door" IconName="shortcut_hatch_blue" ToolTipText="Door placing mode" Click="toolStrip_door_Click" />
             <Separator Classes="vsep" />
             <DropDownButton Name="toolStrip_swapLayers" Classes="tool" Padding="3" IsEnabled="False" ToolTip.Tip="Switch Backgrounds">
               <DropDownButton.Content><Image Source="{ui:Icon layers}" Width="16" Height="16" /></DropDownButton.Content>
@@ -395,6 +397,14 @@
           <Border DockPanel.Dock="Top" Name="panel_fillSettings" IsVisible="False" Margin="0,0,0,4">
             <local:OptionCheckBox Name="checkBox_fillNeighbouring" Content="Neighbouring" IsChecked="True" />
           </Border>
+          <!-- door placing settings: the hatch buttons are created by InitDoorToolbar -->
+          <StackPanel DockPanel.Dock="Top" Name="toolStrip_doorSettings" Orientation="Horizontal" Spacing="1" Margin="0,0,0,4" IsVisible="False">
+            <TextBlock Text="Hatch:" VerticalAlignment="Center" Margin="2,0,4,0" />
+            <StackPanel Name="panel_hatchButtons" Orientation="Horizontal" Spacing="1" />
+            <Separator Name="separator_doorSlot" Classes="vsep" />
+            <TextBlock Name="label_doorSlot" Text="Door slot:" VerticalAlignment="Center" Margin="2,0,4,0" />
+            <ComboBox Name="comboBox_doorSlot" MinWidth="56" ToolTip.Tip="Hatch slot of placed doors" />
+          </StackPanel>
           <wr:ErrorListPanel DockPanel.Dock="Bottom" Name="errorList" Collapsed="True" IsVisible="False" ErrorActivated="errorList_ErrorActivated" />
           <Border Name="panel_room" Background="{DynamicResource MageCanvasBackgroundBrush}" BorderBrush="{DynamicResource MageSecondaryOutlineBrush}" BorderThickness="1">
             <local:RoomView Name="roomView">

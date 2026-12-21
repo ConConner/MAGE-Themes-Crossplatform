@@ -206,6 +206,56 @@ public class InteractionTests
     }
 
     [AvaloniaFact]
+    public void DoorPlacingModePlacesADoorOnBg1AndClipdata()
+    {
+        if (!HasRom) return;
+        WithTwoRoms((romUi, _, ui) =>
+        {
+            var main = MainTestHelper.OpenMain(romUi);
+            var surface = main.Find<RoomView>("roomView").Surface;
+            var door = main.Find<ToolToggle>("toolStrip_door");
+            if (!door.IsEnabled) { o.WriteLine("BG1 of the first room is not editable"); return; }
+
+            // entering the mode selects BG1 + clipdata and shows the hatch bar (Zero Mission: no door slot)
+            var other = new[] { "checkBox_editBG0", "checkBox_editBG2" }.Select(n => main.Find<OptionCheckBox>(n)).FirstOrDefault(c => c.IsEnabled);
+            if (other != null) other.Checked = true;
+            door.Fire();
+            Assert.True(door.Checked);
+            Assert.True(main.Find<CheckMenuItem>("menuItem_door").Checked);
+            Assert.True(main.Find<OptionCheckBox>("checkBox_editBG1").Checked);
+            if (other != null) Assert.False(other.Checked);
+            Assert.True(main.Find<OptionCheckBox>("checkBox_editCLP").Checked);
+            Assert.True(main.Find<StackPanel>("toolStrip_doorSettings").IsVisible);
+            Assert.False(main.Find<ComboBox>("comboBox_doorSlot").IsVisible);
+            var hatches = main.Find<StackPanel>("panel_hatchButtons").Children.OfType<ToolToggle>().ToList();
+            Assert.Equal(DoorPlacer.HatchCount, hatches.Count);
+            Assert.Equal("Regular hatch", hatches[1].ToolTipText);
+
+            // pick the missile hatch and click on the left half of the first screen: a right facing door
+            hatches[2].Fire();
+            Assert.True(hatches[2].Checked && !hatches[1].Checked);
+            main.Move(surface, 4 * 16 + 8, 6 * 16 + 8);
+            main.Press(surface, 4 * 16 + 8, 6 * 16 + 8);
+            main.Release(surface, 4 * 16 + 8, 6 * 16 + 8);
+            Block[,] expected = DoorPlacer.Create(2, 0, true, false);
+            for (int y = 0; y < DoorPlacer.Height; y++)
+                for (int x = 0; x < DoorPlacer.Width; x++)
+                {
+                    Block b = main.Room.backgrounds.GetBlock(4 + x, 6 + y);
+                    Assert.Equal(expected[x, y].BG1, b.BG1);
+                    Assert.Equal(expected[x, y].CLP, b.CLP);
+                }
+            Assert.True(main.Room.undoRedo.CanUndo);
+
+            // selecting another layer leaves the mode again
+            main.Find<OptionCheckBox>("checkBox_editCLP").Checked = false;
+            Assert.False(door.Checked);
+            Assert.False(main.Find<StackPanel>("toolStrip_doorSettings").IsVisible);
+            main.Close();
+        });
+    }
+
+    [AvaloniaFact]
     public void KeyboardShortcutsWork()
     {
         if (!HasRom) return;

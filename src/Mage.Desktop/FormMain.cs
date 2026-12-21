@@ -40,6 +40,7 @@ public partial class FormMain : Window, Editor, IRoomTestHost
     private bool EditBG2 { get { return checkBox_editBG2.Checked; } }
     private bool EditCLP { get { return checkBox_editCLP.Checked; } }
     private bool FillMode { get { return EditBGs && toolStrip_fill.Checked; } }
+    private bool DoorMode { get { return EditBGs && toolStrip_door.Checked; } }
     private bool EditAnyBG
     {
         get
