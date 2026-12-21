@@ -4,7 +4,7 @@
        (semantic-release) and becomes the assembly version ("1.27.0.0") that MAGE shows in the About box, writes into
        .proj files and compares against the latest GitHub release. Edit it by hand only for local experiments. -->
   <PropertyGroup>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <Product>MAGE X Themes</Product>
     <Authors>ConConner, biosp4rk</Authors>
   </PropertyGroup>

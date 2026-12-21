@@ -41,7 +41,7 @@ All versions are only compatible with the North American (U) version of each gam
 |---|---|---|
 | Windows 10 / 11 | x64, arm64 | `MAGE-X-Themes-v<version>-win-x64.zip`, `-win-arm64.zip` |
 | Linux (glibc, X11 or XWayland) | x64, arm64 | `MAGE-X-Themes-v<version>-linux-x64.tar.gz`, `-linux-arm64.tar.gz` |
-| macOS 12 or newer | Intel (x64), Apple Silicon (arm64) | `MAGE-X-Themes-v<version>-osx-x64.app.zip`, `-osx-arm64.app.zip` |
+| macOS 12 or newer | Intel (x64), Apple Silicon (arm64) | `MAGE-X-Themes-v<version>-osx-x64-app.zip`, `-osx-arm64-app.zip` |
 
 The releases are **self-contained single-file builds**: you do **not** need to install the .NET runtime any more.
 
@@ -71,14 +71,14 @@ Optional: `paplay` or `aplay` (sound packs), `xdg-open` (opens the help in your 
 MAGE with `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 ./MAGE`.
 
 ### macOS
-Unzip `MAGE-X-Themes-v<version>-osx-arm64.app.zip` (Apple Silicon) or `...-osx-x64.app.zip` (Intel) and move `MAGE X Themes.app` to
+Unzip `MAGE-X-Themes-v<version>-osx-arm64-app.zip` (Apple Silicon) or `...-osx-x64-app.zip` (Intel) and move `MAGE X Themes.app` to
 *Applications*. The app is **not notarized** (it is only ad-hoc signed), so Gatekeeper blocks it the first time with a
 message like *"MAGE X Themes can't be opened because Apple cannot check it for malicious software"* or *"MAGE X Themes is damaged"*. Either
 
 * remove the quarantine flag (works on every macOS version): `xattr -cr "/Applications/MAGE X Themes.app"`, then open it normally, or
 * right-click (Control-click) `MAGE X Themes.app` → *Open* → *Open*, or on macOS 15 and newer: *System Settings* → *Privacy & Security* → *Open Anyway*.
 
-The `...-osx-*.zip` files without `.app` in the name are the bare executable with its libraries for people who want to run
+The `...-osx-*.zip` files without `-app` in the name are the bare executable with its libraries for people who want to run
 `./MAGE` from a terminal.
 
 ### Settings and data

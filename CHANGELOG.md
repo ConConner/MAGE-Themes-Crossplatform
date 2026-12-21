@@ -1,3 +1,18 @@
+# [1.1.0](https://github.com/ConConner/MAGE-Themes-Crossplatform/compare/v1.0.0...v1.1.0) (2026-12-03)
+
+
+### Bug Fixes
+
+* clicking a recent file closes the File menu ([ab119a3](https://github.com/ConConner/MAGE-Themes-Crossplatform/commit/ab119a3107e6962a7932a014067db7b103b470d1))
+* door editor lists all door types and selects the door's type ([6855375](https://github.com/ConConner/MAGE-Themes-Crossplatform/commit/68553758f43bd90af1ab9682a61f081ca49310cb))
+* test room value boxes keep their game colours and the original size ([d878d47](https://github.com/ConConner/MAGE-Themes-Crossplatform/commit/d878d474fb50398bee7d252f3ae805a3a2f05fc0))
+
+
+### Features
+
+* hide air values in the clipdata value view by default ([b682cf4](https://github.com/ConConner/MAGE-Themes-Crossplatform/commit/b682cf48ffeeffb54ef6c428df84fed0b5e3f8e4))
+* ice beam can be selected in the Fusion test room ([03aed6c](https://github.com/ConConner/MAGE-Themes-Crossplatform/commit/03aed6c736f8b4203ad3b8442e75215f0cce018d))
+
 # 1.0.0 (2026-11-28)
 
 First release of **MAGE X Themes**, the cross-platform fork of [MAGE Themes](https://github.com/ConConner/MAGE-Themes) for **Windows, Linux and macOS**.

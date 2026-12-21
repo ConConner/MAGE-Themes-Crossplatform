@@ -13,7 +13,10 @@
 #   MAGE-X-Themes-v<version>-win-*.zip           MAGE.exe + LICENSE
 #   MAGE-X-Themes-v<version>-linux-*.tar.gz      MAGE (executable bit preserved) + LICENSE
 #   MAGE-X-Themes-v<version>-osx-*.zip           MAGE + Skia/HarfBuzz/Avalonia dylibs (plain folder, no bundle)
-#   MAGE-X-Themes-v<version>-osx-*.app.zip       "MAGE X Themes.app" bundle (Info.plist, MAGE.icns), ad-hoc signed when codesign exists
+#   MAGE-X-Themes-v<version>-osx-*-app.zip       "MAGE X Themes.app" bundle (Info.plist, MAGE.icns, LICENSE in Resources), ad-hoc
+#                                                signed when codesign exists. The bundle is the zip's ONLY top-level entry and the
+#                                                zip name must not end in ".app.zip": macOS Archive Utility wraps multi-entry zips in
+#                                                a folder named after the zip, and a folder named "*.app" shows up as a broken app.
 set -euo pipefail
 
 if [[ $# -lt 1 ]]; then
@@ -56,6 +59,7 @@ make_app() { # make_app <publish-dir> <staging-dir> : creates <staging-dir>/$app
   cp -R "$pub"/. "$app/Contents/MacOS/"
   rm -f "$app/Contents/MacOS/LICENSE"
   cp "$root/build/macos/MAGE.icns" "$app/Contents/Resources/MAGE.icns"
+  cp "$root/LICENSE" "$app/Contents/Resources/LICENSE"   # before signing, so it is sealed
   sed "s|@SHORT_VERSION@|$numeric_version|g" "$root/build/macos/Info.plist.template" > "$app/Contents/Info.plist"
   chmod +x "$app/Contents/MacOS/MAGE"
   if command -v codesign >/dev/null; then
@@ -103,9 +107,8 @@ for rid in "${rids[@]}"; do
       zip_dir "$stage/$name" "$out/$name.zip"
       mkdir -p "$stage/app"
       make_app "$pub" "$stage/app"
-      cp "$root/LICENSE" "$stage/app/LICENSE"
-      rm -f "$out/$name.app.zip"
-      (cd "$stage/app" && zip -q -r -y -X "$out/$name.app.zip" "$app_name" LICENSE)
+      rm -f "$out/$name-app.zip"
+      (cd "$stage/app" && zip -q -r -y -X "$out/$name-app.zip" "$app_name")
       ;;
   esac
   rm -rf "$stage"
