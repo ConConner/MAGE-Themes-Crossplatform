@@ -5,11 +5,14 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
 using mage.Controls;
+using mage.Dialogs;
 using mage.Platform;
 using mage.Stamps;
 using mage.UI;
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using System.Drawing;
 using Point = System.Drawing.Point;
 using Rectangle = System.Drawing.Rectangle;
@@ -193,7 +196,7 @@ public partial class FormStampEditor : Window
     {
         bool exists = working != null;
         button_createCollection.IsVisible = !exists;
-        stampList.IsEnabled = button_add.IsEnabled = exists;
+        stampList.IsEnabled = button_add.IsEnabled = statusButton_export.IsEnabled = exists;
         button_delete.IsEnabled = exists && stampIndex != -1;
         button_clearStamp.IsEnabled = stampIndex != -1;
         stampList.EmptyText = exists ? "No stamps" : "No collection";
@@ -206,6 +209,7 @@ public partial class FormStampEditor : Window
     {
         stampIndex = index;
         painting = false;
+        sizeLimitHit = false;
         pivot = new Point(-1, -1);
         canvasView.SelectionRect = Rectangle.Empty;
 
@@ -286,7 +290,7 @@ public partial class FormStampEditor : Window
     {
         Stamp stamp = CurrentStamp;
         statusLabel_size.Text = stamp == null ? "" : stamp.IsEmpty ? "Empty stamp" : $"Size: {stamp.Width} x {stamp.Height}";
-        if (sizeLimitHit) statusLabel_size.Text += $" (stamps can't be bigger than a room: {Hex.ToString(Stamp.MaxBlocks)} blocks)";
+        if (sizeLimitHit) statusLabel_size.Text += " (max room size reached)";
     }
 
     /// <summary>
@@ -770,6 +774,152 @@ public partial class FormStampEditor : Window
         ClearUndo();
         status.ChangeMade();
         RefreshList(Math.Min(index, working.Stamps.Count - 1));
+        UpdateCollectionControls();
+    }
+
+    #endregion
+
+    #region import and export
+
+    private void statusButton_export_DropDownOpening(object sender, EventArgs e)
+    {
+        button_exportCollection.IsEnabled = working != null && working.Stamps.Any(s => !s.IsEmpty);
+        button_exportStamp.IsEnabled = CurrentStamp is { IsEmpty: false };
+    }
+
+    private void button_exportCollection_Click(object sender, RoutedEventArgs e)
+    {
+        if (working == null || !working.Stamps.Any(s => !s.IsEmpty)) return;
+        string path = FileDialogs.SaveFile(this, "Export stamp collection", StampFile.CollectionFilter,
+            $"Tileset {Hex.ToString(tilesetID)} stamps{StampFile.CollectionExtension}");
+        if (path == null) return;
+
+        try
+        {
+            StampFile.ExportCollection(path, working.Stamps, tilesetID);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(ex.Message, "Export failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
+    private void button_exportStamp_Click(object sender, RoutedEventArgs e)
+    {
+        Stamp stamp = CurrentStamp;
+        if (stamp == null || stamp.IsEmpty) return;
+        string path = FileDialogs.SaveFile(this, "Export stamp", StampFile.StampFilter,
+            $"Tileset {Hex.ToString(tilesetID)} stamp {stampIndex + 1}{StampFile.StampExtension}");
+        if (path == null) return;
+
+        try
+        {
+            StampFile.ExportStamp(path, stamp, tilesetID);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(ex.Message, "Export failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
+    // both entries accept either file type, the file type decides how it is imported
+    private void button_importCollection_Click(object sender, RoutedEventArgs e) => ShowImportDialog("Import stamp collection", StampFile.CollectionImportFilter);
+    private void button_importStamp_Click(object sender, RoutedEventArgs e) => ShowImportDialog("Import stamps", StampFile.StampImportFilter);
+
+    private void ShowImportDialog(string title, string filter)
+    {
+        string[] paths = FileDialogs.OpenFiles(this, title, filter);
+        if (paths == null || paths.Length == 0) return;
+        ImportFiles(paths);
+    }
+
+    /// <summary>
+    /// Imports stamp and collection files, the file type decides how. Single stamps are added to the collection.
+    /// Collections replace the existing stamps unless the user decides to add them instead.
+    /// </summary>
+    public void ImportFiles(string[] paths)
+    {
+        (List<Stamp> stamps, bool anyCollection, List<string> errors) = ReadImportFiles(paths);
+
+        if (errors.Count > 0)
+        {
+            string text = "These files could not be imported:\n\n" + string.Join("\n", errors);
+            MessageBox.Show(text, "Import failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+        if (stamps.Count == 0)
+        {
+            if (errors.Count == 0) MessageBox.Show("The selected files don't contain any stamps.", "Import", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
+        // a collection overwrites the existing stamps by default
+        bool replace = anyCollection;
+        if (anyCollection && working != null && working.Stamps.Any(s => !s.IsEmpty))
+        {
+            bool? answer = AskReplaceCollection();
+            if (answer == null) return;
+            replace = answer.Value;
+        }
+        AddImportedStamps(stamps, replace);
+    }
+
+    private static (List<Stamp> stamps, bool anyCollection, List<string> errors) ReadImportFiles(IEnumerable<string> paths)
+    {
+        List<Stamp> stamps = new();
+        List<string> errors = new();
+        bool anyCollection = false;
+        foreach (string path in paths)
+        {
+            try
+            {
+                if (StampFile.IsCollectionFile(path))
+                {
+                    stamps.AddRange(StampFile.ImportCollection(path).Where(s => !s.IsEmpty));
+                    anyCollection = true;
+                }
+                else
+                {
+                    Stamp stamp = StampFile.ImportStamp(path);
+                    if (!stamp.IsEmpty) stamps.Add(stamp);
+                }
+            }
+            catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or System.Text.Json.JsonException)
+            {
+                string reason = ex is System.Text.Json.JsonException ? "The file is not a valid MAGE stamp." : ex.Message;
+                errors.Add($"{Path.GetFileName(path)}: {reason}");
+            }
+        }
+        return (stamps, anyCollection, errors);
+    }
+
+    /// <summary>
+    /// Asks what to do with the existing stamps. Returns true to replace them, false to keep them, null to cancel.
+    /// </summary>
+    private bool? AskReplaceCollection()
+    {
+        int count = working.Stamps.Count(s => !s.IsEmpty);
+        var dialog = new StampImportDialog($"Tileset {Hex.ToString(tilesetID)} already has a stamp collection", count);
+        DialogResult result = dialog.ShowDialogSync(this);
+        if (result == DialogResult.Yes) return true;
+        if (result == DialogResult.No) return false;
+        return null;
+    }
+
+    private void AddImportedStamps(List<Stamp> stamps, bool replace)
+    {
+        if (working == null)
+        {
+            StampManager.CreateCollection(tilesetID);
+            working = StampManager.Get(tilesetID)!.Clone();
+        }
+
+        if (replace) working.Stamps.Clear();
+        int first = working.Stamps.Count;
+        working.Stamps.AddRange(stamps);
+
+        ClearUndo();
+        status.ChangeMade();
+        RefreshList(first);
         UpdateCollectionControls();
     }
 

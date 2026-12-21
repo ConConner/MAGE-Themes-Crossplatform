@@ -17,7 +17,7 @@ public class StampTests
 {
     private static bool HasRom => HeadlessTestHelper.RomPath != null;
 
-    private static void WithRom(Action<string> test)
+    private static void WithRom(Action<string, RecordingUi> test)
     {
         string rom = MainTestHelper.CopyRom(out string dir);
         bool vibecoded = Program.VibecodedFeatures;
@@ -27,7 +27,7 @@ public class StampTests
         using var ui = new RecordingUi { Answer = DialogResult.No };
         try
         {
-            test(rom);
+            test(rom, ui);
         }
         finally
         {
@@ -52,7 +52,7 @@ public class StampTests
     public void StampToolsAreOnlyShownWithVibecodedFeatures()
     {
         if (!HasRom) return;
-        WithRom(rom =>
+        WithRom((rom, ui) =>
         {
             var main = OpenMain(rom);
             var tool = main.Find<ToolToggle>("toolStrip_stamp");
@@ -75,7 +75,7 @@ public class StampTests
     public void StampsAreBuiltInTheEditorPlacedInTheRoomAndSavedInTheProject()
     {
         if (!HasRom) return;
-        WithRom(rom =>
+        WithRom((rom, ui) =>
         {
             var main = OpenMain(rom);
             var surface = main.Find<RoomView>("roomView").Surface;
@@ -183,6 +183,77 @@ public class StampTests
             main = OpenMain(rom);
             Assert.Equal(2, StampManager.Get(tileset)!.Stamps.Single().Width);
             main.Close();
+        });
+    }
+
+    [AvaloniaFact]
+    public void StampsAreExportedAndImportedThroughFiles()
+    {
+        if (!HasRom) return;
+        WithRom((rom, ui) =>
+        {
+            var main = OpenMain(rom);
+            byte tileset = main.Room.tileset.number;
+            string dir = Path.GetDirectoryName(rom);
+            var old = FileDialogs.TestHandler;
+            try
+            {
+                main.OpenStampEditor(tileset, -1);
+                HeadlessTestHelper.Pump();
+                var editor = WindowManager.OpenWindows.OfType<FormStampEditor>().Single();
+                Assert.False(editor.Find<DropDownButton>("statusButton_export").IsEnabled);
+
+                // importing into a tileset without collection creates it
+                string stampPath = Path.Combine(dir, "one" + StampFile.StampExtension);
+                StampFile.ExportStamp(stampPath, new Stamp(new Block[,] { { new Block { BG1 = 3 } }, { new Block { BG1 = 4 } } }), 0);
+                FileDialogs.TestHandler = (kind, title, filter) => { Assert.Equal(FileDialogs.PickKind.OpenFiles, kind); return new[] { stampPath }; };
+                editor.Find<MenuItem>("button_importStamp").Fire();
+                HeadlessTestHelper.Pump();
+                Assert.Equal("1 stamp", editor.Find<TextBlock>("label_stampCount").Text);
+                Assert.True(editor.Find<DropDownButton>("statusButton_export").IsEnabled);
+                Assert.Equal("Size: 2 x 1", editor.Find<TextBlock>("statusLabel_size").Text);
+
+                // export the collection
+                string collectionPath = Path.Combine(dir, "all" + StampFile.CollectionExtension);
+                FileDialogs.TestHandler = (kind, title, filter) => { Assert.Equal(FileDialogs.PickKind.SaveFile, kind); return new[] { collectionPath }; };
+                editor.Find<MenuItem>("button_exportCollection").Fire();
+                Assert.Single(StampFile.ImportCollection(collectionPath));
+
+                // importing a collection into an existing one asks whether to replace or add
+                FileDialogs.TestHandler = (kind, title, filter) => new[] { collectionPath };
+                TestUtil.WhenShown<mage.Dialogs.StampImportDialog>(d =>
+                {
+                    HeadlessTestHelper.Screenshot(d, "stamps/StampImportDialog.png");
+                    d.AddButton.Fire();
+                });
+                editor.Find<MenuItem>("button_importCollection").Fire();
+                HeadlessTestHelper.Pump();
+                Assert.Equal("2 stamps", editor.Find<TextBlock>("label_stampCount").Text);
+
+                TestUtil.WhenShown<mage.Dialogs.StampImportDialog>(d => d.ReplaceButton.Fire());
+                editor.Find<MenuItem>("button_importCollection").Fire();
+                HeadlessTestHelper.Pump();
+                Assert.Equal("1 stamp", editor.Find<TextBlock>("label_stampCount").Text);
+
+                // broken files are reported
+                string broken = Path.Combine(dir, "broken" + StampFile.StampExtension);
+                File.WriteAllText(broken, "{");
+                FileDialogs.TestHandler = (kind, title, filter) => new[] { broken };
+                ui.Messages.Clear();
+                editor.Find<MenuItem>("button_importStamp").Fire();
+                HeadlessTestHelper.Pump();
+                Assert.Equal("1 stamp", editor.Find<TextBlock>("label_stampCount").Text);
+                Assert.Contains(ui.Messages, m => m.StartsWith("Import failed: ") && m.Contains("broken.mgs: The file is not a valid MAGE stamp."));
+
+                editor.Find<Button>("button_apply").Fire();
+                Assert.Single(StampManager.Get(tileset)!.Stamps);
+                editor.Close();
+                main.Close();
+            }
+            finally
+            {
+                FileDialogs.TestHandler = old;
+            }
         });
     }
 }

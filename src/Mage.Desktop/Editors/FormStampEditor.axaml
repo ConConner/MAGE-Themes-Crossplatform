@@ -9,7 +9,7 @@
         Icon="avares://MAGE/Assets/mage.ico">
   <Window.Styles>
     <StyleInclude Source="avares://MAGE/Editors/MiscStyles.axaml" />
-    <Style Selector="Button.tool, ToggleButton.tool">
+    <Style Selector="Button.tool, ToggleButton.tool, DropDownButton.tool">
       <Setter Property="Padding" Value="5,3" />
       <Setter Property="MinHeight" Value="26" />
       <Setter Property="Background" Value="Transparent" />
@@ -75,10 +75,26 @@
     <HeaderedContentControl Grid.Column="1" Classes="group" Header="Stamp">
       <DockPanel>
         <Border DockPanel.Dock="Bottom" Padding="2,3,0,0">
-          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+          <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="8">
             <TextBlock Grid.Column="0" x:Name="statusLabel_changes" Text="-" VerticalAlignment="Center" />
             <TextBlock Grid.Column="1" x:Name="statusLabel_size" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-            <Button Grid.Column="2" x:Name="button_apply" Classes="tool" IsEnabled="False" Click="button_apply_Click">
+            <DropDownButton Grid.Column="2" x:Name="statusButton_import" Classes="tool" Content="Import">
+              <DropDownButton.Flyout>
+                <MenuFlyout Placement="TopEdgeAlignedRight">
+                  <MenuItem x:Name="button_importCollection" Header="Stamp Collection..." Click="button_importCollection_Click" />
+                  <MenuItem x:Name="button_importStamp" Header="Stamp..." Click="button_importStamp_Click" />
+                </MenuFlyout>
+              </DropDownButton.Flyout>
+            </DropDownButton>
+            <DropDownButton Grid.Column="3" x:Name="statusButton_export" Classes="tool" Content="Export" IsEnabled="False">
+              <DropDownButton.Flyout>
+                <MenuFlyout Placement="TopEdgeAlignedRight" Opening="statusButton_export_DropDownOpening">
+                  <MenuItem x:Name="button_exportCollection" Header="Stamp Collection..." Click="button_exportCollection_Click" />
+                  <MenuItem x:Name="button_exportStamp" Header="Selected Stamp..." Click="button_exportStamp_Click" />
+                </MenuFlyout>
+              </DropDownButton.Flyout>
+            </DropDownButton>
+            <Button Grid.Column="4" x:Name="button_apply" Classes="tool" IsEnabled="False" Click="button_apply_Click">
               <StackPanel Orientation="Horizontal" Spacing="4">
                 <Image Source="{ui:Icon toolbar_save}" Width="16" Height="16" />
                 <TextBlock Text="Apply" VerticalAlignment="Center" />

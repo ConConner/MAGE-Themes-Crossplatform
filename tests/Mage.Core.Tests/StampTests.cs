@@ -61,3 +61,64 @@ public class StampTests
         Assert.False(StampManager.HasAnyStamps);
     }
 }
+
+public class StampFileTests : System.IDisposable
+{
+    private readonly string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "mage-stamps-" + System.Guid.NewGuid().ToString("N"));
+
+    public StampFileTests() => System.IO.Directory.CreateDirectory(dir);
+    public void Dispose() => System.IO.Directory.Delete(dir, true);
+
+    private static Stamp Make(ushort tile, int w, int h)
+    {
+        Block[,] blocks = new Block[w, h];
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+                blocks[x, y] = new Block { BG0 = tile, BG1 = (ushort)(tile + x), BG2 = (ushort)y, CLP = 0x10 };
+        return new Stamp(blocks);
+    }
+
+    [Fact]
+    public void StampFilesRoundTrip()
+    {
+        string path = System.IO.Path.Combine(dir, "a" + StampFile.StampExtension);
+        Stamp stamp = Make(7, 3, 2);
+        StampFile.ExportStamp(path, stamp, 4);
+        Assert.False(StampFile.IsCollectionFile(path));
+        Stamp read = StampFile.ImportStamp(path);
+        Assert.Equal(stamp.Blocks, read.Blocks);
+    }
+
+    [Fact]
+    public void CollectionFilesKeepTheOrderAndSkipEmptyStamps()
+    {
+        string path = System.IO.Path.Combine(dir, "c" + StampFile.CollectionExtension);
+        StampFile.ExportCollection(path, new[] { Make(1, 1, 1), new Stamp(), Make(2, 2, 3) }, 4);
+        Assert.True(StampFile.IsCollectionFile(path));
+
+        // also recognized by the zip signature
+        string renamed = System.IO.Path.Combine(dir, "c.bin");
+        System.IO.File.Copy(path, renamed);
+        Assert.True(StampFile.IsCollectionFile(renamed));
+
+        var stamps = StampFile.ImportCollection(path);
+        Assert.Equal(2, stamps.Count);
+        Assert.Equal(Make(1, 1, 1).Blocks, stamps[0].Blocks);
+        Assert.Equal(Make(2, 2, 3).Blocks, stamps[1].Blocks);
+    }
+
+    [Fact]
+    public void InvalidFilesAreRejected()
+    {
+        string json = System.IO.Path.Combine(dir, "x" + StampFile.StampExtension);
+        System.IO.File.WriteAllText(json, "{\"format\":\"something else\",\"w\":1,\"h\":1}");
+        Assert.Throws<System.IO.InvalidDataException>(() => StampFile.ImportStamp(json));
+
+        System.IO.File.WriteAllText(json, "{\"format\":\"mage-stamp\",\"version\":1,\"w\":2,\"h\":2,\"bg0\":[1],\"bg1\":[1],\"bg2\":[1],\"clp\":[1]}");
+        Assert.Throws<System.IO.InvalidDataException>(() => StampFile.ImportStamp(json));
+
+        string zip = System.IO.Path.Combine(dir, "x" + StampFile.CollectionExtension);
+        System.IO.File.WriteAllText(zip, "not a zip");
+        Assert.Throws<System.IO.InvalidDataException>(() => StampFile.ImportCollection(zip));
+    }
+}
