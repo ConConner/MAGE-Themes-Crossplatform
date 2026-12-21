@@ -264,7 +264,12 @@ public partial class FormGraphicsNew : Window
         init = true;
         textBox_imageOffset.Text = Hex.ToString(gfxOffset);
         textBox_palOffset.Text = Hex.ToString(palOffset);
-        if (height == 0) checkBox_compressed.IsChecked = true;
+        if (height == 0)
+        {
+            checkBox_compressed.IsChecked = true;
+            // most callers pass 0 or the default of 32 here, compressed graphics only use it for display
+            if (width >= numericUpDown_width.Minimum && width <= numericUpDown_width.Maximum) numericUpDown_width.Value = width;
+        }
         else
         {
             numericUpDown_width.Value = width;

@@ -2,7 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="mage.FormAdd"
         Title="Add"
-        Width="540" Height="360" CanResize="False"
+        Width="540" Height="400" CanResize="False"
         WindowStartupLocation="CenterOwner"
         Icon="avares://MAGE/Assets/mage.ico">
   <Window.Styles>
@@ -159,6 +159,39 @@
               <ComboBox x:Name="comboBox_animNum" Grid.Row="1" Grid.Column="1" MinWidth="70" />
               <TextBlock x:Name="label_animationStates" Grid.Row="2" Text="States:" VerticalAlignment="Center" IsVisible="False" />
               <TextBox x:Name="textBox_animationState" Grid.Row="2" Grid.Column="1" MinWidth="70" Width="70" HorizontalAlignment="Left" IsVisible="False" />
+            </Grid>
+          </HeaderedContentControl>
+        </DockPanel>
+      </TabItem>
+      <!-- Graphics -->
+      <TabItem x:Name="tabPage_gfx" Header="Graphics">
+        <DockPanel>
+          <HeaderedContentControl x:Name="groupBox_gfxFormat" Classes="group" Header="Format" DockPanel.Dock="Top">
+            <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" ColumnSpacing="12">
+              <RadioButton x:Name="radioButton_gfxLZ77" Content="LZ77" GroupName="gfxFormat" IsChecked="True" />
+              <RadioButton x:Name="radioButton_gfxUncomp" Grid.Column="1" Content="Uncompressed" GroupName="gfxFormat" />
+              <TextBlock x:Name="label_gfxWidth" Grid.Column="3" Text="Width:" VerticalAlignment="Center" />
+              <NumericUpDown x:Name="numericUpDown_gfxWidth" Grid.Column="4" Minimum="1" Maximum="32" Value="32" Increment="1" FormatString="0" Width="100" />
+            </Grid>
+          </HeaderedContentControl>
+          <HeaderedContentControl x:Name="groupBox_gfxOptions" Classes="group" Header="Options" VerticalAlignment="Top">
+            <Grid ColumnDefinitions="78,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="6">
+              <TextBlock x:Name="label_gfxName" Text="Name:" VerticalAlignment="Center" />
+              <TextBox x:Name="textBox_gfxName" Grid.Column="1" Watermark="Name or Collection/Folder/Name" />
+              <TextBlock x:Name="label_gfxBookmark" Grid.Row="1" Grid.Column="1" TextTrimming="CharacterEllipsis" Opacity="0.8" />
+              <RadioButton x:Name="radioButton_gfxBlank" Grid.Row="2" Content="Blank" GroupName="gfxOption" VerticalAlignment="Center" />
+              <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                <TextBlock x:Name="label_gfxHeight" Text="Height:" VerticalAlignment="Center" />
+                <NumericUpDown x:Name="numericUpDown_gfxHeight" Minimum="1" Maximum="32" Value="1" Increment="1" FormatString="0" Width="100" />
+                <TextBlock x:Name="label_gfxTiles" Text="Tiles:" VerticalAlignment="Center" Margin="6,0,0,0" />
+                <NumericUpDown x:Name="numericUpDown_gfxTiles" Minimum="1" Maximum="2048" Value="32" Increment="1" FormatString="0" Width="100" />
+              </StackPanel>
+              <RadioButton x:Name="radioButton_gfxImport" Grid.Row="3" Content="Import" GroupName="gfxOption" VerticalAlignment="Center" />
+              <Grid Grid.Row="3" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                <TextBox x:Name="textBox_gfxFile" IsReadOnly="True" Watermark="No file selected" />
+                <Button x:Name="button_gfxBrowse" Grid.Column="1" Content="..." MinWidth="32" HorizontalContentAlignment="Center" Click="button_gfxBrowse_Click" />
+              </Grid>
+              <TextBlock x:Name="label_gfxSize" Grid.Row="4" Grid.Column="1" TextWrapping="Wrap" Opacity="0.8" />
             </Grid>
           </HeaderedContentControl>
         </DockPanel>

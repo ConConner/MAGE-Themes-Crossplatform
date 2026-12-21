@@ -193,6 +193,7 @@
           <MenuItem Header="Tileset" Name="menuItem_addTileset" Click="menuItem_addItem_Click" />
           <MenuItem Header="Spriteset" Name="menuItem_addSpriteset" Click="menuItem_addItem_Click" />
           <MenuItem Header="Animation" Name="menuItem_addAnim" Click="menuItem_addItem_Click" />
+          <MenuItem Header="Graphics" Name="menuItem_addGraphics" Click="menuItem_addItem_Click" />
         </local:IconMenuItem>
         <local:IconMenuItem Header="Tweaks" Name="tweaksToolStripMenuItem" IconName="toolbox" Click="tweaksToolStripMenuItem_Click" />
         <local:IconMenuItem Header="Patches" Name="menuItem_patches" IconName="toolbar_patches" Click="menuItem_patches_Click" />

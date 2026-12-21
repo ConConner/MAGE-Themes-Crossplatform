@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using mage.Platform;
+using mage.Editors.NewEditors;
 using mage.UI;
 using System;
 using System.Linq;
@@ -27,8 +28,8 @@ public class FormAddTests
         {
             TestUtil.CloseAllWindows();
             ToolsTestUtil.Light();
-            string[] names = { "background", "roomsprites", "room", "tileset", "spriteset", "animation" };
-            for (int tab = 0; tab < 6; tab++)
+            string[] names = { "background", "roomsprites", "room", "tileset", "spriteset", "animation", "graphics" };
+            for (int tab = 0; tab < names.Length; tab++)
             {
                 var form = Open(ToolsTestUtil.MainWithRoom(0, 1), tab);
                 Assert.Equal(tab, Find<TabControl>(form, "tabControl").SelectedIndex);
@@ -277,6 +278,87 @@ public class FormAddTests
             int ptr = stream.ReadPtr(Version.AreaHeaderOffset + area * 4) + (roomNum * 0x3C) + 0x20 + 1 * 8;
             stream.WritePtr(ptr, es);
             Assert.Equal(ToolsTestUtil.Snapshot(), viaUi);
+        });
+    }
+
+    [AvaloniaFact]
+    public void AddGraphicsWritesThemBookmarksThemAndOpensTheEditor()
+    {
+        HeadlessTestHelper.WithRom(() =>
+        {
+            TestUtil.CloseAllWindows();
+            var oldCollections = Bookmarks.BookmarkManager.ProjectCollections;
+            Bookmarks.BookmarkManager.ProjectCollections = new();
+            string tmp = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "mage-add-gfx-" + Guid.NewGuid() + ".gfx");
+            try
+            {
+                var form = Open(ToolsTestUtil.MainWithRoom(0, 1), 6);
+                var add = Find<Button>(form, "button_add");
+                var height = Find<NumericUpDown>(form, "numericUpDown_gfxHeight");
+                var tiles = Find<NumericUpDown>(form, "numericUpDown_gfxTiles");
+
+                // LZ77 by default: any tile count, the height follows (32 tiles = 1 row of 32)
+                Assert.True(Find<RadioButton>(form, "radioButton_gfxLZ77").IsChecked);
+                Assert.True(tiles.IsEnabled);
+                tiles.Value = 40;
+                Assert.Equal(2, height.Value);
+                Assert.Equal("Enter a name for the bookmark.", Find<TextBlock>(form, "label_gfxBookmark").Text);
+                Find<RadioButton>(form, "radioButton_gfxBlank").IsChecked = true;
+                Assert.False(add.IsEnabled, "no name yet");
+                Find<TextBox>(form, "textBox_gfxName").Text = "Enemies/Bat";
+                Assert.Equal("Bookmark: Enemies/Bat", Find<TextBlock>(form, "label_gfxBookmark").Text);
+                Assert.Equal("0x500 bytes, 32 x 2 tiles", Find<TextBlock>(form, "label_gfxSize").Text);
+                Assert.True(add.IsEnabled);
+                ToolsTestUtil.Shot(form, "FormAdd-graphics-blank");
+
+                form.RaiseClick(add);
+                HeadlessTestHelper.Pump();
+                var bookmark = Bookmarks.BookmarkManager.FindProjectBookmark(new[] { "Enemies", "Bat" });
+                Assert.NotNull(bookmark);
+                GFX added = GFX.TryLoadCompressed(ROM.Stream, bookmark.Value);
+                Assert.NotNull(added);
+                Assert.Equal(40, added.TileCount);
+                var editor = WindowManager.GetOpen<FormGraphicsNew>().Single();
+                Assert.Equal(Hex.ToString(bookmark.Value), Find<TextBox>(editor, "textBox_imageOffset").Text);
+                Assert.True(Find<CheckBox>(editor, "checkBox_compressed").IsChecked);
+                editor.Close();
+                // the same name can't be used twice
+                Assert.False(add.IsEnabled);
+                Assert.Contains("already exists", Find<TextBlock>(form, "label_gfxBookmark").Text);
+
+                // uncompressed: whole rows only, an import is padded to them
+                Find<RadioButton>(form, "radioButton_gfxUncomp").IsChecked = true;
+                Assert.False(tiles.IsEnabled);
+                Find<NumericUpDown>(form, "numericUpDown_gfxWidth").Value = 4;
+                Assert.Equal(2 * 4, tiles.Value);
+                byte[] raw = new byte[6 * 0x20];
+                for (int i = 0; i < raw.Length; i++) raw[i] = (byte)(i * 7);
+                System.IO.File.WriteAllBytes(tmp, raw);
+                FileDialogs.TestHandler = (kind, title, filter) => new[] { tmp };
+                form.RaiseClick(Find<Button>(form, "button_gfxBrowse"));
+                Assert.True(Find<RadioButton>(form, "radioButton_gfxImport").IsChecked);
+                Find<TextBox>(form, "textBox_gfxName").Text = "Imported";
+                Assert.Equal("Bookmark: GFX Data/Imported", Find<TextBlock>(form, "label_gfxBookmark").Text);
+                Assert.Equal("0x100 bytes, 4 x 2 tiles (padded)", Find<TextBlock>(form, "label_gfxSize").Text);
+                form.RaiseClick(add);
+                HeadlessTestHelper.Pump();
+                int offset = Bookmarks.BookmarkManager.FindProjectBookmark(new[] { "GFX Data", "Imported" }).Value;
+                for (int i = 0; i < raw.Length; i++) Assert.Equal(raw[i], ROM.Stream.Read8(offset + i));
+                Assert.Equal(0, ROM.Stream.Read8(offset + raw.Length + 1));
+                foreach (var w in WindowManager.GetOpen<FormGraphicsNew>().ToList()) w.Close();
+
+                // files that aren't raw tiles are refused
+                Assert.NotNull(FormAdd.ValidateGfxFile(new byte[0x21]));
+                Assert.NotNull(FormAdd.ValidateGfxFile(Array.Empty<byte>()));
+                Assert.Null(FormAdd.ValidateGfxFile(raw));
+                form.Close();
+            }
+            finally
+            {
+                FileDialogs.TestHandler = null;
+                Bookmarks.BookmarkManager.ProjectCollections = oldCollections;
+                if (System.IO.File.Exists(tmp)) System.IO.File.Delete(tmp);
+            }
         });
     }
 }
