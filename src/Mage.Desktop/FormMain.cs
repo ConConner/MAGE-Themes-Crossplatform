@@ -40,6 +40,8 @@ public partial class FormMain : Window, Editor, IRoomTestHost
     private bool EditBG2 { get { return checkBox_editBG2.Checked; } }
     private bool EditCLP { get { return checkBox_editCLP.Checked; } }
     private bool FillMode { get { return EditBGs && toolStrip_fill.Checked; } }
+    private bool DoorMode { get { return EditBGs && toolStrip_door.Checked; } }
+    private bool StampMode { get { return EditBGs && toolStrip_stamp.Checked; } }
     private bool EditAnyBG
     {
         get
@@ -121,6 +123,10 @@ public partial class FormMain : Window, Editor, IRoomTestHost
     {
         menuItem_samusEditor.IsVisible = Program.VibecodedFeatures;
         menuItem_clearRom.IsVisible = Program.VibecodedFeatures;
+
+        // stamps
+        menuItem_stampEditor.IsVisible = menuItem_stamp.IsVisible = toolStrip_stamp.IsVisible = Program.VibecodedFeatures;
+        if (!Program.VibecodedFeatures) SetStampMode(false);
     }
 
     public static string LoadAssemblyResourceAsString(string resourceName) => mage.Properties.Resources.LoadAssemblyResourceAsString(resourceName);   // now in Core

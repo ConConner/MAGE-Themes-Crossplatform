@@ -1,0 +1,152 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ctl="using:mage.Controls"
+        xmlns:ui="using:mage.UI"
+        x:Class="mage.Editors.FormStampEditor"
+        Title="Stamp Editor"
+        Width="984" Height="611" MinWidth="800" MinHeight="480"
+        WindowStartupLocation="CenterOwner"
+        Icon="avares://MAGE/Assets/mage.ico">
+  <Window.Styles>
+    <StyleInclude Source="avares://MAGE/Editors/MiscStyles.axaml" />
+    <Style Selector="Button.tool, ToggleButton.tool, DropDownButton.tool">
+      <Setter Property="Padding" Value="5,3" />
+      <Setter Property="MinHeight" Value="26" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="ToggleButton.tool:checked">
+      <Setter Property="BorderBrush" Value="{DynamicResource MageAccentBrush}" />
+    </Style>
+  </Window.Styles>
+
+  <Grid ColumnDefinitions="300,*,190" ColumnSpacing="6" Margin="6">
+    <!-- left: collection, layers and tileset -->
+    <Grid Grid.Column="0" RowDefinitions="Auto,Auto,*" RowSpacing="4">
+      <HeaderedContentControl Grid.Row="0" Classes="group" Header="Collection">
+        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="6">
+          <TextBlock Grid.Row="0" Grid.Column="0" x:Name="label_tilesetID" Text="Tileset ID:" VerticalAlignment="Center" />
+          <ComboBox Grid.Row="0" Grid.Column="1" x:Name="comboBox_tileset" MinWidth="70" HorizontalAlignment="Left" />
+          <TextBlock Grid.Row="1" Grid.ColumnSpan="2" x:Name="label_stampCount" Text="No collection" />
+        </Grid>
+      </HeaderedContentControl>
+
+      <HeaderedContentControl Grid.Row="1" Classes="group" Header="Layers">
+        <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="6" RowSpacing="2">
+          <TextBlock Grid.Row="0" Grid.Column="0" x:Name="label_view" Text="View" VerticalAlignment="Center" Margin="0,0,6,0" />
+          <CheckBox Grid.Row="0" Grid.Column="1" x:Name="checkBox_viewBG0" Content="BG0" />
+          <CheckBox Grid.Row="0" Grid.Column="2" x:Name="checkBox_viewBG1" Content="BG1" />
+          <CheckBox Grid.Row="0" Grid.Column="3" x:Name="checkBox_viewBG2" Content="BG2" />
+          <CheckBox Grid.Row="0" Grid.Column="4" x:Name="checkBox_viewCLP" Content="Clip" />
+          <TextBlock Grid.Row="1" Grid.Column="0" x:Name="label_edit" Text="Edit" VerticalAlignment="Center" Margin="0,0,6,0" />
+          <CheckBox Grid.Row="1" Grid.Column="1" x:Name="checkBox_editBG0" Content="BG0" />
+          <CheckBox Grid.Row="1" Grid.Column="2" x:Name="checkBox_editBG1" Content="BG1" />
+          <CheckBox Grid.Row="1" Grid.Column="3" x:Name="checkBox_editBG2" Content="BG2" />
+          <CheckBox Grid.Row="1" Grid.Column="4" x:Name="checkBox_editCLP" Content="Clip" />
+          <CheckBox Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="3" x:Name="checkBox_viewBG3" Content="BG3 color" />
+        </Grid>
+      </HeaderedContentControl>
+
+      <HeaderedContentControl Grid.Row="2" Classes="group" Header="Tileset">
+        <DockPanel>
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*" ColumnSpacing="6" Margin="0,0,0,4">
+            <TextBlock Grid.Column="0" x:Name="label_clipdata" Text="Clipdata:" VerticalAlignment="Center" />
+            <ComboBox Grid.Column="1" x:Name="comboBox_clipdata" HorizontalAlignment="Stretch" MaxDropDownHeight="400" />
+          </Grid>
+          <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="2" Margin="0,0,0,4">
+            <Button x:Name="button_tilesZoomIn" Classes="tool" ToolTip.Tip="Zoom in" Click="button_tilesZoomIn_Click">
+              <Image Source="{ui:Icon zoom_in}" Width="16" Height="16" />
+            </Button>
+            <Button x:Name="button_tilesZoomOut" Classes="tool" ToolTip.Tip="Zoom out" Click="button_tilesZoomOut_Click">
+              <Image Source="{ui:Icon zoom_out}" Width="16" Height="16" />
+            </Button>
+            <TextBlock x:Name="label_tilesZoom" Text="100%" VerticalAlignment="Center" Margin="4,0" />
+          </StackPanel>
+          <ScrollViewer x:Name="panel_tiles" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                        Background="{DynamicResource MageCanvasBackgroundBrush}">
+            <ctl:PixelCanvas x:Name="tileView" HorizontalAlignment="Left" VerticalAlignment="Top" />
+          </ScrollViewer>
+        </DockPanel>
+      </HeaderedContentControl>
+    </Grid>
+
+    <!-- middle: the edited stamp -->
+    <HeaderedContentControl Grid.Column="1" Classes="group" Header="Stamp">
+      <DockPanel>
+        <Border DockPanel.Dock="Bottom" Padding="2,3,0,0">
+          <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="8">
+            <TextBlock Grid.Column="0" x:Name="statusLabel_changes" Text="-" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" x:Name="statusLabel_size" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            <DropDownButton Grid.Column="2" x:Name="statusButton_import" Classes="tool" Content="Import">
+              <DropDownButton.Flyout>
+                <MenuFlyout Placement="TopEdgeAlignedRight">
+                  <MenuItem x:Name="button_importCollection" Header="Stamp Collection..." Click="button_importCollection_Click" />
+                  <MenuItem x:Name="button_importStamp" Header="Stamp..." Click="button_importStamp_Click" />
+                </MenuFlyout>
+              </DropDownButton.Flyout>
+            </DropDownButton>
+            <DropDownButton Grid.Column="3" x:Name="statusButton_export" Classes="tool" Content="Export" IsEnabled="False">
+              <DropDownButton.Flyout>
+                <MenuFlyout Placement="TopEdgeAlignedRight" Opening="statusButton_export_DropDownOpening">
+                  <MenuItem x:Name="button_exportCollection" Header="Stamp Collection..." Click="button_exportCollection_Click" />
+                  <MenuItem x:Name="button_exportStamp" Header="Selected Stamp..." Click="button_exportStamp_Click" />
+                </MenuFlyout>
+              </DropDownButton.Flyout>
+            </DropDownButton>
+            <Button Grid.Column="4" x:Name="button_apply" Classes="tool" IsEnabled="False" Click="button_apply_Click">
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <Image Source="{ui:Icon toolbar_save}" Width="16" Height="16" />
+                <TextBlock Text="Apply" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </Grid>
+        </Border>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="2" Margin="0,0,0,4">
+          <Button x:Name="button_undo" Classes="tool" IsEnabled="False" ToolTip.Tip="Undo (Ctrl+Z)" Click="button_undo_Click">
+            <Image Source="{ui:Icon toolbar_undo}" Width="16" Height="16" />
+          </Button>
+          <Button x:Name="button_redo" Classes="tool" IsEnabled="False" ToolTip.Tip="Redo (Ctrl+Y)" Click="button_redo_Click">
+            <Image Source="{ui:Icon toolbar_redo}" Width="16" Height="16" />
+          </Button>
+          <Border Width="1" Margin="4,3" Background="{DynamicResource MagePrimaryOutlineBrush}" />
+          <Button x:Name="button_clearStamp" Classes="tool" IsEnabled="False" ToolTip.Tip="Clear the edited layers of the stamp" Click="button_clearStamp_Click">
+            <Image Source="{ui:Icon delete}" Width="16" Height="16" />
+          </Button>
+          <ToggleButton x:Name="button_grid" Classes="tool" ToolTip.Tip="Show grid" IsCheckedChanged="button_grid_CheckedChanged">
+            <Image Source="{ui:Icon grid}" Width="16" Height="16" />
+          </ToggleButton>
+          <Border Width="1" Margin="4,3" Background="{DynamicResource MagePrimaryOutlineBrush}" />
+          <Button x:Name="button_zoomIn" Classes="tool" ToolTip.Tip="Zoom in" Click="button_zoomIn_Click">
+            <Image Source="{ui:Icon zoom_in}" Width="16" Height="16" />
+          </Button>
+          <Button x:Name="button_zoomOut" Classes="tool" ToolTip.Tip="Zoom out" Click="button_zoomOut_Click">
+            <Image Source="{ui:Icon zoom_out}" Width="16" Height="16" />
+          </Button>
+          <TextBlock x:Name="label_zoom" Text="200%" VerticalAlignment="Center" Margin="4,0" />
+        </StackPanel>
+        <Panel>
+          <ScrollViewer x:Name="panel_canvas" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                        Background="{DynamicResource MageCanvasBackgroundBrush}">
+            <ctl:PixelCanvas x:Name="canvasView" HorizontalAlignment="Left" VerticalAlignment="Top" Focusable="True" IsVisible="False" />
+          </ScrollViewer>
+          <Button x:Name="button_createCollection" Content="Create new collection" Padding="12,6"
+                  HorizontalAlignment="Center" VerticalAlignment="Center" Click="button_createCollection_Click" />
+        </Panel>
+      </DockPanel>
+    </HeaderedContentControl>
+
+    <!-- right: the stamps of the collection -->
+    <HeaderedContentControl Grid.Column="2" Classes="group" Header="Stamps">
+      <DockPanel>
+        <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,*" ColumnSpacing="4" Margin="0,4,0,0">
+          <Button Grid.Column="0" x:Name="button_delete" Content="Delete" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                  IsEnabled="False" Click="button_delete_Click" />
+          <Button Grid.Column="1" x:Name="button_add" Content="Add" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                  IsEnabled="False" Click="button_add_Click" />
+        </Grid>
+        <ctl:StampList x:Name="stampList" />
+      </DockPanel>
+    </HeaderedContentControl>
+  </Grid>
+</Window>

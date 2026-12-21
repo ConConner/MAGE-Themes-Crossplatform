@@ -14,8 +14,8 @@ public partial class PageRules : UserControl, IReloadablePage
     public class RuleItem : CheckBox
     {
         protected override Type StyleKeyOverride => typeof(CheckBox);
-        public IClipdataRule Rule { get; }
-        public RuleItem(IClipdataRule rule, bool isChecked)
+        public IRule Rule { get; }
+        public RuleItem(IRule rule, bool isChecked)
         {
             Rule = rule;
             Content = rule.Name;
@@ -42,7 +42,7 @@ public partial class PageRules : UserControl, IReloadablePage
 
     private void populateRulesList()
     {
-        IEnumerable<IClipdataRule> allRules = AppState.Services.GetServices<IClipdataRule>().ToList();
+        IEnumerable<IRule> allRules = AppState.Services.GetServices<IRule>().ToList();
 
         var zmExclusive = allRules.Where(r => r.ZmExclusive).ToList();
         var mfExclusive = allRules.Where(r => r.MfExclusive).ToList();
@@ -62,7 +62,7 @@ public partial class PageRules : UserControl, IReloadablePage
         FormMain.Instance?.RoomRuleValidationSettingsChanged();
     }
 
-    private void PopulateBox(StackPanel clb, IEnumerable<IClipdataRule> rules)
+    private void PopulateBox(StackPanel clb, IEnumerable<IRule> rules)
     {
         clb.Children.Clear();
 

@@ -234,4 +234,75 @@ public class GraphicsEditorTests
             finally { GfxPalSupport.Light(); }
         });
     }
+
+    [AvaloniaFact]
+    public void CompressedGraphicsCanBeResizedAndTheResizeUndone()
+    {
+        HeadlessTestHelper.WithRom(() =>
+        {
+            using var ui = new mage.Desktop.Tests.WPMain.RecordingUi { Answer = DialogResult.No };   // discard the resize when loading again
+            Tileset ts = GfxPalSupport.BrinstarTileset();
+            var w = new FormGraphicsNew(null, ts.LZ77gfx.Offset, 32, 0, ts.palette.Offset);
+            w.Show();
+            HeadlessTestHelper.Pump();
+            var gfx = Find<PixelCanvas>(w, "tileDisplay_gfx");
+            var resize = Find<Button>(w, "button_resize");
+            Assert.True(resize.IsVisible);
+            int rows = gfx.Image.Height / 8;
+
+            // two more rows through the height box (the tile count follows)
+            int tiles = -1;
+            TestUtil.WhenShown<mage.Dialogs.GraphicsResizeDialog>(d =>
+            {
+                Find<NumericUpDown>(d, "numericUpDown_height").Value = rows + 2;
+                tiles = d.TileCount;
+                Assert.Contains($"0x{tiles * 0x20:X}", Find<TextBlock>(d, "label_info").Text);
+                MageDialog.Click(Find<Button>(d, "button_ok"));
+            });
+            GfxPalSupport.Click(resize);
+            HeadlessTestHelper.Pump();
+            Assert.Equal((rows + 2) * 32, tiles);
+            Assert.Equal((rows + 2) * 8, gfx.Image.Height);
+            Assert.True(Find<Button>(w, "button_apply").IsEnabled);
+
+            GfxPalSupport.Key(w, Key.Z, TestUtil.Primary);
+            HeadlessTestHelper.Pump();
+            Assert.Equal(rows * 8, gfx.Image.Height);
+
+            // uncompressed graphics have a fixed size
+            Find<CheckBox>(w, "checkBox_compressed").IsChecked = false;
+            GfxPalSupport.Click(Find<Button>(w, "button_load"));
+            Assert.False(resize.IsVisible);
+            w.Close();
+        });
+    }
+
+    [AvaloniaFact]
+    public void TypingAnOffsetDetectsCompression()
+    {
+        HeadlessTestHelper.WithRom(() =>
+        {
+            Tileset ts = GfxPalSupport.BrinstarTileset();
+            Assert.NotNull(GFX.TryLoadCompressed(ROM.Stream, ts.LZ77gfx.Offset));
+            Assert.Null(GFX.TryLoadCompressed(ROM.Stream, ts.palette.Offset));
+            Assert.Null(GFX.TryLoadCompressed(ROM.Stream, ROM.Stream.Length - 2));
+
+            // opened as uncompressed: the caller's choice is kept, only the tooltip tells what detection thinks
+            FormGraphicsNew w = Open(out int off, out _);
+            var compressed = Find<CheckBox>(w, "checkBox_compressed");
+            var offset = Find<TextBox>(w, "textBox_imageOffset");
+            Assert.False(compressed.IsChecked);
+            Assert.Equal("Detected as LZ77 compressed graphics", ToolTip.GetTip(compressed));
+
+            offset.Text = Hex.ToString(ts.palette.Offset);
+            Assert.False(compressed.IsChecked);
+            Assert.Equal("Not detected as compressed graphics", ToolTip.GetTip(compressed));
+            offset.Text = Hex.ToString(off);
+            Assert.True(compressed.IsChecked);
+            offset.Text = "zz";     // still typing: nothing changes
+            Assert.True(compressed.IsChecked);
+            Assert.Null(ToolTip.GetTip(compressed));
+            w.Close();
+        });
+    }
 }

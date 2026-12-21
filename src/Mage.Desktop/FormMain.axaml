@@ -71,6 +71,8 @@
         <local:CheckMenuItem Header="BG Editing Mode" Name="menuItem_editBGs" IconName="shortcut_speed" Click="menuItem_editMode_Click" />
         <local:CheckMenuItem Header="Object Editing Mode" Name="menuItem_editObjects" IconName="toolbar_edit_objects" Click="menuItem_editMode_Click" />
         <local:CheckMenuItem Header="Fill Editing Mode" Name="menuItem_fill" IconName="fill_bucket" Click="toolStrip_fill_Click" />
+        <local:CheckMenuItem Header="Door Placing Mode" Name="menuItem_door" IconName="shortcut_hatch_blue" Click="toolStrip_door_Click" />
+        <local:CheckMenuItem Header="Stamp Placing Mode" Name="menuItem_stamp" IconName="shape_group" IsVisible="False" Click="toolStrip_stamp_Click" />
         <Separator />
         <local:CheckMenuItem Header="Use Selected Clipdata" Name="menuItem_forceClipdata" Click="menuItem_forceClipdata_Click" />
         <Separator />
@@ -185,6 +187,7 @@
         </MenuItem>
         <Separator />
         <local:IconMenuItem Header="Map Tile Builder" Name="menuItem_tileBuilder" IconName="toolbar_tile_builder" Click="menuItem_tileBuilder_Click" />
+        <local:IconMenuItem Header="Stamp Editor" Name="menuItem_stampEditor" IconName="plugin_edit" IsVisible="False" Click="menuItem_stampEditor_Click" />
         <local:IconMenuItem Header="Add" Name="menuItem_add" IconName="toolbar_add">
           <MenuItem Header="Background" Name="menuItem_addBG" Click="menuItem_addItem_Click" />
           <MenuItem Header="Room Sprites" Name="menuItem_addEnemyset" Click="menuItem_addItem_Click" />
@@ -192,6 +195,8 @@
           <MenuItem Header="Tileset" Name="menuItem_addTileset" Click="menuItem_addItem_Click" />
           <MenuItem Header="Spriteset" Name="menuItem_addSpriteset" Click="menuItem_addItem_Click" />
           <MenuItem Header="Animation" Name="menuItem_addAnim" Click="menuItem_addItem_Click" />
+          <MenuItem Header="Graphics" Name="menuItem_addGraphics" Click="menuItem_addItem_Click" />
+          <MenuItem Header="Palette" Name="menuItem_addPalette" Click="menuItem_addItem_Click" />
         </local:IconMenuItem>
         <local:IconMenuItem Header="Tweaks" Name="tweaksToolStripMenuItem" IconName="toolbox" Click="tweaksToolStripMenuItem_Click" />
         <local:IconMenuItem Header="Patches" Name="menuItem_patches" IconName="toolbar_patches" Click="menuItem_patches_Click" />
@@ -295,7 +300,7 @@
     </Border>
 
     <!-- ================================= content ================================= -->
-    <Grid Name="splitContainer1" ColumnDefinitions="340,Auto,*" Margin="0">
+    <Grid Name="splitContainer1" ColumnDefinitions="340,Auto,*,Auto,0" Margin="0">
       <!-- left panel -->
       <Grid Grid.Column="0" Name="panel_left" RowDefinitions="Auto,Auto,*" Margin="8,6,2,6">
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
@@ -370,6 +375,8 @@
             <local:ToolToggle Name="toolStrip_editBGs" IconName="shortcut_speed" ToolTipText="BG editing mode" Click="menuItem_editMode_Click" />
             <local:ToolToggle Name="toolStrip_editObjects" IconName="toolbar_edit_objects" ToolTipText="Object editing mode" Click="menuItem_editMode_Click" />
             <local:ToolToggle Name="toolStrip_fill" IconName="fill_bucket" ToolTipText="Fill editing mode" Click="toolStrip_fill_Click" />
+            <local:ToolToggle Name="toolStrip_door" IconName="shortcut_hatch_blue" ToolTipText="Door placing mode" Click="toolStrip_door_Click" />
+            <local:ToolToggle Name="toolStrip_stamp" IconName="plugin" ToolTipText="Stamp placing mode" IsVisible="False" Click="toolStrip_stamp_Click" />
             <Separator Classes="vsep" />
             <DropDownButton Name="toolStrip_swapLayers" Classes="tool" Padding="3" IsEnabled="False" ToolTip.Tip="Switch Backgrounds">
               <DropDownButton.Content><Image Source="{ui:Icon layers}" Width="16" Height="16" /></DropDownButton.Content>
@@ -395,7 +402,20 @@
           <Border DockPanel.Dock="Top" Name="panel_fillSettings" IsVisible="False" Margin="0,0,0,4">
             <local:OptionCheckBox Name="checkBox_fillNeighbouring" Content="Neighbouring" IsChecked="True" />
           </Border>
-          <wr:ErrorListPanel DockPanel.Dock="Bottom" Name="errorList" Collapsed="True" IsVisible="False" ErrorActivated="errorList_ErrorActivated" />
+          <!-- door placing settings: the hatch buttons are created by InitDoorToolbar -->
+          <StackPanel DockPanel.Dock="Top" Name="toolStrip_doorSettings" Orientation="Horizontal" Spacing="1" Margin="0,0,0,4" IsVisible="False">
+            <TextBlock Text="Hatch:" VerticalAlignment="Center" Margin="2,0,4,0" />
+            <StackPanel Name="panel_hatchButtons" Orientation="Horizontal" Spacing="1" />
+            <Separator Name="separator_doorSlot" Classes="vsep" />
+            <TextBlock Name="label_doorSlot" Text="Door slot:" VerticalAlignment="Center" Margin="2,0,4,0" />
+            <ComboBox Name="comboBox_doorSlot" MinWidth="56" ToolTip.Tip="Hatch slot of placed doors" />
+          </StackPanel>
+          <!-- stamp placing settings -->
+          <Border DockPanel.Dock="Top" Name="panel_stampSettings" IsVisible="False" Margin="0,0,0,4">
+            <local:OptionCheckBox Name="checkBox_stampIgnoreEmpty" Content="Ignore empty tiles" IsChecked="True"
+                                  ToolTip.Tip="Empty tiles and air clipdata of a stamp don't replace the room's blocks. Otherwise the whole stamp rectangle is replaced." />
+          </Border>
+          <wr:ErrorListPanel DockPanel.Dock="Bottom" Name="errorList" Collapsed="True" IsVisible="False" ErrorActivated="errorList_ErrorActivated" FixRequested="errorList_FixRequested" />
           <Border Name="panel_room" Background="{DynamicResource MageCanvasBackgroundBrush}" BorderBrush="{DynamicResource MageSecondaryOutlineBrush}" BorderThickness="1">
             <local:RoomView Name="roomView">
               <local:RoomView.ContextMenu>
@@ -421,6 +441,19 @@
               </local:RoomView.ContextMenu>
             </local:RoomView>
           </Border>
+        </DockPanel>
+      </local:GroupPanel>
+
+      <!-- stamps next to the room, shown while placing stamps (original: a SplitContainer created by InitStampPanel) -->
+      <GridSplitter Grid.Column="3" Name="splitter_stamps" Width="4" Background="Transparent" ResizeDirection="Columns" IsVisible="False" />
+      <local:GroupPanel Grid.Column="4" Header="Stamps" Name="groupBox_stamps" IsVisible="False" Margin="0,6,10,6">
+        <DockPanel>
+          <!-- only one of the two buttons is shown, both open the stamp editor -->
+          <Button DockPanel.Dock="Bottom" Name="button_editStamps" Content="Edit" Height="28" Margin="0,4,0,0"
+                  HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Click="button_editStamps_Click" />
+          <Button DockPanel.Dock="Bottom" Name="button_addCollection" Content="Add new collection" Height="28" Margin="0,4,0,0" IsVisible="False"
+                  HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Click="button_editStamps_Click" />
+          <ctl:StampList Name="stampList_room" />
         </DockPanel>
       </local:GroupPanel>
     </Grid>

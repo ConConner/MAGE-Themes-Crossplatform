@@ -222,7 +222,7 @@ public class FormOptionTests
             var first = panel.Children.OfType<PageRules.RuleItem>().First();
             bool was = first.IsChecked == true;
             first.IsChecked = !was;
-            mage.Warnings.IClipdataRule rule = first.Rule;
+            mage.Warnings.IRule rule = first.Rule;
             Assert.Equal(!was, cfg.IsRuleEnabled(rule.RuleKey));
             Assert.True(panel.Children.Count > 0);
             Shot(form, "Warnings-after-toggle");

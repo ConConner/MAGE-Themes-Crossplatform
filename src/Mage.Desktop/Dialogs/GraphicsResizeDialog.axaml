@@ -1,0 +1,22 @@
+<ui:MageDialog xmlns="https://github.com/avaloniaui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:ui="using:mage.UI"
+               x:Class="mage.Dialogs.GraphicsResizeDialog"
+               Title="Resize Graphics"
+               SizeToContent="WidthAndHeight">
+  <!-- port of mage/Dialogs/GraphicsResizeDialog.cs (+ .Designer.cs) -->
+  <StackPanel Margin="12" Spacing="8" Width="200">
+    <TextBlock x:Name="label_current" Text="Current: 0 tiles (0 x 0)" />
+    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="6">
+      <TextBlock x:Name="label_tiles" Text="Tile count:" VerticalAlignment="Center" />
+      <NumericUpDown x:Name="numericUpDown_tiles" Grid.Column="1" Minimum="1" Maximum="2048" Value="1" Increment="1" FormatString="0" ValueChanged="numericUpDown_tiles_ValueChanged" />
+      <TextBlock x:Name="label_height" Grid.Row="1" Text="Height (rows):" VerticalAlignment="Center" />
+      <NumericUpDown x:Name="numericUpDown_height" Grid.Row="1" Grid.Column="1" Minimum="1" Maximum="2048" Value="1" Increment="1" FormatString="0" ValueChanged="numericUpDown_height_ValueChanged" />
+    </Grid>
+    <TextBlock x:Name="label_info" Text="New size: 0x0 bytes" TextWrapping="Wrap" MinHeight="32" />
+    <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
+      <Button x:Name="button_ok" Content="OK" Width="75" HorizontalContentAlignment="Center" ui:MageDialog.Result="OK" />
+      <Button x:Name="button_cancel" Content="Cancel" Width="75" HorizontalContentAlignment="Center" ui:MageDialog.Result="Cancel" />
+    </StackPanel>
+  </StackPanel>
+</ui:MageDialog>

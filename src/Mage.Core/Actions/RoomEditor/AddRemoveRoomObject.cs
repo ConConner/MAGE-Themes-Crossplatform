@@ -95,6 +95,8 @@ namespace mage.Actions.RoomEditor
                 }
             }
 
+            AppState.RoomRuleValidator?.OnObjectsChanged();
+
             if (add) Sound.PlaySound("add.wav");
             else Sound.PlaySound("remove.wav");
         }

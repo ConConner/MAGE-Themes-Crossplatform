@@ -37,6 +37,17 @@ public class RuleValidatorDiTests
     }
 
     [Fact]
+    public void EveryRuleIsOneSingletonUnderIRuleAndItsOwnInterface()
+    {
+        var services = AppState.ConfigureServices();
+        IRule[] all = services.GetServices<IRule>().ToArray();
+        IRoomObjectRule[] objectRules = services.GetServices<IRoomObjectRule>().ToArray();
+        Assert.Contains(objectRules, r => r is mage.Warnings.Rules.ObjectOutOfBoundsRule);
+        Assert.Equal(services.GetServices<IClipdataRule>().Count() + objectRules.Length, all.Length);
+        Assert.Same(objectRules.Single(r => r is mage.Warnings.Rules.ObjectOutOfBoundsRule), all.Single(r => r is mage.Warnings.Rules.ObjectOutOfBoundsRule));
+    }
+
+    [Fact]
     public void ConfigRuleToggles()
     {
         Config c = new();

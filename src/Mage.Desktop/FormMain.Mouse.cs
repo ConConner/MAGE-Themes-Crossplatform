@@ -35,6 +35,10 @@ public partial class FormMain
         if (room == null || roomCursor.X == -1) { return; }
         if (e.Source is TextBox) return;
 
+        // objects can't be edited while placing doors or stamps
+        if ((DoorMode || StampMode) && e.Key is Key.W or Key.A or Key.S or Key.D or Key.Delete
+            or Key.OemOpenBrackets or Key.OemCloseBrackets) { return; }
+
         switch (e.Key)
         {
             case Key.W:
@@ -294,7 +298,9 @@ public partial class FormMain
     private void ResizeRedCursor()
     {
         // fill mode uses `selection` as a pool of tiles, so the cursor stays a single block
-        if (EditBGs && !FillMode && selection.X != -1) { roomView.ResizeRed(selection.Width, selection.Height); }
+        if (DoorMode) { roomView.ResizeRed(DoorPlacer.Width, DoorPlacer.Height); }
+        else if (StampMode) { roomView.ResizeRed(Math.Max(selectedStamp?.Width ?? 1, 1), Math.Max(selectedStamp?.Height ?? 1, 1)); }
+        else if (EditBGs && !FillMode && selection.X != -1) { roomView.ResizeRed(selection.Width, selection.Height); }
         else { roomView.ResizeRed(1, 1); }
     }
 
@@ -302,6 +308,7 @@ public partial class FormMain
     {
         toolStrip_fill.Checked = !toolStrip_fill.Checked;
         menuItem_fill.Checked = toolStrip_fill.Checked;
+        if (toolStrip_fill.Checked) { SetDoorMode(false); SetStampMode(false); }
         UpdateLayerMoveControls();
 
         Rectangle prev = roomView.redRect;
@@ -345,6 +352,100 @@ public partial class FormMain
         PerformAction(new EditBlocks(room.backgrounds, filled, origin, bgNum, clip, false, "Fill blocks"));
     }
 
+    #region door placing mode
+
+    private ToolToggle[] hatchButtons;
+    private int selectedHatch = 1;
+    private bool settingDoorLayers;
+
+    // Creates the hatch buttons of the door toolbar. Their game specific look is set by UpdateDoorToolbar.
+    private void InitDoorToolbar()
+    {
+        hatchButtons = new ToolToggle[DoorPlacer.HatchCount];
+        for (int i = 0; i < hatchButtons.Length; i++)
+        {
+            int hatch = i;
+            ToolToggle button = new() { Checked = i == selectedHatch };
+            button.Click += (s, e) => SelectHatch(hatch);
+            hatchButtons[i] = button;
+            panel_hatchButtons.Children.Add(button);
+        }
+
+        for (int i = 1; i <= DoorPlacer.SlotCount; i++) { comboBox_doorSlot.Items.Add(i.ToString()); }
+        comboBox_doorSlot.SelectedIndex = 0;
+    }
+
+    // Hatch types and door slots differ between the games
+    private void UpdateDoorToolbar()
+    {
+        bool isMF = Version.IsMF;
+        for (int i = 0; i < hatchButtons.Length; i++)
+        {
+            hatchButtons[i].IconName = DoorPlacer.GetHatchIconName(i, isMF);
+            hatchButtons[i].ToolTipText = DoorPlacer.GetHatchName(i, isMF);
+        }
+
+        separator_doorSlot.IsVisible = label_doorSlot.IsVisible = comboBox_doorSlot.IsVisible = isMF;
+        comboBox_doorSlot.SelectedIndex = 0;
+    }
+
+    private void SelectHatch(int hatch)
+    {
+        selectedHatch = hatch;
+        for (int i = 0; i < hatchButtons.Length; i++) { hatchButtons[i].Checked = i == hatch; }
+    }
+
+    private void toolStrip_door_Click(object sender, RoutedEventArgs e)
+    {
+        SetDoorMode(!toolStrip_door.Checked);
+    }
+
+    // Door placing mode edits BG1 and clipdata only, so those layers are selected when entering it.
+    // Selecting another layer, tiles or object mode leaves it again.
+    private void SetDoorMode(bool enable)
+    {
+        if (toolStrip_door.Checked == enable) { return; }
+        if (enable && !toolStrip_door.Enabled) { return; }
+
+        if (enable) { SetStampMode(false); }
+
+        toolStrip_door.Checked = menuItem_door.Checked = enable;
+        if (enable)
+        {
+            toolStrip_fill.Checked = menuItem_fill.Checked = false;
+
+            settingDoorLayers = true;
+            checkBox_editBG1.Checked = true;    // deselects BG0 and BG2
+            checkBox_editCLP.Checked = true;
+            settingDoorLayers = false;
+        }
+
+        UpdateLayerMoveControls();
+
+        Rectangle prev = roomView.redRect;
+        ResizeRedCursor();
+        roomView.Invalidate(Draw.Union(prev, roomView.redRect));
+    }
+
+    private void LeaveDoorModeOnLayerChange()
+    {
+        if (!settingDoorLayers) { SetDoorMode(false); }
+    }
+
+    private void PlaceDoor()
+    {
+        if (!EditBG1 || !EditCLP) { return; }
+
+        bool facesRight = DoorPlacer.FacesRight(roomCursor.X, room.Width);
+        Block[,] door = DoorPlacer.Create(selectedHatch, Math.Max(0, comboBox_doorSlot.SelectedIndex), facesRight, Version.IsMF);
+
+        Sound.PlaySound("bg1.wav");
+        Sound.PlaySound("clip.wav");
+        PerformAction(new EditBlocks(room.backgrounds, door, roomCursor, 1, 0xFFFE, false, "Place door"));
+    }
+
+    #endregion
+
     private void toolStrip_moveToBg_Click(object sender, RoutedEventArgs e)
     {
         int dstBg = sender == toolStrip_moveToBg0 ? 0 : sender == toolStrip_moveToBg1 ? 1 : 2;
@@ -364,6 +465,10 @@ public partial class FormMain
         toolStrip_fill.Enabled = EditBGs;
         menuItem_fill.Enabled = EditBGs;
         panel_fillSettings.IsVisible = FillMode;
+        toolStrip_door.Enabled = menuItem_door.Enabled = EditBGs && checkBox_editBG1.Enabled && checkBox_editCLP.Enabled;
+        toolStrip_doorSettings.IsVisible = DoorMode;
+        toolStrip_stamp.Enabled = menuItem_stamp.Enabled = EditBGs;
+        ShowStampPanel(StampMode);
         toolStrip_swapLayers.IsEnabled = EditBGs && (EditBG0 || EditBG1 || EditBG2)
             && roomView.HasSelection && pivot.X == -1;
         toolStrip_moveToBg0.IsEnabled = checkBox_editBG0.Enabled && !EditBG0;
@@ -531,6 +636,10 @@ public partial class FormMain
             int ex = e.X / 16, ey = e.Y / 16;
             if (e.InImage) { TileCursorIndex.X = ex; TileCursorIndex.Y = ey; }
 
+            // selecting tiles switches back to tile editing
+            SetDoorMode(false);
+            SetStampMode(false);
+
             // start new selection
             pivot = TileCursorIndex;
             selection = new Rectangle(pivot.X, pivot.Y, 1, 1);
@@ -628,7 +737,17 @@ public partial class FormMain
         {
             if (EditBGs)
             {
-                if (FillMode)
+                if (DoorMode)
+                {
+                    PlaceDoor();
+                    UpdateStatusCoor();
+                }
+                else if (StampMode)
+                {
+                    PlaceSelectedStamp();
+                    UpdateStatusCoor();
+                }
+                else if (FillMode)
                 {
                     FillBlocks();
                     UpdateStatusCoor();
@@ -648,6 +767,10 @@ public partial class FormMain
         {
             if (EditBGs)
             {
+                // selecting tiles switches back to tile editing
+                SetDoorMode(false);
+                SetStampMode(false);
+
                 // start new selection
                 pivot = roomCursor;
                 selection = new Rectangle(pivot.X, pivot.Y, 1, 1);
@@ -722,7 +845,7 @@ public partial class FormMain
             bool editOnlyClip = EditCLP && !EditBG0 && !EditBG1 && !EditBG2;
             if (EditBGs)
             {
-                if (!FillMode && (selection.X != -1 && EditAnyBG || editOnlyClip))
+                if (!FillMode && !DoorMode && !StampMode && (selection.X != -1 && EditAnyBG || editOnlyClip))
                 {
                     Rectangle rect = roomView.redRect;
                     rect.Width++; rect.Height++;
@@ -1027,8 +1150,27 @@ public partial class FormMain
 
     #endregion
 
-    private void errorList_ErrorActivated(ClipdataError obj)
+    private void errorList_ErrorActivated(RuleError obj)
     {
-        roomView.HighlightedWarning = new(obj.X, obj.Y);
+        roomView.HighlightedWarning = obj.Area;
+    }
+
+    private void errorList_FixRequested(RuleError error, FixStrategy fix)
+    {
+        if (room == null) return;
+
+        // the action is built from the room as it is now; null means the fix no longer applies
+        RoomAction action = fix.CreateAction(room);
+        if (action == null) return;
+
+        PerformAction(action);
+
+        // same as the room view's own remove commands: indices of a removed object are stale now
+        if (action is AddRemoveRoomObject)
+        {
+            selEnemy = -1;
+            selDoor = -1;
+            selScroll = -1;
+        }
     }
 }
