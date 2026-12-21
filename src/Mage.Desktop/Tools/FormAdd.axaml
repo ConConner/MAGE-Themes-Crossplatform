@@ -196,6 +196,31 @@
           </HeaderedContentControl>
         </DockPanel>
       </TabItem>
+      <!-- Palette -->
+      <TabItem x:Name="tabPage_pal" Header="Palette">
+        <HeaderedContentControl x:Name="groupBox_palOptions" Classes="group" Header="Options" VerticalAlignment="Top">
+          <Grid ColumnDefinitions="78,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="6">
+            <TextBlock x:Name="label_palName" Text="Name:" VerticalAlignment="Center" />
+            <TextBox x:Name="textBox_palName" Grid.Column="1" Watermark="Name or Collection/Folder/Name" />
+            <TextBlock x:Name="label_palBookmark" Grid.Row="1" Grid.Column="1" TextTrimming="CharacterEllipsis" Opacity="0.8" />
+            <RadioButton x:Name="radioButton_palBlank" Grid.Row="2" Content="Blank" GroupName="palOption" VerticalAlignment="Center" />
+            <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Spacing="6">
+              <TextBlock x:Name="label_palRows" Text="Rows:" VerticalAlignment="Center" />
+              <NumericUpDown x:Name="numericUpDown_palRows" Minimum="1" Maximum="16" Value="1" Increment="1" FormatString="0" Width="100" />
+            </StackPanel>
+            <RadioButton x:Name="radioButton_palImport" Grid.Row="3" Content="Import" GroupName="palOption" VerticalAlignment="Center" />
+            <Grid Grid.Row="3" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="6">
+              <TextBox x:Name="textBox_palFile" IsReadOnly="True" Watermark="No file selected" />
+              <Button x:Name="button_palBrowse" Grid.Column="1" Content="..." MinWidth="32" HorizontalContentAlignment="Center" Click="button_palBrowse_Click" />
+            </Grid>
+            <TextBlock x:Name="label_palFormat" Grid.Row="4" Text="Format:" VerticalAlignment="Center" />
+            <ComboBox x:Name="comboBox_palFormat" Grid.Row="4" Grid.Column="1" MinWidth="180">
+              <ComboBoxItem Content="Raw (GBA)" /><ComboBoxItem Content="Tile Layer Pro (*.tpl)" /><ComboBoxItem Content="YY-CHR (*.pal)" />
+            </ComboBox>
+            <TextBlock x:Name="label_palSize" Grid.Row="5" Grid.Column="1" TextWrapping="Wrap" Opacity="0.8" />
+          </Grid>
+        </HeaderedContentControl>
+      </TabItem>
     </TabControl>
   </DockPanel>
 </Window>

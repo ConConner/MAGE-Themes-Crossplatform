@@ -15,7 +15,7 @@ namespace mage
         // fields
         private FormMain main;
         private ByteStream romStream;
-        private readonly bool[] tabInitialized = new bool[7];   // original: TabPage.Tag
+        private readonly bool[] tabInitialized = new bool[8];   // original: TabPage.Tag
         private bool constructing = true;
 
         /// <summary>Only for the XAML runtime loader / previewer – use the constructor with arguments.</summary>
@@ -50,6 +50,11 @@ namespace mage
             numericUpDown_gfxTiles.ValueChanged += numericUpDown_gfxTiles_ValueChanged;
             // (TextChanged is raised asynchronously in Avalonia, the property change is synchronous like the WinForms event)
             textBox_gfxName.PropertyChanged += (_, e) => { if (e.Property == TextBox.TextProperty) UpdateGfxInfo(); };
+            textBox_palName.PropertyChanged += (_, e) => { if (e.Property == TextBox.TextProperty) UpdatePalInfo(); };
+            radioButton_palBlank.IsCheckedChanged += radioButton_palOption_CheckedChanged;
+            radioButton_palImport.IsCheckedChanged += radioButton_palOption_CheckedChanged;
+            numericUpDown_palRows.ValueChanged += (_, _) => UpdatePalInfo();
+            comboBox_palFormat.SelectionChanged += (_, _) => UpdatePalInfo();
 
             constructing = false;
             tabControl.SelectedIndex = tab;
@@ -92,6 +97,9 @@ namespace mage
                 case 6:  // graphics
                     UpdateGfxInfo();
                     break;
+                case 7:  // palette
+                    UpdatePalInfo();
+                    break;
             }
 
             if (tabInitialized[tab]) { return; }
@@ -121,6 +129,9 @@ namespace mage
                     break;
                 case 6:  // graphics
                     UpdateGfxLimits();
+                    break;
+                case 7:  // palette
+                    comboBox_palFormat.SelectedIndex = 0;
                     break;
             }
 
@@ -624,9 +635,15 @@ namespace mage
         /// Graphics aren't indexed anywhere, so the bookmark is the only way to find them again.
         /// Returns the bookmark path parts, or null and sets <paramref name="error"/>.
         /// </summary>
-        private string[] GetGfxBookmark(out string error)
+        private string[] GetGfxBookmark(out string error) => GetNewBookmark(textBox_gfxName.Text, GfxBookmarkCollection, out error);
+
+        /// <summary>
+        /// Parses a bookmark name for added data that isn't indexed anywhere. A plain name goes to <paramref name="defaultCollection"/>.
+        /// Returns the bookmark path parts, or null and sets <paramref name="error"/> if the name is invalid or already taken.
+        /// </summary>
+        private static string[] GetNewBookmark(string name, string defaultCollection, out string error)
         {
-            string[] parts = Bookmarks.BookmarkManager.ParseBookmarkPath(textBox_gfxName.Text, GfxBookmarkCollection, out error);
+            string[] parts = Bookmarks.BookmarkManager.ParseBookmarkPath(name, defaultCollection, out error);
             if (parts == null) return null;
 
             if (Bookmarks.BookmarkManager.FindProjectBookmark(parts) != null)
@@ -688,6 +705,184 @@ namespace mage
             int height = compressed ? 0 : data.Length / (width * 0x20);
             int palOffset = main.Room != null ? main.Room.tileset.palette.Offset + 0x20 : 0;
             FormGraphicsNew.OpenGraphicsEditor(offset, width, height, palOffset);
+        }
+
+        // palette
+        /// <summary>The palette editor can show at most this many rows.</summary>
+        private const int MaxPaletteRows = 16;
+
+        /// <summary>Project collection new palettes are bookmarked in when their name has no slashes.</summary>
+        private const string PalBookmarkCollection = "PAL Data";
+
+        private byte[] palImportFile;
+
+        /// <summary>Same order as the items of comboBox_palFormat.</summary>
+        private static readonly PalFileType[] PalFormats = { PalFileType.Raw, PalFileType.TLP, PalFileType.YYCHR };
+
+        private PalFileType PalFormat => PalFormats[Math.Max(comboBox_palFormat.SelectedIndex, 0)];
+
+        private void radioButton_palOption_CheckedChanged(object sender, RoutedEventArgs e)
+        {
+            radioButton_option_CheckedChanged(sender, e);
+            UpdatePalInfo();
+        }
+
+        private void button_palBrowse_Click(object sender, RoutedEventArgs e)
+        {
+            string file = FileDialogs.OpenFile(this, "Import palette", "Palette files (*.pal;*.tpl;*.bin)|*.pal;*.tpl;*.bin|All files (*.*)|*.*");
+            if (file == null) return;
+
+            byte[] data;
+            try
+            {
+                data = File.ReadAllBytes(file);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            palImportFile = data;
+            textBox_palFile.Text = Path.GetFileName(file);
+            comboBox_palFormat.SelectedIndex = Array.IndexOf(PalFormats, GuessPalFormat(data, file));
+            radioButton_palImport.IsChecked = true;
+            UpdatePalInfo();
+        }
+
+        /// <summary>
+        /// Picks the format the file was most likely saved in, matching the palette editor's exports:
+        /// TPL files start with "TPL", YY-CHR palettes use .pal, raw exports have no fixed extension.
+        /// The user can still change it.
+        /// </summary>
+        public static PalFileType GuessPalFormat(byte[] data, string path)
+        {
+            if (data.Length >= 4 && data[0] == 'T' && data[1] == 'P' && data[2] == 'L') return PalFileType.TLP;
+            if (Path.GetExtension(path).Equals(".pal", StringComparison.OrdinalIgnoreCase) && data.Length % 48 == 0) return PalFileType.YYCHR;
+            return PalFileType.Raw;
+        }
+
+        /// <summary>
+        /// Converts a palette file to raw GBA colors (15 bit BGR, 0x20 bytes per row).
+        /// Returns null and sets <paramref name="error"/> if the file doesn't fit the format.
+        /// </summary>
+        public static byte[] ConvertPaletteFile(byte[] file, PalFileType type, out string error)
+        {
+            error = null;
+            int start = 0;
+            bool rgb = type == PalFileType.YYCHR;
+
+            if (type == PalFileType.TLP)
+            {
+                if (file.Length < 4 || file[0] != 'T' || file[1] != 'P' || file[2] != 'L')
+                {
+                    error = "Not a Tile Layer Pro palette (missing \"TPL\" header).";
+                    return null;
+                }
+                // format byte: 0 = 24 bit RGB, 1 = NES, 2 = 15 bit BGR (what MAGE exports)
+                if (file[3] == 1)
+                {
+                    error = "NES Tile Layer Pro palettes are not supported.";
+                    return null;
+                }
+                rgb = file[3] == 0;
+                start = 4;
+            }
+
+            int bytesPerColor = rgb ? 3 : 2;
+            int bytesPerRow = 16 * bytesPerColor;
+            int length = file.Length - start;
+            if (length <= 0)
+            {
+                error = "The file contains no colors.";
+                return null;
+            }
+            if (length % bytesPerRow != 0)
+            {
+                error = $"The file is not a whole number of palette rows (0x{bytesPerRow:X} bytes each). Check the format.";
+                return null;
+            }
+            int rows = length / bytesPerRow;
+            if (rows > MaxPaletteRows)
+            {
+                error = $"The file has {rows} rows, at most {MaxPaletteRows} are supported. Check the format.";
+                return null;
+            }
+
+            byte[] pal = new byte[rows * 0x20];
+            for (int i = 0; i < rows * 16; i++)
+            {
+                int src = start + i * bytesPerColor;
+                ushort color;
+                if (rgb)
+                {
+                    color = (ushort)((file[src] >> 3) | ((file[src + 1] >> 3) << 5) | ((file[src + 2] >> 3) << 10));
+                }
+                else
+                {
+                    // bit 15 is unused by the GBA, clear it like the palette editor's import does
+                    color = (ushort)((file[src] | (file[src + 1] << 8)) & 0x7FFF);
+                }
+                pal[i * 2] = (byte)color;
+                pal[i * 2 + 1] = (byte)(color >> 8);
+            }
+            return pal;
+        }
+
+        /// <summary>Builds the raw palette data that will be added, or returns null and sets <paramref name="error"/>.</summary>
+        private byte[] GetPalData(out string error)
+        {
+            error = null;
+            if (radioButton_palImport.IsChecked != true) return new byte[NumValue(numericUpDown_palRows) * 0x20];
+
+            if (palImportFile == null)
+            {
+                error = "Select a file to import.";
+                return null;
+            }
+            return ConvertPaletteFile(palImportFile, PalFormat, out error);
+        }
+
+        private string[] GetPalBookmark(out string error) => GetNewBookmark(textBox_palName.Text, PalBookmarkCollection, out error);
+
+        private void UpdatePalInfo()
+        {
+            if (constructing) return;
+            string[] bookmark = GetPalBookmark(out string bookmarkError);
+            label_palBookmark.Text = bookmark != null ? "Bookmark: " + string.Join("/", bookmark) : bookmarkError;
+
+            // the format only matters for imported files
+            label_palFormat.IsEnabled = comboBox_palFormat.IsEnabled = radioButton_palImport.IsChecked == true;
+
+            byte[] data = GetPalData(out string error);
+            label_palSize.Text = data == null ? error : $"0x{data.Length:X} bytes, {data.Length / 0x20} row(s)";
+
+            if (tabControl.SelectedIndex == 7)
+            {
+                bool optionPicked = radioButton_palBlank.IsChecked == true || radioButton_palImport.IsChecked == true;
+                button_add.IsEnabled = optionPicked && data != null && bookmark != null;
+            }
+        }
+
+        private void AddPalette()
+        {
+            string[] bookmark = GetPalBookmark(out string error);
+            byte[] data = bookmark != null ? GetPalData(out error) : null;
+            if (data == null)
+            {
+                MessageBox.Show(error, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            int rows = data.Length / 0x20;
+            int offset = Add.NewPalette(data);
+
+            string source = radioButton_palImport.IsChecked == true ? $"imported from {textBox_palFile.Text}" : "blank";
+            Bookmarks.BookmarkManager.AddProjectBookmark(bookmark, offset, $"Palette added by MAGE ({source}), {rows} row(s)");
+            UpdatePalInfo();
+
+            // nothing points to the new palette yet, so the editor is the only place the offset shows up
+            FormPaletteNew.OpenPaletteEditor(offset, rows);
         }
 
         private void AdjustNumOfItems(ComboBox comboBox, int newNum)
@@ -756,6 +951,9 @@ namespace mage
                     break;
                 case 6:
                     AddGraphics();
+                    break;
+                case 7:
+                    AddPalette();
                     break;
             }
         }

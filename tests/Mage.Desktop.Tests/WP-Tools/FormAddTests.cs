@@ -28,7 +28,7 @@ public class FormAddTests
         {
             TestUtil.CloseAllWindows();
             ToolsTestUtil.Light();
-            string[] names = { "background", "roomsprites", "room", "tileset", "spriteset", "animation", "graphics" };
+            string[] names = { "background", "roomsprites", "room", "tileset", "spriteset", "animation", "graphics", "palette" };
             for (int tab = 0; tab < names.Length; tab++)
             {
                 var form = Open(ToolsTestUtil.MainWithRoom(0, 1), tab);
@@ -352,6 +352,82 @@ public class FormAddTests
                 Assert.NotNull(FormAdd.ValidateGfxFile(Array.Empty<byte>()));
                 Assert.Null(FormAdd.ValidateGfxFile(raw));
                 form.Close();
+            }
+            finally
+            {
+                FileDialogs.TestHandler = null;
+                Bookmarks.BookmarkManager.ProjectCollections = oldCollections;
+                if (System.IO.File.Exists(tmp)) System.IO.File.Delete(tmp);
+            }
+        });
+    }
+
+    [AvaloniaFact]
+    public void AddPaletteWritesItBookmarksItAndOpensTheEditor()
+    {
+        HeadlessTestHelper.WithRom(() =>
+        {
+            TestUtil.CloseAllWindows();
+            var oldCollections = Bookmarks.BookmarkManager.ProjectCollections;
+            Bookmarks.BookmarkManager.ProjectCollections = new();
+            string tmp = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "mage-add-pal-" + Guid.NewGuid() + ".pal");
+            try
+            {
+                var form = Open(ToolsTestUtil.MainWithRoom(0, 1), 7);
+                var add = Find<Button>(form, "button_add");
+                Assert.Equal(0, Find<ComboBox>(form, "comboBox_palFormat").SelectedIndex);
+                Assert.False(Find<ComboBox>(form, "comboBox_palFormat").IsEnabled, "the format is only for imports");
+
+                // blank: 3 rows of black
+                Find<RadioButton>(form, "radioButton_palBlank").IsChecked = true;
+                Find<NumericUpDown>(form, "numericUpDown_palRows").Value = 3;
+                Assert.False(add.IsEnabled, "no name yet");
+                Find<TextBox>(form, "textBox_palName").Text = "Blank";
+                Assert.Equal("Bookmark: PAL Data/Blank", Find<TextBlock>(form, "label_palBookmark").Text);
+                Assert.Equal("0x60 bytes, 3 row(s)", Find<TextBlock>(form, "label_palSize").Text);
+                Assert.True(add.IsEnabled);
+                ToolsTestUtil.Shot(form, "FormAdd-palette-blank");
+                form.RaiseClick(add);
+                HeadlessTestHelper.Pump();
+                int blank = Bookmarks.BookmarkManager.FindProjectBookmark(new[] { "PAL Data", "Blank" }).Value;
+                for (int i = 0; i < 0x60; i++) Assert.Equal(0, ROM.Stream.Read8(blank + i));
+                Assert.Single(WindowManager.GetOpen<FormPaletteNew>());
+                foreach (var w in WindowManager.GetOpen<FormPaletteNew>().ToList()) w.Close();
+
+                // import of a YY-CHR palette (24 bit RGB, guessed from the .pal extension)
+                byte[] rgb = new byte[48];
+                rgb[3] = 0xF8; rgb[4] = 0x00; rgb[5] = 0x08;     // colour 1: r = 31, b = 1
+                System.IO.File.WriteAllBytes(tmp, rgb);
+                FileDialogs.TestHandler = (kind, title, filter) => new[] { tmp };
+                form.RaiseClick(Find<Button>(form, "button_palBrowse"));
+                Assert.True(Find<RadioButton>(form, "radioButton_palImport").IsChecked);
+                Assert.Equal(2, Find<ComboBox>(form, "comboBox_palFormat").SelectedIndex);
+                Find<TextBox>(form, "textBox_palName").Text = "Imports/Red";
+                Assert.Equal("0x20 bytes, 1 row(s)", Find<TextBlock>(form, "label_palSize").Text);
+                // as raw GBA colours 48 bytes are not whole rows
+                Find<ComboBox>(form, "comboBox_palFormat").SelectedIndex = 0;
+                Assert.Contains("whole number of palette rows", Find<TextBlock>(form, "label_palSize").Text);
+                Assert.False(add.IsEnabled);
+                Find<ComboBox>(form, "comboBox_palFormat").SelectedIndex = 2;
+                form.RaiseClick(add);
+                HeadlessTestHelper.Pump();
+                int red = Bookmarks.BookmarkManager.FindProjectBookmark(new[] { "Imports", "Red" }).Value;
+                Assert.Equal(0x041F, ROM.Stream.Read16(red + 2));
+                foreach (var w in WindowManager.GetOpen<FormPaletteNew>().ToList()) w.Close();
+                form.Close();
+
+                // Tile Layer Pro: 15 bit BGR (what MAGE exports) and 24 bit RGB; NES palettes are refused
+                byte[] tpl = new byte[4 + 32];
+                tpl[0] = (byte)'T'; tpl[1] = (byte)'P'; tpl[2] = (byte)'L'; tpl[3] = 2;
+                tpl[6] = 0xFF; tpl[7] = 0xFF;
+                Assert.Equal(PalFileType.TLP, FormAdd.GuessPalFormat(tpl, "x.bin"));
+                byte[] converted = FormAdd.ConvertPaletteFile(tpl, PalFileType.TLP, out string error);
+                Assert.Null(error);
+                Assert.Equal(0x7FFF, converted[2] | converted[3] << 8);
+                tpl[3] = 1;
+                Assert.Null(FormAdd.ConvertPaletteFile(tpl, PalFileType.TLP, out error));
+                Assert.Contains("NES", error);
+                Assert.Equal(PalFileType.Raw, FormAdd.GuessPalFormat(new byte[32], "x.pal"));
             }
             finally
             {
