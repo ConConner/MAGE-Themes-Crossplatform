@@ -1,3 +1,23 @@
+# [1.2.0](https://github.com/ConConner/MAGE-Themes-Crossplatform/compare/v1.1.1...v1.2.0) (2026-12-21)
+
+
+### Bug Fixes
+
+* silk icon pack link points to dead website ([27908a2](https://github.com/ConConner/MAGE-Themes-Crossplatform/commit/27908a23f28e38457accca2443d0cb2734c38950))
+
+
+### Features
+
+* add new graphics through add menu ([e696075](https://github.com/ConConner/MAGE-Themes-Crossplatform/commit/e696075440c9fe9b7ede2aa5da76cc20badcad24))
+* add new palettes through add menu ([a7b8f76](https://github.com/ConConner/MAGE-Themes-Crossplatform/commit/a7b8f76b2137d90beb00507b51cc7368fe81b374))
+* add screen uses uniform layout ([e75bf7d](https://github.com/ConConner/MAGE-Themes-Crossplatform/commit/e75bf7d2bf0c9ab5377e5861f1e96dfc60a8e854))
+* added door placing mode to room editor ([13ec1e4](https://github.com/ConConner/MAGE-Themes-Crossplatform/commit/13ec1e47520760041cc199b306f24c87ba0fda5c))
+* added fixing strategies to warnings ([7e8db03](https://github.com/ConConner/MAGE-Themes-Crossplatform/commit/7e8db03c398932a899cfb5a0dc02558c51581e08))
+* added stamping feature [slop] ([1457dfd](https://github.com/ConConner/MAGE-Themes-Crossplatform/commit/1457dfd9fca9e891e4817a222e75ca94740c8cb2))
+* added warning if room objects are out of bounds ([02dd66b](https://github.com/ConConner/MAGE-Themes-Crossplatform/commit/02dd66bf8a7b8050e0f82cbd2a63356a84bb8c4c))
+* automatically detect compression in new graphics editor ([057d138](https://github.com/ConConner/MAGE-Themes-Crossplatform/commit/057d138ab54240a4d0d50ada1a3f719485a9a2bc))
+* resize compressed graphics in new graphics editor ([47cc33b](https://github.com/ConConner/MAGE-Themes-Crossplatform/commit/47cc33b37a1bef21486665e4187b057096e75213))
+
 ## [1.1.1](https://github.com/ConConner/MAGE-Themes-Crossplatform/compare/v1.1.0...v1.1.1) (2026-12-06)
 
 
