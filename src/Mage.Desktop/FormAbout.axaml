@@ -28,7 +28,7 @@
     <TextBlock Name="label_repo" Text="Source code" />
     <TextBlock Name="linkLabel_repo" Classes="link" Text="https://github.com/ConConner/MAGE-Themes-Crossplatform" TextWrapping="Wrap" PointerPressed="linkLabel_clicked" Margin="0,0,0,8" />
     <TextBlock Name="label_silk" Text="Silk icon set by Mark James" />
-    <TextBlock Name="linkLabel_silk" Classes="link" Text="http://www.famfamfam.com/lab/icons/silk/" TextWrapping="Wrap" PointerPressed="linkLabel_clicked" Margin="0,0,0,8" />
+    <TextBlock Name="linkLabel_silk" Classes="link" Text="https://github.com/markjames/famfamfam-silk-icons" TextWrapping="Wrap" PointerPressed="linkLabel_clicked" Margin="0,0,0,8" />
     <TextBlock Name="label_font" Text="MZM Font by Zidj" />
   </StackPanel>
   <Window.Styles>
