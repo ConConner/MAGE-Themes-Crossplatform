@@ -407,7 +407,7 @@
             <TextBlock Name="label_doorSlot" Text="Door slot:" VerticalAlignment="Center" Margin="2,0,4,0" />
             <ComboBox Name="comboBox_doorSlot" MinWidth="56" ToolTip.Tip="Hatch slot of placed doors" />
           </StackPanel>
-          <wr:ErrorListPanel DockPanel.Dock="Bottom" Name="errorList" Collapsed="True" IsVisible="False" ErrorActivated="errorList_ErrorActivated" />
+          <wr:ErrorListPanel DockPanel.Dock="Bottom" Name="errorList" Collapsed="True" IsVisible="False" ErrorActivated="errorList_ErrorActivated" FixRequested="errorList_FixRequested" />
           <Border Name="panel_room" Background="{DynamicResource MageCanvasBackgroundBrush}" BorderBrush="{DynamicResource MageSecondaryOutlineBrush}" BorderThickness="1">
             <local:RoomView Name="roomView">
               <local:RoomView.ContextMenu>

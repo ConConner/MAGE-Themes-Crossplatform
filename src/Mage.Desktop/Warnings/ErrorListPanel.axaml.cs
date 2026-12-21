@@ -30,6 +30,11 @@ public partial class ErrorListPanel : UserControl
 
     public event Action<RuleError> ErrorActivated;
 
+    /// <summary>Raised when the user picks a fix from a warning's context menu.</summary>
+    public event Action<RuleError, FixStrategy> FixRequested;
+
+    private readonly ContextMenu _fixMenu = new();
+
     /// <summary>One row of the list.</summary>
     public sealed class Row
     {
@@ -46,6 +51,9 @@ public partial class ErrorListPanel : UserControl
         header.PointerPressed += (_, _) => Collapsed = !Collapsed;
         list.DoubleTapped += (_, _) => ActivateSelected();
         list.KeyDown += (_, e) => { if (e.Key == Key.Enter) ActivateSelected(); };
+        // right click (which also selects the row), the context menu key and Shift+F10 open the fix menu of the selected row
+        _fixMenu.Opening += (_, e) => { if (!BuildFixMenu()) e.Cancel = true; };
+        list.ContextMenu = _fixMenu;
         SetupGrip();
         UpdateTitle();
         UpdateColors();
@@ -156,6 +164,47 @@ public partial class ErrorListPanel : UserControl
     {
         list.SelectedIndex = index;
         ActivateSelected();
+    }
+
+    #endregion
+
+    #region Fixes
+
+    /// <summary>Fills the fix menu for the selected row; false if no row is selected.</summary>
+    private bool BuildFixMenu()
+    {
+        if (list.SelectedItem is not Row row) return false;
+        RuleError error = row.Error;
+
+        var items = new List<Control>
+        {
+            new MenuItem { Header = "Fixes", FontWeight = FontWeight.Bold, IsHitTestVisible = false, Focusable = false },
+            new Separator(),
+        };
+        if (error.Fixes.Count == 0)
+        {
+            items.Add(new MenuItem { Header = "No fixes available", IsEnabled = false });
+        }
+        else
+        {
+            foreach (FixStrategy fix in error.Fixes)
+            {
+                var item = new MenuItem { Header = fix.Description, Tag = fix };
+                item.Click += (_, _) => FixRequested?.Invoke(error, fix);
+                items.Add(item);
+            }
+        }
+        _fixMenu.ItemsSource = items;
+        return true;
+    }
+
+    /// <summary>Selects the row of the given index and opens its fix menu (as a right click does; for tests).</summary>
+    public ContextMenu OpenFixMenu(int index)
+    {
+        list.SelectedIndex = index;
+        BuildFixMenu();     // (Opening is only raised for a context request, not for Open())
+        _fixMenu.Open(list);
+        return _fixMenu;
     }
 
     #endregion
