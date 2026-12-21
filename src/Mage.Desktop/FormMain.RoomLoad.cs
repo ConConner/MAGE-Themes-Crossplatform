@@ -88,6 +88,7 @@ public partial class FormMain
 
         if (reset)
         {
+            SetStampMode(false);
             SetViewOptions();
             ResetValues();
             RoomRuleValidationSettingsChanged();
@@ -100,6 +101,7 @@ public partial class FormMain
             tileView.Refresh();
             roomView.Room = room;
             UpdateBGs();
+            RefreshStampPanel();
         }
 
         skipEvents = false;
@@ -345,6 +347,7 @@ public partial class FormMain
     public void ToggleEditMode()
     {
         SetDoorMode(false);
+        SetStampMode(false);
 
         // update UI
         bool val = toolStrip_editBGs.Checked;
@@ -439,11 +442,16 @@ public partial class FormMain
         menuItem_editBG0.Checked = !menuItem_editBG0.Checked;
         if (checkBox_editBG0.Checked)
         {
-            menuItem_editBG1.Checked = checkBox_editBG1.Checked = false;
-            menuItem_editBG2.Checked = checkBox_editBG2.Checked = false;
+            // stamp placing mode edits all backgrounds at once
+            if (!settingStampLayers)
+            {
+                menuItem_editBG1.Checked = checkBox_editBG1.Checked = false;
+                menuItem_editBG2.Checked = checkBox_editBG2.Checked = false;
+            }
             menuItem_viewBG0.Checked = checkBox_viewBG0.Checked = true;
         }
         LeaveDoorModeOnLayerChange();
+        LeaveStampModeOnLayerChange(checkBox_editBG0);
         UpdateLayerMoveControls();
     }
     private void checkBox_editBG1_CheckedChanged(object sender, RoutedEventArgs e)
@@ -451,11 +459,16 @@ public partial class FormMain
         menuItem_editBG1.Checked = !menuItem_editBG1.Checked;
         if (checkBox_editBG1.Checked)
         {
-            menuItem_editBG0.Checked = checkBox_editBG0.Checked = false;
-            menuItem_editBG2.Checked = checkBox_editBG2.Checked = false;
+            // stamp placing mode edits all backgrounds at once
+            if (!settingStampLayers)
+            {
+                menuItem_editBG0.Checked = checkBox_editBG0.Checked = false;
+                menuItem_editBG2.Checked = checkBox_editBG2.Checked = false;
+            }
             menuItem_viewBG1.Checked = checkBox_viewBG1.Checked = true;
         }
         LeaveDoorModeOnLayerChange();
+        LeaveStampModeOnLayerChange(checkBox_editBG1);
         UpdateLayerMoveControls();
     }
     private void checkBox_editBG2_CheckedChanged(object sender, RoutedEventArgs e)
@@ -463,17 +476,23 @@ public partial class FormMain
         menuItem_editBG2.Checked = !menuItem_editBG2.Checked;
         if (checkBox_editBG2.Checked)
         {
-            menuItem_editBG0.Checked = checkBox_editBG0.Checked = false;
-            menuItem_editBG1.Checked = checkBox_editBG1.Checked = false;
+            // stamp placing mode edits all backgrounds at once
+            if (!settingStampLayers)
+            {
+                menuItem_editBG0.Checked = checkBox_editBG0.Checked = false;
+                menuItem_editBG1.Checked = checkBox_editBG1.Checked = false;
+            }
             menuItem_viewBG2.Checked = checkBox_viewBG2.Checked = true;
         }
         LeaveDoorModeOnLayerChange();
+        LeaveStampModeOnLayerChange(checkBox_editBG2);
         UpdateLayerMoveControls();
     }
     private void checkBox_editCLP_CheckedChanged(object sender, RoutedEventArgs e)
     {
         menuItem_editCLP.Checked = !menuItem_editCLP.Checked;
         LeaveDoorModeOnLayerChange();
+        LeaveStampModeOnLayerChange(checkBox_editCLP);
     }
 
     private void comboBox_spriteset_SelectedIndexChanged(object sender, SelectionChangedEventArgs e)

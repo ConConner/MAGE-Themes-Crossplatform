@@ -35,8 +35,8 @@ public partial class FormMain
         if (room == null || roomCursor.X == -1) { return; }
         if (e.Source is TextBox) return;
 
-        // objects can't be edited while placing doors
-        if (DoorMode && e.Key is Key.W or Key.A or Key.S or Key.D or Key.Delete
+        // objects can't be edited while placing doors or stamps
+        if ((DoorMode || StampMode) && e.Key is Key.W or Key.A or Key.S or Key.D or Key.Delete
             or Key.OemOpenBrackets or Key.OemCloseBrackets) { return; }
 
         switch (e.Key)
@@ -299,6 +299,7 @@ public partial class FormMain
     {
         // fill mode uses `selection` as a pool of tiles, so the cursor stays a single block
         if (DoorMode) { roomView.ResizeRed(DoorPlacer.Width, DoorPlacer.Height); }
+        else if (StampMode) { roomView.ResizeRed(Math.Max(selectedStamp?.Width ?? 1, 1), Math.Max(selectedStamp?.Height ?? 1, 1)); }
         else if (EditBGs && !FillMode && selection.X != -1) { roomView.ResizeRed(selection.Width, selection.Height); }
         else { roomView.ResizeRed(1, 1); }
     }
@@ -307,7 +308,7 @@ public partial class FormMain
     {
         toolStrip_fill.Checked = !toolStrip_fill.Checked;
         menuItem_fill.Checked = toolStrip_fill.Checked;
-        if (toolStrip_fill.Checked) { SetDoorMode(false); }
+        if (toolStrip_fill.Checked) { SetDoorMode(false); SetStampMode(false); }
         UpdateLayerMoveControls();
 
         Rectangle prev = roomView.redRect;
@@ -406,6 +407,8 @@ public partial class FormMain
         if (toolStrip_door.Checked == enable) { return; }
         if (enable && !toolStrip_door.Enabled) { return; }
 
+        if (enable) { SetStampMode(false); }
+
         toolStrip_door.Checked = menuItem_door.Checked = enable;
         if (enable)
         {
@@ -464,6 +467,8 @@ public partial class FormMain
         panel_fillSettings.IsVisible = FillMode;
         toolStrip_door.Enabled = menuItem_door.Enabled = EditBGs && checkBox_editBG1.Enabled && checkBox_editCLP.Enabled;
         toolStrip_doorSettings.IsVisible = DoorMode;
+        toolStrip_stamp.Enabled = menuItem_stamp.Enabled = EditBGs;
+        ShowStampPanel(StampMode);
         toolStrip_swapLayers.IsEnabled = EditBGs && (EditBG0 || EditBG1 || EditBG2)
             && roomView.HasSelection && pivot.X == -1;
         toolStrip_moveToBg0.IsEnabled = checkBox_editBG0.Enabled && !EditBG0;
@@ -633,6 +638,7 @@ public partial class FormMain
 
             // selecting tiles switches back to tile editing
             SetDoorMode(false);
+            SetStampMode(false);
 
             // start new selection
             pivot = TileCursorIndex;
@@ -736,6 +742,11 @@ public partial class FormMain
                     PlaceDoor();
                     UpdateStatusCoor();
                 }
+                else if (StampMode)
+                {
+                    PlaceSelectedStamp();
+                    UpdateStatusCoor();
+                }
                 else if (FillMode)
                 {
                     FillBlocks();
@@ -758,6 +769,7 @@ public partial class FormMain
             {
                 // selecting tiles switches back to tile editing
                 SetDoorMode(false);
+                SetStampMode(false);
 
                 // start new selection
                 pivot = roomCursor;
@@ -833,7 +845,7 @@ public partial class FormMain
             bool editOnlyClip = EditCLP && !EditBG0 && !EditBG1 && !EditBG2;
             if (EditBGs)
             {
-                if (!FillMode && !DoorMode && (selection.X != -1 && EditAnyBG || editOnlyClip))
+                if (!FillMode && !DoorMode && !StampMode && (selection.X != -1 && EditAnyBG || editOnlyClip))
                 {
                     Rectangle rect = roomView.redRect;
                     rect.Width++; rect.Height++;

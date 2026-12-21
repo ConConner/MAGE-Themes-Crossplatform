@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using mage.Stamps;
 using mage.Actions;
 using mage.Actions.RoomEditor;
 using mage.Bookmarks;
@@ -80,6 +81,7 @@ public partial class FormMain
         byte[] copy = ROM.BackupData();
         ROM.SaveROM(backup, false);
         if (!ProjectConfig.IsDefault(Version.ProjectConfig) || BookmarkManager.ProjectCollections.Count > 0 || TweakManager.ProjectTweaks.Count > 0) Version.UpdateProject();
+        if (StampManager.HasAnyStamps) Version.UpdateProject();
         Version.SaveProject(backup);
         ROM.RestoreData(copy);
     }

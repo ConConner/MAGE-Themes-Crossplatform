@@ -5,6 +5,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
+using mage.Stamps;
 using mage.Actions;
 using mage.Bookmarks;
 using mage.Compiling;
@@ -361,7 +362,9 @@ public partial class FormMain
         // save all edited lists and compress backgrounds
         ROM.SaveROM(filename, true);
         if (!ProjectConfig.IsDefault(Version.ProjectConfig) || BookmarkManager.ProjectCollections.Count > 0 || BookmarkManager.ProjectCollections.Count > 0) Version.UpdateProject();
+        if (StampManager.HasAnyStamps) Version.UpdateProject();
         bool newProject = Version.SaveProject(filename);
+        StampManager.Edited = false;
         if (newProject)
         {
             string message = "Project saved to " + Path.ChangeExtension(filename, ".proj");
@@ -384,7 +387,7 @@ public partial class FormMain
         if (SkipUnsavedChangesPrompt) return true;
         if (ROM.Stream != null && room != null)
         {
-            if (room.IsEdited() || ROM.IsEdited())
+            if (room.IsEdited() || ROM.IsEdited() || StampManager.Edited)
             {
                 var result = MessageBox.Show("Do you want to save changes to the ROM?",
                     "Unsaved Changes", MessageBoxButtons.YesNoCancel);
@@ -637,6 +640,7 @@ public partial class FormMain
     {
         roomView.Scrolled += roomView_Scrolled;
         InitDoorToolbar();
+        InitStampPanel();
         roomView.RoomMouseDown += roomView_MouseDown;
         roomView.RoomMouseMove += roomView_MouseMove;
         roomView.RoomMouseUp += roomView_MouseUp;
